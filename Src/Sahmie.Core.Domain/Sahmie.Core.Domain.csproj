@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Maad.Core.Domain" Version="8.7.0.5" />
+    <PackageReference Include="Maad.Core.Domain.Toolkits" Version="8.7.0.5" />
+    <PackageReference Include="Maad.Infra.Data.ChangeInterceptors" Version="8.7.0.5" />
+    <PackageReference Include="Maad.Utilities" Version="8.7.0.5" />
+  </ItemGroup>
+
+</Project>

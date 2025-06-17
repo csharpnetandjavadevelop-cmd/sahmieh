@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Maad.EndPoints.Web" Version="8.7.0.5" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="9.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Sahmie.Core.ApplicationServices\Sahmie.Core.ApplicationServices.csproj" />
+    <ProjectReference Include="..\Sahmie.Core.Contract\Sahmie.Core.Contract.csproj" />
+    <ProjectReference Include="..\Sahmie.Core.Domain\Sahmie.Core.Domain.csproj" />
+    <ProjectReference Include="..\Sahmie.Core.RequestResponse\Sahmie.Core.RequestResponse.csproj" />
+    <ProjectReference Include="..\Sahmie.Infra.Sql.Command\Sahmie.Infra.Sql.Command.csproj" />
+    <ProjectReference Include="..\Sahmie.Infra.Sql.Query\Sahmie.Infra.Sql.Query.csproj" />
+    <ProjectReference Include="..\Sahmie.Shared\Sahmie.Shared.csproj" />
+  </ItemGroup>
+
+</Project>

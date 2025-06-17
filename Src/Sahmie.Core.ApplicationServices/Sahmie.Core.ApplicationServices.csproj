@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Maad.Core.ApplicationServices" Version="8.7.0.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Sahmie.Core.Contract\Sahmie.Core.Contract.csproj" />
+    <ProjectReference Include="..\Sahmie.Core.Domain\Sahmie.Core.Domain.csproj" />
+    <ProjectReference Include="..\Sahmie.Core.RequestResponse\Sahmie.Core.RequestResponse.csproj" />
+    <ProjectReference Include="..\Sahmie.Shared\Sahmie.Shared.csproj" />
+  </ItemGroup>
+
+</Project>

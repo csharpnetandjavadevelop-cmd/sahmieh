@@ -1,0 +1,96 @@
+﻿namespace CompletionInfo.Core.Domain.Common.Translators
+{
+    public class TranslatorValues
+    {
+        #region ValidationMessage
+
+        #region Commom
+
+        public const string SOME_KIND_OF_ERROR_OCCURRED_IN_THE_API = "خطای پیش بینی نشده رخ داده است، لطفا با پشتیبان تماس حاصل نمایید";
+        public const string VALIDATION_ERROR_NOT_EMPTY = "{0} باید مقدار داشته باشد.";
+        public const string VALIDATION_ERROR_NOT_NULL = "{0} نباید نال باشد.";
+        public const string VALIDATION_ERROR_IS_REQUIRED = "{0} اجباری است.";
+        public const string VALIDATION_ERROR_IS_DUPLICATED = "{0} تکراری است.";
+        public const string VALIDATION_ERROR_NOT_FOUND = "{0} یافت نشد.";
+        public const string VALIDATION_ERROR_MUST_BE_UNIQUE = "{0} باید یکتا باشد";
+        public const string VALIDATION_ERROR_NOT_EXIST = "{0} وجود ندارد.";
+        public const string VALIDATION_ERROR_MAX_LENGTH = "{0} باید حداکثر {1} کاراکتر باشد";
+        public const string VALIDATION_ERROR_MIN_LENGTH = "{0} باید حداقل {1} کاراکتر باشد";
+        public const string VALIDATION_ERROR_STRING_LENGTH_BETWEEN = "{0} باید بین {2} و {1} کاراکتر باشد";
+        public const string VALIDATION_ERROR_MAX_VALUE = "مقدار {0} باید کوچکتر از {1} باشد";
+        public const string VALIDATION_ERROR_MIN_VALUE = "مقدار {0} باید بزرگتر از {1} باشد";
+        public const string VALIDATION_ERROR_VALUE_BETWEEN = "{0} باید بین {2} و {1} باشد";
+        public const string VALIDATION_ERROR_NOT_EQUAL = "{0} برابر  {1} نیست ";
+        public const string VALIDATION_ERROR_EQUAL = "{0}باید برابر {1} باشد";
+        public const string VALIDATION_ERROR_NOT_ACCESS = "شما به {0} دسترسی ندارید";
+        public const string VALIDATION_ERROR_NOT_AUTHENTICATED = "شما احراز هویت نشده اید.";
+        public const string VALIDATION_ERROR_NOT_AUTHORIZED = "دسترسی شما احراز نشده است";
+        public const string VALIDATION_ERROR_NOT_VALID = "مقدار {0} نامعتبر است.";
+        public const string VALIDATION_ERROR_MUST_BE = "{0} باید {1} باشد.";
+        public const string VALIDATION_ERROR_MUST_NOT_BE = "{0} نباید {1} باشد.";
+        public const string VALIDATION_ERROR_MUST_HAVE = "{0} باید {1} داشته باشد.";
+        public const string VALIDATION_ERROR_MUST_HAVE_NOT = "{0} نباید {1} داشته باشد.";
+        public const string VALIDATION_ERROR_FORMAT_INCORRECT = "فرمت {0} نا معتبر است.";
+        public const string VALIDATION_ERROR_FORM_VALUE_LESS_THAN_TO_VALUE = "مقدار {0} از {1} کوچکتر است.";
+        public const string VALIDATION_ERROR_FORM_VALUE_GREATER_THAN_TO_VALUE = "مقدار {0} از {1} بزرگتر است.";
+        public const string VALIDATION_ERROR_REQUEST = "درخواست شما نامعتبر است";
+        public const string VALIDATION_INPUT_MODEL = "ورودی";
+        public const string NameDefault = "مشتری گرامی";
+        public const string VALIDATION_ERROR_MUST_HAVE_BE_NUMBER = "{0} باید مقدار عددی باشد";
+        public const string VALIDATION_ERROR_MUST_HAVE_BE_NationalCode = "{0} باید {1} رقم و عددی و معتبر باشد";
+        public const string VALIDATION_ERROR_CAN_NOT_GET_TOKEN = "خطا در ورود به سامانه";
+        public const string VALIDATION_ERROR_CAN_NOT_CONNECT_TO_MICROSERVICE = "خطا در برقراری ارتباط با سرویس {0} رخ داد";
+        public const string VALIDATION_ERROR_AccordingToOrderOfOrganizationRegistrationOfCompletingInformationIsInactive = "بنا به اعلام سازمان حج و زیارت، تکمیل اطلاعات تا اطلاع ثانوی غیر فعال می باشد";
+        public const string VALIDATION_ERROR_INVALID_STATE = "وضعیت {0} نا معتبر است.";
+
+        #endregion Commom
+
+        #region Person
+
+        public const string VALIDATION_ERROR_Can_Not_Change_NationalCode = "امکان تغییر کد ملی و تاریخ تولد وجود ندارد";
+        public const string VALIDATION_ERROR_Exist_NationalCode = "کد ملی تکراری می باشد";
+        public const string VALIDATION_ERROR_NOT_Exist_NationalCode = "کد ملی وجود ندارد";
+        public const string VALIDATION_ERROR_INVALID_STATE_SANAD_UMRAH = "سند شماره {0} در وضعیت صحیح نمی باشد";
+        public const string VALIDATION_ERROR_INVALID_BANK_SANAD_UMRAH = "سند اعلامی سهمیه ای نمی باشد و نمی توان آن را ابطال کرد";
+        public const string VALIDATION_ERROR_NOT_Exist_NationalCodeANDSANADNUMBER = "کد ملی و شماره سند یافت نشد";
+        public const string VALIDATION_ERROR_PERSON_IS_IN_PASSENGER_GROUP = "اطلاعات شما قابل ویرایش نمی باشد.ابندا از گروه خارج شوید و سپس افدام نمایید";
+        public const string VALIDATION_ERROR_FollowNationalCodeNotFoundInSingleWindow = "کد ملی تبع در پنچره واحد یافت نشد.";
+        public const string VALIDATION_ERROR_DueToRegistrationInCaravanNotPossibleToCancelQuota = "به علت ثبت نام در کاروان امکان ابطال سهمیه وجود ندارد";
+        public const string VALIDATION_ERROR_DueToExistInKaravanNotPossibleToCancelQuota = "به علت گروه بندی ابطال سهمیه وجود ندارد";
+        public const string VALIDATION_ERROR_FollowPersonSanadCannotBeSahmie = "سند شخص تبع نمیتواند سهمیه ای باشد.";
+        public const string VALIDATION_ERROR_FollowPersonSanadCannotBeTransitional = "سند شخص تبع نمیتواند انتقالی باشد.";
+        public const string VALIDATION_ERROR_FollowSanadNotFoundInSingleWindow = "سند فرد طبع در پنجره واحد یافت نشد";
+        public const string VALIDATION_ERROR_Can_Not_Update_ProvinceDispatch_PersonWithSahmie = "با توجه به اخذ سهمیه، امکان تغییر استان محل اعزام را ندارید";
+        public const string VALIDATION_ERROR_OrderToAllocateSahmieWithSanadApplicantMustCompleteInformationInSingleWindow = "جهت تخصیص سهمیه با سند، متقاضی می بایست در پنجره واحد، تکمیل اطلاعات نماید.";
+        public const string VALIDATION_ERROR_InvalidInviteNumber = "شماره دعوت نامه اشتباه میباشد.";
+        public const string VALIDATION_ERROR_SahmieHasSanad = "سهمیه دارای سند است.";
+        public const string FirstName = "نام";
+        public const string LastName = "نام خانوادگی";
+        public const string FatherName = "نام پدر";
+        public const string Sex = "جنسیت";
+        public const string MobileNo = "شماره موبایل";
+        public const string BirthDate = "تاریخ تولد";
+        public const string PostalCode = "کد پستی";
+        public const string NationalCode = "کد ملی";
+        public const string IdNumber = "شماره شناسنامه";
+        public const string MariagesStatus = "وضعیت تاهل";
+        public const string DeathStatus = "وضعیت حیات";
+        public const string Religion = "مذهب";
+        public const string Address = "آدرس";
+        public const string City = "شهر";
+        public const string CityId = "آی دی شهر";
+        public const string CityBirthPlaceId = "شهر محل تولد";
+        public const string CityDispatchId = "شهر محل اعزام";
+        public const string SanadNumber = "شماره سند";
+        public const string Priority = "اولویت";
+        public const string VadieAmount = "مبلغ ودیعه";
+        public const string Bank = "بانک";
+        public const string JobId = "آی دی شغل";
+        public const string EducationId = "تحصیلات";
+        public const string UmrahSanad = "سند عمره";
+
+        #endregion Person
+
+        #endregion ValidationMessage
+    }
+}

@@ -4,7 +4,6 @@ using CompletionInfo.Core.Domain.Common.ValueObjects.PersonNames;
 using CompletionInfo.Core.Domain.Common.ValueObjects.Phones;
 using Sahmie.Core.Domain.Common.DomainBusiness;
 using Sahmie.Core.Domain.Users.Entities;
-using Sahmie.Core.Domain.Users.Eventes;
 using Sahmie.Core.Domain.Users.Parameters;
 
 namespace Sahmie.Core.Domain.Users
@@ -50,7 +49,7 @@ namespace Sahmie.Core.Domain.Users
         public UsersInRole AssignRole(long roleId)
         {
             if (_roles.Any(r => r.RoleId == roleId))
-                throw new DomainException("User already has this role");
+                throw new DomainException("کاربر انتخابی این دسترسی را دارد");
 
             var userRole = UsersInRole.Create(Id, roleId);
             _roles.Add(userRole);

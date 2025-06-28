@@ -19,7 +19,7 @@ namespace Sahmie.Core.Domain.Role.Entities
         public static Roles Create(RoleCreateParamter parameters)
         {
             if (string.IsNullOrWhiteSpace(parameters.RoleName))
-                throw new DomainException("Role name is required");
+                throw new DomainException("نام دسترسی الزامی است");
             var nameVo = new Title(parameters.RoleName);
             var desc = new Title(parameters.Description);
             return new Roles(nameVo, desc);

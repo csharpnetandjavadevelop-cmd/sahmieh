@@ -21,7 +21,7 @@ namespace Sahmie.Core.Domain.Organs.Entities
         public static Organs Create(OrganCreateParamter parameters)
         {
             if (string.IsNullOrWhiteSpace(parameters.Title))
-                throw new DomainException("Title is required");
+                throw new DomainException("نام ارگان الزامی است");
             var titleVo = new Title(parameters.Title);
             var descVo = new Title(parameters.Description);
             return new Organs(titleVo, descVo, parameters.IsWebService);

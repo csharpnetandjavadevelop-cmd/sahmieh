@@ -27,9 +27,9 @@ namespace Sahmie.Core.Domain.Periods.Entities
         public static SubPeriod Create(SubPeriodCreateParamter parameters)
         {
             if (parameters.FromDate >= parameters.ToDate)
-                throw new DomainException("Invalid date range");
+                throw new DomainException("بازه تاریخی غیر مجاز است");
             if (parameters.PeriodId <= 0)
-                throw new DomainException("Invalid PeriodId");
+                throw new DomainException("دروه گفته شده غیر مجاز است");
 
             var titleVo = new Title(parameters.Title);
             var descVo = new Title(parameters.Description);
@@ -39,14 +39,14 @@ namespace Sahmie.Core.Domain.Periods.Entities
         public Sarfasl AddSarfasl(SarfaslCreateParamter parameters)
         {
             if (parameters.SubPeriodId != Id)
-                throw new DomainException("Invalid SubPeriod reference");
+                throw new DomainException("زیر دوره انتخابی صحیح نمباشد");
 
             var sarfasl = Sarfasl.Create(parameters);
             if (sarfasl.CreatedDate < FromDate || sarfasl.CreatedDate > ToDate)
-                throw new DomainException("Sarfasl must be created within subperiod dates");
+                throw new DomainException("سرفصل باید در محدوده تاریخی زیر دوره باشد");
 
             if (_sarfasls.Any(s => s.Title.Value == sarfasl.Title.Value))
-                throw new DomainException("Sarfasl title must be unique within subperiod");
+                throw new DomainException("نام سرفصل باید یکتا باشد");
 
             _sarfasls.Add(sarfasl);
             return sarfasl;

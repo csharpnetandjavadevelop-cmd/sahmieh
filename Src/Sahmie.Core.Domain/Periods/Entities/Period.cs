@@ -3,8 +3,6 @@ using Maad.Core.Domain.Toolkits.ValueObjects;
 using Sahmie.Core.Domain.Common.DomainBusiness;
 using Sahmie.Core.Domain.Periods.Enums;
 using Sahmie.Core.Domain.Periods.Parameters;
-using Sahmie.Core.Domain.Users.Eventes;
-
 namespace Sahmie.Core.Domain.Periods.Entities
 {
     public class Period : AggregateRoot
@@ -27,9 +25,9 @@ namespace Sahmie.Core.Domain.Periods.Entities
         public static Period Create(PeriodCreateParamter parameters)
         {
             if (parameters.FromDate >= parameters.ToDate)
-                throw new DomainException("FromDate must be before ToDate");
+                throw new DomainException("تاریخ دوره باید مجاز باشد");
             if (string.IsNullOrWhiteSpace(parameters.Title))
-                throw new DomainException("Title is required");
+                throw new DomainException("نام دوره الزامی است");
 
             var titleVo = new Title(parameters.Title);
             return new Period(parameters.FromDate, parameters.ToDate, titleVo, parameters.Type);
@@ -38,15 +36,15 @@ namespace Sahmie.Core.Domain.Periods.Entities
         public SubPeriod AddSubPeriod(SubPeriodCreateParamter parameters)
         {
             if (parameters.PeriodId != Id)
-                throw new DomainException("Invalid Period reference");
+                throw new DomainException("دوره انتخابی وجود ندارد");
 
 
             if (parameters.FromDate < FromDate || parameters.ToDate > ToDate)
-                throw new DomainException("SubPeriod must be within period dates");
+                throw new DomainException("محدوده تاریخ زیر دوره باید در محدوده زیر دوره باشد");
 
             var newSubPeriod = SubPeriod.Create(parameters);
             if (_subPeriods.Any(sp => sp.OverlapsWith(newSubPeriod)))
-                throw new DomainException("SubPeriods cannot overlap");
+                throw new DomainException("در این محدوده  زیر دوره وجود دارد");
 
             _subPeriods.Add(newSubPeriod);
             return newSubPeriod;

@@ -28,7 +28,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
         public static OrganSarfales Create(OrganSarfaslCreateParamter parameters)
         {
             if (parameters.SahmiehCount <= 0)
-                throw new DomainException("Sahmieh count must be positive");
+                throw new DomainException("تعداد سهمیه باید مثبت باشد");
 
             return new OrganSarfales(parameters.OrganId, parameters.ProvinceId, parameters.SahmiehCount, parameters.UserId, parameters.SarfaslId);
         }
@@ -36,7 +36,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
         public void UpdateSahmiehCount(OrganSarfalUpdateSahmieCountParameter updateSahmieCountParameter)
         {
             if (updateSahmieCountParameter.newCount <= 0)
-                throw new DomainException("Sahmieh count must be positive");
+                throw new DomainException("تعداد سهمیه باید مثبت باشد");
             SahmiehCount = updateSahmieCountParameter.newCount;
         }
     }

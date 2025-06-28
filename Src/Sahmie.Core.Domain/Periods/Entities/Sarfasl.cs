@@ -45,7 +45,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
         public static Sarfasl Create(SarfaslCreateParamter parameters)
         {
             if (parameters.SahmiehCount <= 0)
-                throw new DomainException("Sahmieh count must be positive");
+                throw new DomainException("تعداد سهمیه باید مثبت باشد");
 
             var titleVo = new Title(parameters.Title);
             return new Sarfasl(parameters.SubPeriodId, titleVo, parameters.OrganId, parameters.IsActive, parameters.SahmiehCount, parameters.UserId, parameters.TypeRegistry, parameters.NotDispatchYears, parameters.KargruopId);
@@ -56,10 +56,10 @@ namespace Sahmie.Core.Domain.Periods.Entities
             var organSarfasl = OrganSarfales.Create(parameters);
 
             if (GetAllocatedCount() + organSarfasl.SahmiehCount > SahmiehCount)
-                throw new DomainException("Cannot exceed total Sahmieh allocation");
+                throw new DomainException("تعداد  سهمیه تخصیصی  به ارگان نباید بیشتر تعداد سهمیه سرفصل باشد");
 
             if (_organSarfasls.Any(a => a.OrganId == organSarfasl.OrganId && a.ProvinceId == organSarfasl.ProvinceId))
-                throw new DomainException("Organ already assigned for this province");
+                throw new DomainException("به این ارگان و استان سهمیه تخصیص یافته است");
 
             _organSarfasls.Add(organSarfasl);
             return organSarfasl;

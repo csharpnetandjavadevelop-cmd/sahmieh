@@ -1,8 +1,11 @@
-﻿namespace Sahmie.Core.Domain.SahmiehCert.Parameters
+﻿using Sahmie.Core.Domain.Periods.Entities;
+
+namespace Sahmie.Core.Domain.SahmiehCert.Parameters
 {
     public record SahmieCertCreateParamter(long PeriodId,
                                            long SubPeriodId,
                                            long SarfaslId,
+                                           long OrganSarfalId,
                                            string NationalCode,
                                            string FirstName,
                                            string LastName,

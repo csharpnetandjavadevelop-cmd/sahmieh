@@ -1,4 +1,6 @@
-﻿using Maad.Core.Domain.Entities;
+﻿using CompletionInfo.Core.Domain.Common.DomainBusiness;
+using CompletionInfo.Core.Domain.Common.Translators;
+using Maad.Core.Domain.Entities;
 using Maad.Core.Domain.Toolkits.ValueObjects;
 using Sahmie.Core.Domain.Common.DomainBusiness;
 using Sahmie.Core.Domain.Periods.Parameters;
@@ -10,12 +12,12 @@ namespace Sahmie.Core.Domain.Periods.Entities
         public DateTime FromDate { get; private set; }
         public DateTime ToDate { get; private set; }
         public Title Title { get; private set; }
-        public Title Description { get; private set; }
+        public Description Description { get; private set; }
         public long PeriodId { get; private set; }
         private readonly List<Sarfasl> _sarfasls = new();
         public IReadOnlyCollection<Sarfasl> Sarfasls => _sarfasls.AsReadOnly();
 
-        private SubPeriod(DateTime fromDate, DateTime toDate, Title title, Title description, long periodId)
+        private SubPeriod(DateTime fromDate, DateTime toDate, Title title, Description description, long periodId)
         {
             FromDate = fromDate;
             ToDate = toDate;
@@ -24,32 +26,38 @@ namespace Sahmie.Core.Domain.Periods.Entities
             PeriodId = periodId;
         }
 
-        public static SubPeriod Create(SubPeriodCreateParamter parameters)
+        public static DomainBusinessResult<SubPeriod> Create(SubPeriodCreateParamter parameters)
         {
-            if (parameters.FromDate >= parameters.ToDate)
-                throw new DomainException("بازه تاریخی غیر مجاز است");
-            if (parameters.PeriodId <= 0)
-                throw new DomainException("دروه گفته شده غیر مجاز است");
+            DomainBusinessResult<SubPeriod> businessResult = new();
 
-            var titleVo = new Title(parameters.Title);
-            var descVo = new Title(parameters.Description);
-            return new SubPeriod(parameters.FromDate, parameters.ToDate, titleVo, descVo, parameters.PeriodId);
+            if (parameters.FromDate > parameters.ToDate)
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_FORM_VALUE_GREATER_THAN_TO_VALUE, TranslatorKeys.SubPeriodToDate, TranslatorKeys.SubPeriodFromDate);
+
+            if (parameters.PeriodId <= 0)
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.PeriodId);
+
+            businessResult.Result = new SubPeriod(parameters.FromDate, parameters.ToDate, Title.FromString(parameters.Title.Trim()), Description.FromString(parameters.Description), parameters.PeriodId);
+            return businessResult;
         }
 
-        public Sarfasl AddSarfasl(SarfaslCreateParamter parameters)
+        public DomainBusinessResult<Sarfasl> AddSarfasl(SarfaslCreateParamter parameters)
         {
+            DomainBusinessResult<Sarfasl> businessResult = new();
             if (parameters.SubPeriodId != Id)
-                throw new DomainException("زیر دوره انتخابی صحیح نمباشد");
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.SubPeriodId);
 
-            var sarfasl = Sarfasl.Create(parameters);
-            if (sarfasl.CreatedDate < FromDate || sarfasl.CreatedDate > ToDate)
-                throw new DomainException("سرفصل باید در محدوده تاریخی زیر دوره باشد");
+            if (_sarfasls.Any(s => s.Title.Value.Trim() == parameters.Title.Trim()))
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_MUST_BE_UNIQUE, TranslatorKeys.SarfaslTitle);
 
-            if (_sarfasls.Any(s => s.Title.Value == sarfasl.Title.Value))
-                throw new DomainException("نام سرفصل باید یکتا باشد");
+            if (!businessResult.IsSuccess)
+                return businessResult;
+
+            var sarfaslResult = Sarfasl.Create(parameters);
+            var sarfasl = sarfaslResult.Result ?? throw new ArgumentNullException(nameof(Sarfasl));
+
 
             _sarfasls.Add(sarfasl);
-            return sarfasl;
+            return sarfaslResult;
         }
 
         public bool OverlapsWith(SubPeriod other) =>

@@ -1,4 +1,6 @@
-﻿using Maad.Core.Domain.Entities;
+﻿using CompletionInfo.Core.Domain.Common.DomainBusiness;
+using CompletionInfo.Core.Domain.Common.Translators;
+using Maad.Core.Domain.Entities;
 using Maad.Core.Domain.Toolkits.ValueObjects;
 using Sahmie.Core.Domain.Common.DomainBusiness;
 using Sahmie.Core.Domain.Periods.Enums;
@@ -22,32 +24,53 @@ namespace Sahmie.Core.Domain.Periods.Entities
             Type = type;
         }
 
-        public static Period Create(PeriodCreateParamter parameters)
+        public static DomainBusinessResult<Period> Create(PeriodCreateParamter parameters)
         {
-            if (parameters.FromDate >= parameters.ToDate)
-                throw new DomainException("تاریخ دوره باید مجاز باشد");
-            if (string.IsNullOrWhiteSpace(parameters.Title))
-                throw new DomainException("نام دوره الزامی است");
+            DomainBusinessResult<Period> businessResult = new();
 
-            var titleVo = new Title(parameters.Title);
-            return new Period(parameters.FromDate, parameters.ToDate, titleVo, parameters.Type);
+            if (parameters.FromDate > parameters.ToDate)
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_FORM_VALUE_GREATER_THAN_TO_VALUE, TranslatorKeys.PeriodToDate, TranslatorKeys.PeriodFromDate);
+
+            if (string.IsNullOrWhiteSpace(parameters.Title))
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, TranslatorKeys.PeriodTitle);
+
+            if (!businessResult.IsSuccess)
+                return businessResult;
+
+            businessResult.Result = new Period(parameters.FromDate, parameters.ToDate, Title.FromString(parameters.Title), parameters.Type);
+            return businessResult;
         }
 
-        public SubPeriod AddSubPeriod(SubPeriodCreateParamter parameters)
+        public DomainBusinessResult<SubPeriod> AddSubPeriod(SubPeriodCreateParamter parameters)
         {
+            DomainBusinessResult<SubPeriod> businessResult = new();
+
             if (parameters.PeriodId != Id)
-                throw new DomainException("دوره انتخابی وجود ندارد");
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_VALID, nameof(parameters.PeriodId));
 
 
             if (parameters.FromDate < FromDate || parameters.ToDate > ToDate)
-                throw new DomainException("محدوده تاریخ زیر دوره باید در محدوده زیر دوره باشد");
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_VALUE_BETWEEN, TranslatorKeys.SubPeriodDuration, TranslatorKeys.PeriodFromDate, TranslatorKeys.PeriodToDate);
 
-            var newSubPeriod = SubPeriod.Create(parameters);
+
+            if (!businessResult.IsSuccess)
+                return businessResult;
+
+            var newSubPeriodResult = SubPeriod.Create(parameters);
+
+            var newSubPeriod = newSubPeriodResult.Result ?? throw new ArgumentNullException(nameof(SubPeriod));
+
             if (_subPeriods.Any(sp => sp.OverlapsWith(newSubPeriod)))
-                throw new DomainException("در این محدوده  زیر دوره وجود دارد");
+
+            {
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_Overlaps_WithAnotherSubPeriod);
+                return businessResult;
+            }
 
             _subPeriods.Add(newSubPeriod);
-            return newSubPeriod;
+
+            businessResult.Result = newSubPeriod;
+            return businessResult;
         }
     }
 

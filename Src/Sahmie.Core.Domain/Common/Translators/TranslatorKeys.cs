@@ -1,4 +1,5 @@
-﻿namespace CompletionInfo.Core.Domain.Common.Translators
+﻿
+namespace CompletionInfo.Core.Domain.Common.Translators
 {
     public class TranslatorKeys
     {
@@ -16,6 +17,7 @@
         public const string VALIDATION_ERROR_NOT_EXIST = nameof(VALIDATION_ERROR_NOT_EXIST);
         public const string VALIDATION_ERROR_MAX_LENGTH = nameof(VALIDATION_ERROR_MAX_LENGTH);
         public const string VALIDATION_ERROR_MIN_LENGTH = nameof(VALIDATION_ERROR_MIN_LENGTH);
+        public const string VALIDATION_ERROR_Not_MAX_VALUE = nameof(VALIDATION_ERROR_Not_MAX_VALUE);
         public const string VALIDATION_ERROR_STRING_LENGTH_BETWEEN = nameof(VALIDATION_ERROR_STRING_LENGTH_BETWEEN);
         public const string VALIDATION_ERROR_MAX_VALUE = nameof(VALIDATION_ERROR_MAX_VALUE);
         public const string VALIDATION_ERROR_MIN_VALUE = nameof(VALIDATION_ERROR_MIN_VALUE);
@@ -88,6 +90,41 @@
         public const string JobId = nameof(JobId);
         public const string EducationId = nameof(EducationId);
         public const string UmrahSanad = nameof(UmrahSanad);
+
+        public const string OrganTitle = nameof(OrganTitle);
+        public const string OrganDescription = nameof(OrganDescription);
+
+        public const string RoleTitle = nameof(RoleTitle);
+        public const string RoleDescription = nameof(RoleDescription);
+
+        public const string VALIDATION_ERROR_UserHasThisRole = nameof(VALIDATION_ERROR_UserHasThisRole);
+
+        public const string OrganSarfaslSahmiehCount = nameof(OrganSarfaslSahmiehCount);
+
+        public const string SarfaslTitle = nameof(SarfaslTitle);
+
+        public const string SarfaslSahmiehCount = nameof(SarfaslSahmiehCount);
+
+        public const string VALIDATION_ERROR_OrganHasOrganSarfasl = nameof(VALIDATION_ERROR_OrganHasOrganSarfasl);
+
+        public const string PeriodId = nameof(PeriodId);
+        public const string PeriodFromDate = nameof(PeriodFromDate);
+        public const string PeriodToDate = nameof(PeriodToDate);
+        public const string PeriodTitle = nameof(PeriodTitle);
+        public const string PeriodDescription = nameof(PeriodDescription);
+        public const string PeriodDuration = nameof(PeriodDuration);
+
+        public const string SubPeriodId = nameof(SubPeriodId);
+        public const string SubPeriodFromDate = nameof(SubPeriodFromDate);
+        public const string SubPeriodToDate = nameof(SubPeriodToDate);
+        public const string SubPeriodTitle = nameof(SubPeriodTitle);
+        public const string SubPeriodDescription = nameof(SubPeriodDescription);
+        public const string SubPeriodDuration = nameof(SubPeriodDuration);
+        public const string VALIDATION_ERROR_Overlaps_WithAnotherSubPeriod = nameof(VALIDATION_ERROR_Overlaps_WithAnotherSubPeriod);
+
+
+
+
 
         #endregion
 

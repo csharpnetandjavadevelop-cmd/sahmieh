@@ -1,4 +1,6 @@
-﻿using Maad.Core.Domain.Entities;
+﻿using CompletionInfo.Core.Domain.Common.DomainBusiness;
+using CompletionInfo.Core.Domain.Common.Translators;
+using Maad.Core.Domain.Entities;
 using Maad.Core.Domain.Toolkits.ValueObjects;
 using Sahmie.Core.Domain.Common.DomainBusiness;
 using Sahmie.Core.Domain.Periods.Enums;
@@ -13,11 +15,10 @@ namespace Sahmie.Core.Domain.Periods.Entities
         public long OrganId { get; private set; }
         public bool IsActive { get; private set; }
         public int SahmiehCount { get; private set; }
-        public long UserId { get; private set; }
+        public long ManagerUserId { get; private set; }
         public TypeRegister TypeRegistry { get; private set; }
         public int NotDispatchYears { get; private set; }
         public long? KargruopId { get; private set; }
-        public DateTime CreatedDate { get; } = DateTime.UtcNow;
         private readonly List<OrganSarfales> _organSarfasls = new();
         public IReadOnlyCollection<OrganSarfales> OrganSarfasls => _organSarfasls.AsReadOnly();
 
@@ -26,7 +27,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
                         long organId,
                         bool isActive,
                         int sahmiehCount,
-                        long userId,
+                        long managerUserId,
                         TypeRegister typeRegistry,
                         int notDispatchYears,
                         long? kargruopId)
@@ -36,33 +37,58 @@ namespace Sahmie.Core.Domain.Periods.Entities
             OrganId = organId;
             IsActive = isActive;
             SahmiehCount = sahmiehCount;
-            UserId = userId;
+            ManagerUserId = managerUserId;
             TypeRegistry = typeRegistry;
             NotDispatchYears = notDispatchYears;
             KargruopId = kargruopId;
         }
 
-        public static Sarfasl Create(SarfaslCreateParamter parameters)
+        public static DomainBusinessResult<Sarfasl> Create(SarfaslCreateParamter parameters)
         {
+            DomainBusinessResult<Sarfasl> businessResult = new();
             if (parameters.SahmiehCount <= 0)
-                throw new DomainException("تعداد سهمیه باید مثبت باشد");
+            {
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_FORM_VALUE_GREATER_THAN_TO_VALUE, TranslatorKeys.SarfaslSahmiehCount, "0");
+                return businessResult;
+            }
 
-            var titleVo = new Title(parameters.Title);
-            return new Sarfasl(parameters.SubPeriodId, titleVo, parameters.OrganId, parameters.IsActive, parameters.SahmiehCount, parameters.UserId, parameters.TypeRegistry, parameters.NotDispatchYears, parameters.KargruopId);
+              businessResult.Result=  new Sarfasl(parameters.SubPeriodId, Title.FromString(parameters.Title.Trim()), parameters.OrganId, parameters.IsActive, parameters.SahmiehCount, parameters.managerUserId, parameters.TypeRegistry, parameters.NotDispatchYears, parameters.KargruopId);
+            return businessResult;
         }
 
-        public OrganSarfales AddOrganSarfasl(OrganSarfaslCreateParamter parameters)
+        public DomainBusinessResult<OrganSarfales> AddOrganSarfasl(OrganSarfaslCreateParamter parameters)
         {
-            var organSarfasl = OrganSarfales.Create(parameters);
+            DomainBusinessResult < OrganSarfales > organSarfaslResult = new();
+            
+            if (GetAllocatedCount() + parameters.SahmiehCount > SahmiehCount)
+                organSarfaslResult.AddError(TranslatorKeys.VALIDATION_ERROR_Not_MAX_VALUE, TranslatorKeys.OrganSarfaslSahmiehCount, TranslatorKeys.SarfaslSahmiehCount);
 
-            if (GetAllocatedCount() + organSarfasl.SahmiehCount > SahmiehCount)
-                throw new DomainException("تعداد  سهمیه تخصیصی  به ارگان نباید بیشتر تعداد سهمیه سرفصل باشد");
 
-            if (_organSarfasls.Any(a => a.OrganId == organSarfasl.OrganId && a.ProvinceId == organSarfasl.ProvinceId))
-                throw new DomainException("به این ارگان و استان سهمیه تخصیص یافته است");
+            if (_organSarfasls.Any(a => a.OrganId == parameters.OrganId && a.ProvinceId == parameters.ProvinceId))
+                organSarfaslResult.AddError(TranslatorKeys.VALIDATION_ERROR_OrganHasOrganSarfasl);
+
+
+            if (!organSarfaslResult.IsSuccess)
+                return organSarfaslResult;
+
+
+             organSarfaslResult = OrganSarfales.Create(parameters);
+
+
+            if (!organSarfaslResult.IsSuccess)
+                return organSarfaslResult;
+
+
+
+            var organSarfasl = organSarfaslResult.Result ?? throw new ArgumentNullException(nameof(OrganSarfales));
+
+
+
+
 
             _organSarfasls.Add(organSarfasl);
-            return organSarfasl;
+
+            return organSarfaslResult;
         }
 
         private int GetAllocatedCount() => _organSarfasls.Sum(a => a.SahmiehCount);

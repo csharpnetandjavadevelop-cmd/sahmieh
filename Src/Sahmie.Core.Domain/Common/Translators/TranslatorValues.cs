@@ -19,6 +19,7 @@
         public const string VALIDATION_ERROR_STRING_LENGTH_BETWEEN = "{0} باید بین {2} و {1} کاراکتر باشد";
         public const string VALIDATION_ERROR_MAX_VALUE = "مقدار {0} باید کوچکتر از {1} باشد";
         public const string VALIDATION_ERROR_MIN_VALUE = "مقدار {0} باید بزرگتر از {1} باشد";
+        public const string VALIDATION_ERROR_Not_MAX_VALUE = "مقدار {0} نباید بزرگتر از {1} باشد";
         public const string VALIDATION_ERROR_VALUE_BETWEEN = "{0} باید بین {2} و {1} باشد";
         public const string VALIDATION_ERROR_NOT_EQUAL = "{0} برابر  {1} نیست ";
         public const string VALIDATION_ERROR_EQUAL = "{0}باید برابر {1} باشد";
@@ -88,6 +89,38 @@
         public const string JobId = "آی دی شغل";
         public const string EducationId = "تحصیلات";
         public const string UmrahSanad = "سند عمره";
+
+        public const string OrganTitle = "عنوان ارگان";
+        public const string OrganDescription = "توضیحات ارگان";
+
+        public const string RoleTitle = "عنوان دسترسی";
+        public const string RoleDescription = "توضیحات دسترسی";
+        public const string VALIDATION_ERROR_UserHasThisRole = "کاربر انتخابی این دسترسی را دارد";
+
+        public const string SarfaslTitle = "عنوان سرفصل";
+
+        public const string OrganSarfaslSahmiehCount = "تعداد سهمیه تخصیصی یافته به استان";
+        public const string SarfaslSahmiehCount = "تعداد سهمیه سرفصل";
+
+        public const string VALIDATION_ERROR_OrganHasOrganSarfasl = "به این ارگان و استان سهمیه تخصیص داده شده";
+
+
+        public const string PeriodId = "شناسه دوره";
+        public const string PeriodFromDate = "تاریخ شروع دوره";
+        public const string PeriodToDate = "تاریخ پایان دوره";
+        public const string PeriodTitle= "نام دوره";
+        public const string PeriodDescription = "توضیحات دوره";
+        public const string PeriodDuration = "محدوده تاریخ  دوره";
+
+        public const string SubPeriodId = "شناسه زیردوره";
+
+        public const string SubPeriodFromDate = "تاریخ زیر شروع دوره";
+        public const string SubPeriodToDate = "تاریخ زیر پایان دوره";
+        public const string SubPeriodTitle = "نام زیر دوره";
+        public const string SubPeriodDescription = "توضیحات زیر دوره";
+        public const string SubPeriodDuration = "محدوده تاریخ زیر دوره";
+        public const string VALIDATION_ERROR_Overlaps_WithAnotherSubPeriod = "در این بازه زمانی زیر دوره وجود دارد";
+
 
         #endregion Person
 

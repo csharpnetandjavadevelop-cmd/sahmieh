@@ -1,26 +1,26 @@
 ﻿namespace CompletionInfo.Core.Domain.Common.DomainBusiness
 {
-
     public class DomainBusinessResult
     {
-        public List<DomainBusinessError> Errors { get; } = new();
-        public bool IsSuccess => Errors.Count == 0;
+        public List<DomainBusinessError> Errors { get; set; } = new();
+        public bool IsSuccess => !Errors.Any();
         public DomainBusinessError? FirstError => Errors.FirstOrDefault();
 
-        public void AddError(DomainBusinessError error) => Errors.Add(error);
-        public void AddError(string message, params string[] parameters)
-            => Errors.Add(new DomainBusinessError(message, parameters));
-    }
-
-    public class DomainBusinessResult<T> : DomainBusinessResult
-    {
-        public T? Result { get; }
-
-        public DomainBusinessResult(T result)
+        public void AddError(DomainBusinessError? error)
         {
-            Result = result;
+            if (error is not null)
+                Errors.Add(error);
         }
 
-        public DomainBusinessResult() { }
+        public void AddError(string error, params string[] parameters)
+        {
+            if (!string.IsNullOrWhiteSpace(error))
+                Errors.Add(new DomainBusinessError(error, parameters));
+        }
+    }
+
+    public class DomainBusinessResult<TResult> : DomainBusinessResult
+    {
+        public TResult? Result { get; set; }
     }
 }

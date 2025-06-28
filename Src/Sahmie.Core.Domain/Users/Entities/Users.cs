@@ -1,8 +1,11 @@
-﻿using Maad.Core.Domain.Entities;
-using Maad.Core.Domain.Toolkits.ValueObjects;
+﻿using CompletionInfo.Core.Domain.Common.DomainBusiness;
+using CompletionInfo.Core.Domain.Common.Translators;
 using CompletionInfo.Core.Domain.Common.ValueObjects.PersonNames;
 using CompletionInfo.Core.Domain.Common.ValueObjects.Phones;
+using Maad.Core.Domain.Entities;
+using Maad.Core.Domain.Toolkits.ValueObjects;
 using Sahmie.Core.Domain.Common.DomainBusiness;
+using Sahmie.Core.Domain.SahmiehCert.Entities;
 using Sahmie.Core.Domain.Users.Entities;
 using Sahmie.Core.Domain.Users.Parameters;
 
@@ -38,22 +41,46 @@ namespace Sahmie.Core.Domain.Users
             KargozarNoHaj = kargozarNoHaj;
         }
 
-        public static User Create(UserCreateParamter parameters)
+        public static DomainBusinessResult<User> Create(UserCreateParamter parameters)
         {
-            var nationalCodeVo = new NationalCode(parameters.NationalCode);
-            var fullNameVo = new FullName(parameters.FirstName, parameters.LastName);
-            var mobileVo = new Mobile(parameters.MobileNumber);
-            return new User(nationalCodeVo, fullNameVo, mobileVo, parameters.ManegmentPanelUserId, parameters.ProvinceId, parameters.KargozarNoUmrah, parameters.KargozarNoHaj);
+            DomainBusinessResult<User> businessResult = new();
+
+            if (string.IsNullOrWhiteSpace(parameters.NationalCode))
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, TranslatorKeys.NationalCode);
+
+            if (string.IsNullOrWhiteSpace(parameters.FirstName))
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, TranslatorKeys.FirstName);
+
+            if (string.IsNullOrWhiteSpace(parameters.LastName))
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, TranslatorKeys.LastName);
+
+            if (!Mobile.IsMobileNumber(parameters.MobileNumber))
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.MobileNo);
+
+
+            if (!businessResult.IsSuccess)
+                return businessResult;
+
+            var mobile = new Mobile(parameters.MobileNumber);
+
+              businessResult.Result =   new User(NationalCode.FromString(parameters.NationalCode), FullName.FromString(parameters.FirstName,parameters.LastName), mobile, parameters.ManegmentPanelUserId, parameters.ProvinceId, parameters.KargozarNoUmrah, parameters.KargozarNoHaj);
+            return businessResult;
         }
 
-        public UsersInRole AssignRole(long roleId)
+        public DomainBusinessResult<UsersInRole> AssignRole(long roleId)
         {
+            DomainBusinessResult<UsersInRole> businessResult = new();
             if (_roles.Any(r => r.RoleId == roleId))
-                throw new DomainException("کاربر انتخابی این دسترسی را دارد");
+            {
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_UserHasThisRole);
+                return businessResult;
+            }
 
             var userRole = UsersInRole.Create(Id, roleId);
+
             _roles.Add(userRole);
-            return userRole;
+            businessResult.Result = userRole;
+            return businessResult;
         }
     }
 }

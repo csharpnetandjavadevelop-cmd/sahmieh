@@ -2,12 +2,14 @@
 using CompletionInfo.Core.Domain.Common.Translators;
 using Maad.Core.Domain.Entities;
 using Maad.Core.Domain.Toolkits.ValueObjects;
+using Maad.Infra.Data.MaadAttribute;
 using Sahmie.Core.Domain.Common.DomainBusiness;
 using Sahmie.Core.Domain.Periods.Enums;
 using Sahmie.Core.Domain.Periods.Parameters;
 
 namespace Sahmie.Core.Domain.Periods.Entities
 {
+    [LogicallyDeleted(softdelete: true, retruninselect: false)]
     public class Sarfasl : Entity
     {
         public long SubPeriodId { get; private set; }
@@ -19,8 +21,8 @@ namespace Sahmie.Core.Domain.Periods.Entities
         public TypeRegister TypeRegistry { get; private set; }
         public int NotDispatchYears { get; private set; }
         public long? KargruopId { get; private set; }
-        private readonly List<OrganSarfales> _organSarfasls = new();
-        public IReadOnlyCollection<OrganSarfales> OrganSarfasls => _organSarfasls.AsReadOnly();
+        private readonly List<OrganSarfasl> _organSarfasls = new();
+        public IReadOnlyCollection<OrganSarfasl> OrganSarfasls => _organSarfasls.AsReadOnly();
 
         private Sarfasl(long subPeriodId,
                         Title title,
@@ -56,9 +58,9 @@ namespace Sahmie.Core.Domain.Periods.Entities
             return businessResult;
         }
 
-        public DomainBusinessResult<OrganSarfales> AddOrganSarfasl(OrganSarfaslCreateParamter parameters)
+        public DomainBusinessResult<OrganSarfasl> AddOrganSarfasl(OrganSarfaslCreateParamter parameters)
         {
-            DomainBusinessResult < OrganSarfales > organSarfaslResult = new();
+            DomainBusinessResult < OrganSarfasl > organSarfaslResult = new();
             
             if (GetAllocatedCount() + parameters.SahmiehCount > SahmiehCount)
                 organSarfaslResult.AddError(TranslatorKeys.VALIDATION_ERROR_Not_MAX_VALUE, TranslatorKeys.OrganSarfaslSahmiehCount, TranslatorKeys.SarfaslSahmiehCount);
@@ -72,7 +74,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
                 return organSarfaslResult;
 
 
-             organSarfaslResult = OrganSarfales.Create(parameters);
+             organSarfaslResult = OrganSarfasl.Create(parameters);
 
 
             if (!organSarfaslResult.IsSuccess)
@@ -80,7 +82,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
 
 
 
-            var organSarfasl = organSarfaslResult.Result ?? throw new ArgumentNullException(nameof(OrganSarfales));
+            var organSarfasl = organSarfaslResult.Result ?? throw new ArgumentNullException(nameof(OrganSarfasl));
 
 
 

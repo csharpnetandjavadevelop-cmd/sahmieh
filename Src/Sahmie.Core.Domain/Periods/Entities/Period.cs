@@ -1,6 +1,7 @@
 ﻿using CompletionInfo.Core.Domain.Common.DomainBusiness;
 using CompletionInfo.Core.Domain.Common.Translators;
 using Maad.Core.Domain.Entities;
+using Maad.Core.Domain.Exceptions;
 using Maad.Core.Domain.Toolkits.ValueObjects;
 using Sahmie.Core.Domain.Common.DomainBusiness;
 using Sahmie.Core.Domain.Periods.Enums;
@@ -41,7 +42,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
             return businessResult;
         }
 
-        public DomainBusinessResult<SubPeriod> AddSubPeriod(SubPeriodCreateParamter parameters)
+        public DomainBusinessResult<SubPeriod> AddSubPeriod(SubPeriodCreateParameter parameters)
         {
             DomainBusinessResult<SubPeriod> businessResult = new();
 
@@ -71,6 +72,33 @@ namespace Sahmie.Core.Domain.Periods.Entities
 
             businessResult.Result = newSubPeriod;
             return businessResult;
+        }
+
+        public SubPeriod addSubPeriod(SubPeriodCreateParameter parameter)
+        {
+            titleExists(parameter.Title);
+            var subPeriod = new SubPeriod(parameter);
+            _subPeriods.Add(subPeriod);
+            return subPeriod;
+        }
+
+        private void titleExists(string title, long id = 0)
+        {
+            if (id != 0 && !_subPeriods.Any(c => c.Id == id))
+                throw new InvalidEntityStateException(TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, nameof(id));
+
+            if (_subPeriods.Any(x => x.Title == title && (id == 0 || x.Id != id)))
+                throw new InvalidEntityStateException(TranslatorKeys.VALIDATION_ERROR_MUST_BE_UNIQUE, nameof(title));
+        }
+
+        public void updateSubPeriod(SubPeriodUpdateParameter parameter)
+        {
+            titleExists(parameter.Title, parameter.id);
+            var subPeriod = _subPeriods.Single(x => x.Id == parameter.id);
+
+            ArgumentNullException.ThrowIfNull(subPeriod);
+            subPeriod.update(parameter);
+
         }
     }
 

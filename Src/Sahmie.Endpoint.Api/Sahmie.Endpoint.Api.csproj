@@ -8,6 +8,10 @@
 
   <ItemGroup>
     <PackageReference Include="Maad.EndPoints.Web" Version="8.7.0.5" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.4">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
     <PackageReference Include="Swashbuckle.AspNetCore" Version="9.0.1" />
   </ItemGroup>
 
@@ -19,6 +23,10 @@
     <ProjectReference Include="..\Sahmie.Infra.Sql.Command\Sahmie.Infra.Sql.Command.csproj" />
     <ProjectReference Include="..\Sahmie.Infra.Sql.Query\Sahmie.Infra.Sql.Query.csproj" />
     <ProjectReference Include="..\Sahmie.Shared\Sahmie.Shared.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Controllers\" />
   </ItemGroup>
 
 </Project>

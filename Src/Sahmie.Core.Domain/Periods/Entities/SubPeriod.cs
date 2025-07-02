@@ -17,16 +17,21 @@ namespace Sahmie.Core.Domain.Periods.Entities
         private readonly List<Sarfasl> _sarfasls = new();
         public IReadOnlyCollection<Sarfasl> Sarfasls => _sarfasls.AsReadOnly();
 
-        private SubPeriod(DateTime fromDate, DateTime toDate, Title title, Description description, long periodId)
+
+        public SubPeriod(SubPeriodCreateParameter parameter /*DateTime fromDate, DateTime toDate, Title title, Description description, long periodId*/)
         {
-            FromDate = fromDate;
-            ToDate = toDate;
-            Title = title;
-            Description = description;
-            PeriodId = periodId;
+            FromDate = parameter.FromDate;
+            ToDate = parameter.ToDate;
+            Title = Title.FromString(parameter.Title.Trim());
+            Description = Description.FromString(parameter.Description);
+            PeriodId = parameter.PeriodId;
         }
 
-        public static DomainBusinessResult<SubPeriod> Create(SubPeriodCreateParamter parameters)
+        private SubPeriod()
+        {
+        }
+
+        public static DomainBusinessResult<SubPeriod> Create(SubPeriodCreateParameter parameters)
         {
             DomainBusinessResult<SubPeriod> businessResult = new();
 
@@ -36,7 +41,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
             if (parameters.PeriodId <= 0)
                 businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.PeriodId);
 
-            businessResult.Result = new SubPeriod(parameters.FromDate, parameters.ToDate, Title.FromString(parameters.Title.Trim()), Description.FromString(parameters.Description), parameters.PeriodId);
+            businessResult.Result = new SubPeriod(parameters /*parameters.FromDate, parameters.ToDate, Title.FromString(parameters.Title.Trim()), Description.FromString(parameters.Description), parameters.PeriodId*/);
             return businessResult;
         }
 
@@ -62,5 +67,14 @@ namespace Sahmie.Core.Domain.Periods.Entities
 
         public bool OverlapsWith(SubPeriod other) =>
             FromDate < other.ToDate && other.FromDate < ToDate;
+
+        public void update(SubPeriodUpdateParameter parameter)
+        {
+            FromDate= parameter.FromDate;
+            ToDate= parameter.ToDate;
+            Title = parameter.Title;
+            Description = parameter.Description;
+        }
+
     }
 }

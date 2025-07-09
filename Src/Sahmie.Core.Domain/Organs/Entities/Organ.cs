@@ -13,7 +13,8 @@ namespace Sahmie.Core.Domain.Organs.Entities
         public Title Title { get; private set; }
         public Description Description { get; private set; }
         public TypesOrgan TypeOrgan { get; private set; }
-        public bool IsWebService { get; private set; } 
+        public bool IsWebService { get; private set; }
+        public long ProvinceId { get; private set; }
 
         private Organ() { }
         public Organ(OrganCreateParamter parameter)
@@ -23,6 +24,7 @@ namespace Sahmie.Core.Domain.Organs.Entities
             Description = parameter.Description;
             TypeOrgan = parameter.TypeOrgan;
             IsWebService = parameter.IsWebService;
+            ProvinceId = parameter.ProvinceId;
         }
 
         public static DomainBusinessResult<Organ> Create(OrganCreateParamter parameters)
@@ -58,6 +60,7 @@ namespace Sahmie.Core.Domain.Organs.Entities
             validate(parameters.Title, parameters.Description);
             Title = parameters.Title;
             Description = parameters.Description;
+            ProvinceId = parameters.ProvinceId;
         }
     }
 }

@@ -69,7 +69,7 @@ namespace Sahmie.Core.ApplicationServices.Organs.Commands.Organs.UpdateOrgan
 
             #endregion
 
-            OrganUpdateParameter updateParameter = new OrganUpdateParameter(request.Title, request.Description, request.TypeOrgan, request.IsWebService);
+            OrganUpdateParameter updateParameter = new OrganUpdateParameter(request.Title, request.Description, request.TypeOrgan, request.IsWebService, request.ProvinceId);
             //Validate validate = new Validate();
 
             organ.update(updateParameter);

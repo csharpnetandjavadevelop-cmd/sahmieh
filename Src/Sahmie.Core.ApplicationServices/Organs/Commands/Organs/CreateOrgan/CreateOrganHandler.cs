@@ -44,9 +44,9 @@ namespace Sahmie.Core.ApplicationServices.Organs.Commands.Organs.CreateOrgan
             #endregion
 
             #region Check Is Valid For Create;
-            OrganCreateParamter createParameter = new OrganCreateParamter(request.Title, request.Description, request.TypeOrgan, request.IsWebService);
+            OrganCreateParamter createParameter = new OrganCreateParamter(request.Title, request.Description, request.TypeOrgan, request.IsWebService, request.ProvinceId);
 
-            DomainBusinessResult<Organ> res = Organ.Create(createParameter); 
+            DomainBusinessResult<Organ> res = Organ.Create(createParameter);
 
             if (!res.IsSuccess)
             {

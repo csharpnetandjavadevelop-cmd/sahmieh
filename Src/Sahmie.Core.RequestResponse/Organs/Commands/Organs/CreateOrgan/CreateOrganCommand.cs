@@ -15,6 +15,6 @@ namespace Sahmie.Core.RequestResponse.Organs.Commands.Organs.CreateOrgan
         public Description Description { get; set; }
         public TypesOrgan TypeOrgan { get; set; }
         public bool IsWebService { get; set; }
-
+        public long ProvinceId { get; set; }
     }
 }

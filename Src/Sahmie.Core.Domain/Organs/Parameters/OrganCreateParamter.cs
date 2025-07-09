@@ -2,5 +2,5 @@
 
 namespace Sahmie.Core.Domain.Organs.Parameters
 {
-    public record OrganCreateParamter(string Title, string Description, TypesOrgan TypeOrgan, bool IsWebService);
+    public record OrganCreateParamter(string Title, string Description, TypesOrgan TypeOrgan, bool IsWebService, long ProvinceId);
 }

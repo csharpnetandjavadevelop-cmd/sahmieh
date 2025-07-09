@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Sahmie.Core.RequestResponse.Organs.Queries.Organ.GetOrgans;
 using Sahmie.Core.RequestResponse.Organs.Queries.Organ.GetOrganByTitle;
 using Sahmie.Core.RequestResponse.Organs.Queries.Organ.GetOrganById;
+using Sahmie.Core.Domain.Organs.Entities;
 
 namespace Sahmie.Infra.Sql.Query.Organs.Repositories;
 
@@ -30,7 +31,10 @@ public class OrganQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, I
             {
                 Id = q.Id,
                 Title = q.Title,
-                Description = q.Description
+                Description = q.Description,
+                IsWebService = q.IsWebService,
+                ProvinceId = q.ProvinceId,
+                TypeOrgan = q.TypeOrgan
             })
             .FirstOrDefaultAsync();
 
@@ -49,7 +53,10 @@ public class OrganQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, I
             {
                 Id = q.Id,
                 Title = q.Title,
-                Description = q.Description
+                Description = q.Description,
+                IsWebService = q.IsWebService,
+                ProvinceId = q.ProvinceId,
+                TypeOrgan = q.TypeOrgan
             })
             .ToListAsync();
 
@@ -67,7 +74,10 @@ public class OrganQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, I
             {
                 Id = q.Id,
                 Title = q.Title,
-                Description = q.Description
+                Description = q.Description,
+                IsWebService = q.IsWebService,
+                ProvinceId = q.ProvinceId,
+                TypeOrgan = q.TypeOrgan
             })
             .FirstOrDefaultAsync();
 

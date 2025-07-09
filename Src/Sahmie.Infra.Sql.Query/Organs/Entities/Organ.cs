@@ -17,6 +17,7 @@ namespace Sahmie.Infra.Sql.Query.Organs.Entities
         public bool Deleted { get; set; }
         public string TypeOrgan { get; set; }
         public bool IsWebService { get; set; }
+        public long ProvinceId { get; set; }
         public string? CreatedByUserId { get; set; }
         public DateTime? CreatedDateTime { get; set; }
         public string? ModifiedByUserId { get; set; }

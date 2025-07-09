@@ -1,9 +1,10 @@
-﻿using CompletionInfo.Core.Domain.Common.Extensions;
-using CompletionInfo.Core.Domain.Common.Translators;
-using Maad.Core.Domain.Exceptions;
+﻿using Maad.Core.Domain.Exceptions;
 using Maad.Core.Domain.ValueObjects;
+using Sahmie.Core.Domain.Common.Extensions;
+using Sahmie.Core.Domain.Common.Translators;
+using Sahmie.Core.Domain.Common.ValueObjects.Addresses;
 
-namespace CompletionInfo.Core.Domain.Common.ValueObjects.Phones
+namespace Sahmie.Core.Domain.Common.ValueObjects.Phones
 {
     public class Mobile : BaseValueObject<Mobile>
     {
@@ -38,6 +39,10 @@ namespace CompletionInfo.Core.Domain.Common.ValueObjects.Phones
 
         #region Methods
 
+        public static Mobile FromString(string value)
+        {
+            return new Mobile(value);
+        }
         public static bool IsMobileNumber(string mobileNumber)
         {
             if (string.IsNullOrWhiteSpace(mobileNumber))

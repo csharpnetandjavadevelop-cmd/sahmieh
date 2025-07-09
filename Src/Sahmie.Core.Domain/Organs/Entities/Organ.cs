@@ -1,16 +1,13 @@
-﻿using CompletionInfo.Core.Domain.Common.DomainBusiness;
-using CompletionInfo.Core.Domain.Common.Translators;
-using Maad.Core.Domain.Entities;
+﻿using Maad.Core.Domain.Entities;
 using Maad.Core.Domain.Toolkits.ValueObjects;
-using Maad.Infra.Data.MaadAttribute;
 using Sahmie.Core.Domain.Common.DomainBusiness;
+using Sahmie.Core.Domain.Common.Translators;
 using Sahmie.Core.Domain.Organs.Parameters;
 using System.Reflection.Metadata;
 using System.Security.Cryptography;
 
 namespace Sahmie.Core.Domain.Organs.Entities
 {
-    [LogicallyDeleted(softdelete: true, retruninselect: false)]
     public class Organ : AggregateRoot
     {
         public Title Title { get; private set; }

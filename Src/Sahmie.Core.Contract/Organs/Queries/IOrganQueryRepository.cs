@@ -1,5 +1,5 @@
 ﻿using Maad.Core.Domain.Data;
-using Sahmie.Core.RequestResponce.Organs.Queries.Organs.GetOrganByTitle;
+using Sahmie.Core.RequestResponse.Organs.Queries.Organ.GetOrganByTitle;
 using System;
 using System.Collections.Generic;
 using System.Linq;

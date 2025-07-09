@@ -1,6 +1,6 @@
 ﻿using Maad.Core.ApplicationServices.Queries;
 
-namespace Sahmie.Core.RequestResponce.Organs.Queries.Organs.GetOrganByTitle;
+namespace Sahmie.Core.RequestResponse.Organs.Queries.Organ.GetOrganByTitle;
 
 public class GetOrganByTitleQuery(string title) : IQuery<GetOrganByTitleResponse>
 {

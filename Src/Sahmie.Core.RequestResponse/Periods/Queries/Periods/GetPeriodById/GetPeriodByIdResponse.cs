@@ -1,7 +1,13 @@
-﻿namespace Sahmie.Core.RequestResponce.Periods.Queries.Periods.GetPeriodById;
+﻿using Maad.Core.Domain.Toolkits.ValueObjects;
+using Sahmie.Core.Domain.Periods.Enums;
+
+namespace Sahmie.Core.RequestResponse.Periods.Queries.Periods.GetPeriodById;
 
 public class GetPeriodByIdResponse
 {
     public required long Id { get; set; }
-    public required string Title { get; set; }  
+    public required string Title { get; set; }
+    public required DateTime FromDate { get; set; }
+    public required DateTime ToDate { get; set; } 
+    public required PeriodType Type { get; set; }
 }

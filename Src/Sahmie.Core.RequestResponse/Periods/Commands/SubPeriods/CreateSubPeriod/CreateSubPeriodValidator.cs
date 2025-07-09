@@ -1,8 +1,7 @@
-﻿using CompletionInfo.Core.Domain.Common.Translators;
-using FluentValidation;
-using Maad.Utilities.Services.Localizations;
+﻿using FluentValidation;
+using Maad.Utilities.Services.Localizations; 
 
-namespace Sahmie.Core.RequestResponce.Periods.Commands.SubPeriods.CreateSubPeriod
+namespace Sahmie.Core.RequestResponse.Periods.Commands.SubPeriods.CreateSubPeriod
 {
     public class CreateSubPeriodValidator : AbstractValidator<CreateSubPeriodCommand>
     {
@@ -10,9 +9,9 @@ namespace Sahmie.Core.RequestResponce.Periods.Commands.SubPeriods.CreateSubPerio
         {
             RuleFor(q => q.Title)
            .NotEmpty()
-           .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSubPeriodCommand.Title)])
+           .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSubPeriodCommand.Title)])
            .MaximumLength(500)
-           .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_MAX_LENGTH, nameof(CreateSubPeriodCommand.Title), "500"]);
+           .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_MAX_LENGTH, nameof(CreateSubPeriodCommand.Title), "500"]);
 
         }
     }

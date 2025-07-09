@@ -1,6 +1,5 @@
-﻿using CompletionInfo.Core.Domain.Common.Translators;
-using FluentValidation;
-using Maad.Utilities.Services.Localizations;
+﻿using FluentValidation;
+using Maad.Utilities.Services.Localizations; 
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,21 +12,21 @@ namespace Sahmie.Core.RequestResponse.Periods.Commands.Periods.UpdatePeriod
     {
         public UpdatePeriodValidator(ITranslator translator)
         {
-            RuleFor(q => q.TypeOrgan)
+            RuleFor(q => q.FromDate)
               .NotEmpty()
-              .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdatePeriodCommand.TypeOrgan)]);
+              .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdatePeriodCommand.FromDate)]);
 
             RuleFor(q => q.Title)
              .NotEmpty()
-             .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdatePeriodCommand.Title)]);
+             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdatePeriodCommand.Title)]);
 
-            RuleFor(q => q.IsWebService)
+            RuleFor(q => q.ToDate)
              .NotEmpty()
-             .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdatePeriodCommand.IsWebService)]);
+             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdatePeriodCommand.ToDate)]);
 
-            RuleFor(q => q.Description)
+            RuleFor(q => q.Type)
              .NotEmpty()
-             .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdatePeriodCommand.Description)]);
+             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdatePeriodCommand.Type)]);
 
         }
     }

@@ -1,8 +1,7 @@
-﻿using CompletionInfo.Core.Domain.Common.DomainBusiness;
-using CompletionInfo.Core.Domain.Common.Translators;
-using Maad.Core.Domain.Entities;
+﻿using Maad.Core.Domain.Entities;
 using Maad.Core.Domain.Toolkits.ValueObjects;
 using Sahmie.Core.Domain.Common.DomainBusiness;
+using Sahmie.Core.Domain.Common.Translators;
 using Sahmie.Core.Domain.Role.Parameters;
 
 namespace Sahmie.Core.Domain.Role.Entities

@@ -1,6 +1,5 @@
-﻿using CompletionInfo.Core.Domain.Common.Translators;
-using FluentValidation;
-using Maad.Utilities.Services.Localizations;
+﻿using FluentValidation;
+using Maad.Utilities.Services.Localizations; 
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,19 +14,19 @@ namespace Sahmie.Core.RequestResponse.Organs.Commands.Organs.CreateOrgan
         {
             RuleFor(q => q.TypeOrgan)
               .NotEmpty()
-              .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateOrganCommand.TypeOrgan)]);
+              .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateOrganCommand.TypeOrgan)]);
 
             RuleFor(q => q.Title)
              .NotEmpty()
-             .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateOrganCommand.Title)]);
+             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateOrganCommand.Title)]);
 
             RuleFor(q => q.IsWebService)
              .NotEmpty()
-             .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateOrganCommand.IsWebService)]);
+             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateOrganCommand.IsWebService)]);
 
             RuleFor(q => q.Description)
              .NotEmpty()
-             .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateOrganCommand.Description)]);
+             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateOrganCommand.Description)]);
 
         }
     }

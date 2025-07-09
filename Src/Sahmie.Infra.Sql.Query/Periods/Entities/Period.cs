@@ -1,12 +1,4 @@
 ﻿using Maad.Core.Domain.Toolkits.ValueObjects;
-using Sahmie.Core.Domain.Organs.Entities;
-using Sahmie.Core.Domain.Periods.Entities;
-using Sahmie.Core.Domain.Periods.Enums;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Sahmie.Infra.Sql.Query.Periods.Entities
 {

@@ -1,10 +1,10 @@
 ﻿using Maad.Infra.Data.Sql.Queries;
 using Sahmie.Infra.Sql.Query.Common;
 using Sahmie.Core.Contract.Organs.Queries;
-using Sahmie.Core.RequestResponce.Organs.Queries.Organs.GetOrganByTitle;
 using Microsoft.EntityFrameworkCore;
-using Sahmie.Core.RequestResponce.Organs.Queries.Organs.GetOrgans;
-using Sahmie.Core.RequestResponce.Organs.Queries.Organs.GetOrganById;
+using Sahmie.Core.RequestResponse.Organs.Queries.Organ.GetOrgans;
+using Sahmie.Core.RequestResponse.Organs.Queries.Organ.GetOrganByTitle;
+using Sahmie.Core.RequestResponse.Organs.Queries.Organ.GetOrganById;
 
 namespace Sahmie.Infra.Sql.Query.Organs.Repositories;
 

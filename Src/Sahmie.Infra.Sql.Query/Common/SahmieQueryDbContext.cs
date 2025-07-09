@@ -1,7 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Maad.Infra.Data.Sql.Queries; 
+using Maad.Infra.Data.Sql.Queries;
 using Sahmie.Infra.Sql.Query.Periods.Entities;
 using Sahmie.Infra.Sql.Query.Organs.Entities;
+using Sahmie.Infra.Sql.Query.SahmiehCerts.Entities;
 
 namespace Sahmie.Infra.Sql.Query.Common;
 
@@ -15,10 +16,10 @@ public class SahmieQueryDbContext : BaseQueryDbContext
 
     public DbSet<Organ> Organs { get; set; }
     public DbSet<Period> Periods { get; set; }
-    //public DbSet<ConfigAction> ConfigActions { get; set; }
-    //public DbSet<Service> Services { get; set; }
-    //public DbSet<Controller> Controllers { get; set; }
-    //public DbSet<Action> Actions { get; set; }
+    public DbSet<SubPeriod> SubPeriods { get; set; }
+    public DbSet<Sarfasl> Sarfasls { get; set; }
+    public DbSet<OrganSarfasl> OrganSarfasls { get; set; }
+    public DbSet<SahmiehCerts.Entities.Sahmie> Sahmies { get; set; }
     //public DbSet<UserAction> UserActions { get; set; } 
     //public DbSet<User> Users { get; set; }
     //public DbSet<Country> Countries { get; set; }

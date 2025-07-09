@@ -1,4 +1,4 @@
-﻿namespace CompletionInfo.Core.Domain.Common.DomainBusiness
+﻿namespace Sahmie.Core.Domain.Common.DomainBusiness
 {
     public class DomainBusinessError
     {

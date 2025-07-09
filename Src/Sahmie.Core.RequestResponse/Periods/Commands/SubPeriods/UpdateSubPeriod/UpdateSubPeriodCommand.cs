@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Sahmie.Core.RequestResponce.Periods.Commands.SubPeriods.UpdateSubPeriod
+namespace Sahmie.Core.RequestResponse.Periods.Commands.SubPeriods.UpdateSubPeriod
 {
     public class UpdateSubPeriodCommand : ICommand
     {

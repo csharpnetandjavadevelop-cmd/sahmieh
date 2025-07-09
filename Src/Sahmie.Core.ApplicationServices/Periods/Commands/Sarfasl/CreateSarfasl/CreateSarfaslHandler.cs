@@ -4,14 +4,13 @@ using Maad.Utilities;
 using Maad.Utilities.Services.Localizations;
 using Sahmie.Core.Contract.Periods.Commands;
 using Sahmie.Core.Contract.Periods.DomainServices.GetPeriodGraph;
-using Sahmie.Core.Domain.Periods.Entities;
 using Sahmie.Core.Domain.Periods.Parameters;
-using Sahmie.Core.RequestResponce.Periods.Commands.SubPeriods.CreateSubPeriod;
+using Sahmie.Core.RequestResponse.Periods.Commands.Sarfasl.CreateSarfasl;
 using Serilog;
 
 namespace Sahmie.Core.ApplicationServices.Periods.Commands.Sarfasl.CreateSarfasl
 {
-    public class CreateSarfaslHandler : CommandHandler<CreateSubPeriodCommand, long>
+    public class CreateSarfaslHandler : CommandHandler<CreateSarfaslCommand, long>
     {
         #region DI & Ctor
         private static readonly ILogger _logger = Log.ForContext(typeof(CreateSarfaslHandler));
@@ -30,15 +29,16 @@ ITranslator translator) : base(maadServices)
         }
 
         #endregion
-        public override async Task<CommandResult<long>> Handle(CreateSubPeriodCommand request)
+        public override async Task<CommandResult<long>> Handle(CreateSarfaslCommand request)
         {
-            _logger.Information("CreateSubPeriodCommand : {@request} ", request);
+            _logger.Information("CreateSarfaslCommand : {@request} ", request);
 
             #region Check Is Valid For Create;
 
             GetPeriodGraphInputModel getPeriodGraphInputModel = new()
             {
-                Id = request.PeriodId
+                Id = request.PeriodId,
+                IncludeSubPeriodsModel = new Contract.Periods.DomainServices.GetPeriodGraph.Model.IncludeSubPeriodsModel() { Id = request.SubPeriodId }
             };
 
             //var serviceDupResult = await _getServiceGraph.GetGraph(model);
@@ -56,24 +56,30 @@ ITranslator translator) : base(maadServices)
             }
             var period = periodResult.Result;
 
+            ArgumentNullException.ThrowIfNull(period);
 
+            SarfaslCreateParameter createParameter = new SarfaslCreateParameter(request.SubPeriodId, request.Title, request.OrganId, request.IsActive, request.SahmiehCount, request.ManagerUserId, request.TypeRegistry, request.NotDispatchYears, request.KargroupId);
+            var sarfasl = period.AddSarfasl(createParameter);
+            if (!sarfasl.IsSuccess)
+            {
+                foreach (var error in sarfasl.Errors)
+                {
+                    AddMessage(error.Message, error.Parameters);
+                }
+                return Result(0, ApplicationServiceStatus.ValidationError);
+            }
 
-            SubPeriodCreateParameter createParameter = new SubPeriodCreateParameter(request.FromDate, request.ToDate, request.Title, request.Description, request.PeriodId);
+            ArgumentNullException.ThrowIfNull(sarfasl);
+            ArgumentNullException.ThrowIfNull(sarfasl.Result);
 
-            //Validate validate = new Validate();
-            //if (await validate.controllerTitleExists(service.Controllers, createParameter.title))
-            //{
-            //    throw new InvalidDataException(translator[TranslatorKeys.VALIDATION_ERROR_MUST_BE_UNIQUE, nameof(createParameter.title)]);
-            //}
-            SubPeriod subPeriod = period.addSubPeriod(createParameter);
-            _logger.Information($"CreateSubPeriodCommand : {createParameter} ");
+            _logger.Information($"CreateSarfaslCommand : {createParameter} ");
             #endregion
 
             #region Commit
             await _commandRepository.CommitAsync();
             #endregion
 
-            return Ok(subPeriod.Id);
+            return Ok(sarfasl.Result.Id);
         }
     }
 }

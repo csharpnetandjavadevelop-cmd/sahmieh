@@ -3,31 +3,31 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.13.35931.197
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sahmie.Core.Domain", "Src\Sahmie.Core.Domain\Sahmie.Core.Domain.csproj", "{E5C9E0DD-3469-4E02-8638-68900C2E45EC}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Sahmie.Core.Domain", "Src\Sahmie.Core.Domain\Sahmie.Core.Domain.csproj", "{E5C9E0DD-3469-4E02-8638-68900C2E45EC}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Src", "Src", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "1.Core", "1.Core", "{4ED49BF1-2974-4AF6-B6C0-D39F7B3D76CC}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sahmie.Core.RequestResponse", "Src\Sahmie.Core.RequestResponse\Sahmie.Core.RequestResponse.csproj", "{12DED738-877F-4125-9117-6B437A2C935B}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Sahmie.Core.RequestResponse", "Src\Sahmie.Core.RequestResponse\Sahmie.Core.RequestResponse.csproj", "{12DED738-877F-4125-9117-6B437A2C935B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sahmie.Core.Contract", "Src\Sahmie.Core.Contract\Sahmie.Core.Contract.csproj", "{95D63D4D-399B-4CFE-BE43-4CBF4209ACD6}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Sahmie.Core.Contract", "Src\Sahmie.Core.Contract\Sahmie.Core.Contract.csproj", "{95D63D4D-399B-4CFE-BE43-4CBF4209ACD6}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sahmie.Core.ApplicationServices", "Src\Sahmie.Core.ApplicationServices\Sahmie.Core.ApplicationServices.csproj", "{F11BB3D1-F05F-4ED9-B7D3-20F334D90855}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Sahmie.Core.ApplicationServices", "Src\Sahmie.Core.ApplicationServices\Sahmie.Core.ApplicationServices.csproj", "{F11BB3D1-F05F-4ED9-B7D3-20F334D90855}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "2.Infrastructures", "2.Infrastructures", "{5BFE98D4-088B-40F9-8403-75FAAD7519DA}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Data", "Data", "{A4DDA2DF-0412-4DC5-925A-21F50F6455E3}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sahmie.Infra.Sql.Command", "Src\Sahmie.Infra.Sql.Command\Sahmie.Infra.Sql.Command.csproj", "{3B05E9B1-A7B6-4F88-859F-5D8216A11523}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Sahmie.Infra.Sql.Command", "Src\Sahmie.Infra.Sql.Command\Sahmie.Infra.Sql.Command.csproj", "{3B05E9B1-A7B6-4F88-859F-5D8216A11523}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sahmie.Infra.Sql.Query", "Src\Sahmie.Infra.Sql.Query\Sahmie.Infra.Sql.Query.csproj", "{EAF363B4-562F-46EE-B52D-C0226495D63C}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Sahmie.Infra.Sql.Query", "Src\Sahmie.Infra.Sql.Query\Sahmie.Infra.Sql.Query.csproj", "{EAF363B4-562F-46EE-B52D-C0226495D63C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sahmie.Shared", "Src\Sahmie.Shared\Sahmie.Shared.csproj", "{4EA3C12C-F564-4CFA-8437-C7B0649592C8}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Sahmie.Shared", "Src\Sahmie.Shared\Sahmie.Shared.csproj", "{4EA3C12C-F564-4CFA-8437-C7B0649592C8}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "3.Endpoint", "3.Endpoint", "{9CE74A90-AA98-4C92-BF85-F2A07CAD75E3}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sahmie.Endpoint.Api", "Src\Sahmie.Endpoint.Api\Sahmie.Endpoint.Api.csproj", "{E5A15871-EEE9-4273-9BE3-A912048D294C}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Sahmie.Endpoint.Api", "Src\Sahmie.Endpoint.Api\Sahmie.Endpoint.Api.csproj", "{E5A15871-EEE9-4273-9BE3-A912048D294C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

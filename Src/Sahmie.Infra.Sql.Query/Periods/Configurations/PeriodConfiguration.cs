@@ -8,7 +8,7 @@ namespace Sahmie.Infra.Sql.Query.Periods.Configurations
     {
         public void Configure(EntityTypeBuilder<Entities.Period> builder)
         {
-            builder.HasIndex(e => e.Id, "PK_UserId").IsUnique();
+            builder.HasIndex(e => e.Id, "PK_PeriodId").IsUnique();
 
             builder.HasKey(e => e.Id);
 

@@ -1,14 +1,19 @@
-﻿using CompletionInfo.Core.Domain.Common.DomainBusiness;
-using CompletionInfo.Core.Domain.Common.Translators;
-using Maad.Core.ApplicationServices.Commands;
+﻿using Maad.Core.ApplicationServices.Commands;
 using Maad.Core.ApplicationServices.Common;
 using Maad.Utilities;
 using Maad.Utilities.Services.Localizations;
 using Sahmie.Core.Contract.Organs.Commands;
 using Sahmie.Core.Contract.Organs.Queries;
+using Sahmie.Core.Contract.Periods.Commands;
+using Sahmie.Core.Domain.Common.DomainBusiness;
+using Sahmie.Core.Domain.Common.Translators;
 using Sahmie.Core.Domain.Organs.Entities;
 using Sahmie.Core.Domain.Organs.Parameters;
+using Sahmie.Core.Domain.Periods.Entities;
+using Sahmie.Core.Domain.Periods.Enums;
+using Sahmie.Core.Domain.Periods.Parameters;
 using Sahmie.Core.RequestResponse.Organs.Commands.Organs.CreateOrgan;
+using Sahmie.Core.RequestResponse.Periods.Commands.Periods.CreatePeriod;
 using Serilog;
 
 namespace Sahmie.Core.ApplicationServices.Periods.Commands.Periods.CreatePeriod
@@ -16,20 +21,20 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Periods.CreatePeriod
     public class CreatePeriodHandler : CommandHandler<CreatePeriodCommand, long>
     {
         private static readonly ILogger _logger = Log.ForContext(typeof(CreatePeriodHandler));
-        private readonly IOrganCommandRepository _commandRepository;
+        private readonly IPeriodCommandRepository _commandRepository;
         private readonly IOrganQueryRepository _queryRepository;
         private readonly ITranslator translator;
 
-        public CreatePeriodHandler(MaadServices maadServices, IOrganCommandRepository commandRepository, IOrganQueryRepository queryRepository, ITranslator translator) : base(maadServices)
+        public CreatePeriodHandler(MaadServices maadServices, IPeriodCommandRepository commandRepository, IOrganQueryRepository queryRepository, ITranslator translator) : base(maadServices)
         {
             _commandRepository = commandRepository;
             _queryRepository = queryRepository;
             this.translator = translator;
         }
 
-        public override async Task<CommandResult<long>> Handle(CreateOrganCommand request)
+        public override async Task<CommandResult<long>> Handle(CreatePeriodCommand request)
         {
-            _logger.Information("CreateOrganCommand : {@request} ", request);
+            _logger.Information("CreatePeriodCommand : {@request} ", request);
 
             #region Prevent Inserting Duplicate Service
 
@@ -44,9 +49,11 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Periods.CreatePeriod
             #endregion
 
             #region Check Is Valid For Create;
-            OrganCreateParamter createParameter = new OrganCreateParamter(request.Title, request.Description, request.TypeOrgan, request.IsWebService);
+            PeriodCreateParameter createParameter = new PeriodCreateParameter(request.FromDate, request.ToDate, request.Title, (PeriodType)request.Type);
 
-            DomainBusinessResult<Organ> res = Organ.Create(createParameter); 
+            DomainBusinessResult<Period> res = Period.Create(createParameter);
+            ArgumentNullException.ThrowIfNull(res);
+            ArgumentNullException.ThrowIfNull(res.Result);
 
             if (!res.IsSuccess)
             {
@@ -54,7 +61,7 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Periods.CreatePeriod
                 return Result(0, ApplicationServiceStatus.ValidationError);
             }
             _commandRepository.Insert(res.Result);
-            _logger.Information($"CreateOrganCommand : {res.Result} ");
+            _logger.Information($"CreatePeriodCommand : {res.Result} ");
             #endregion
 
             #region Commit

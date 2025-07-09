@@ -1,0 +1,152 @@
+﻿using Maad.Core.Domain.Entities;
+using Maad.Core.Domain.Toolkits.ValueObjects;
+using Sahmie.Core.Domain.Common.DomainBusiness;
+using Sahmie.Core.Domain.Common.Translators;
+using Sahmie.Core.Domain.Common.ValueObjects.Addresses;
+using Sahmie.Core.Domain.Common.ValueObjects.PersonNames;
+using Sahmie.Core.Domain.Common.ValueObjects.Phones;
+using Sahmie.Core.Domain.Periods.Entities;
+using Sahmie.Core.Domain.SahmiehCerts.Parameters;
+using System.Net;
+
+namespace Sahmie.Core.Domain.SahmiehCerts.Entities
+{
+    public class SahmieCertificate : AggregateRoot
+    {
+        public long PeriodId { get; private set; }
+        public long SubPeriodId { get; private set; }
+        public long SarfaslId { get; private set; }
+        public long OrganSarfalId { get; private set; }
+        public NationalCode NationalCode { get; private set; }
+        public FullName FullName { get; private set; }
+        public Title FatherName { get; private set; }
+        public long? SanadNumber { get; private set; }
+        public Mobile Mobile { get; private set; }
+        public DateTime BirthDate { get; private set; }
+        public long CityBirthPlaceId { get; private set; }
+        public long CityDispatchId { get; private set; }
+        public PostalCode PostalCode { get; private set; }
+        public string Iban { get; private set; }
+        public string Address { get; private set; }
+
+        public SahmieCertificate(SahmieCreateParameter parameters)
+        {
+
+            PeriodId = parameters.PeriodId;
+            SubPeriodId = parameters.SubPeriodId;
+            SarfaslId = parameters.SarfaslId;
+            OrganSarfalId = parameters.OrganSarfalId;
+            NationalCode = NationalCode.FromString(parameters.NationalCode);
+            FullName = FullName.FromString(parameters.FirstName, parameters.LastName);
+            FatherName = parameters.FatherName;
+            SanadNumber = parameters.SanadNumber;
+            Mobile = Mobile.FromString(parameters.MobileNumber);
+            BirthDate = parameters.BirthDate;
+            CityBirthPlaceId = parameters.CityBirthPlaceId;
+            CityDispatchId = parameters.CityDispatchId;
+            PostalCode = PostalCode.FromString(parameters.PostalCode);
+            Iban = parameters.Iban;
+            Address = parameters.Address;
+        }
+        private SahmieCertificate() { }
+
+        public static DomainBusinessResult<SahmieCertificate> Create(SahmieCreateParameter parameters)
+        {
+            DomainBusinessResult<SahmieCertificate> businessResult = new();
+
+            if (string.IsNullOrWhiteSpace(parameters.NationalCode))
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, TranslatorKeys.NationalCode);
+
+            if (string.IsNullOrWhiteSpace(parameters.FirstName))
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, TranslatorKeys.FirstName);
+
+            if (string.IsNullOrWhiteSpace(parameters.LastName))
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, TranslatorKeys.LastName);
+
+            if (!Mobile.IsMobileNumber(parameters.MobileNumber))
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.MobileNo);
+
+
+            if (!businessResult.IsSuccess)
+                return businessResult;
+
+            //var res = CheckValidation(parameters.NationalCode, parameters.FatherName, parameters.LastName, parameters.MobileNumber);
+
+            var mobile = new Mobile(parameters.MobileNumber);
+
+
+            businessResult.Result = new SahmieCertificate(parameters);
+
+            return businessResult;
+        }
+
+        public DomainBusinessResult<SahmieCertificate> CheckValidation(string nationalCode,
+                                   string firstName,
+                                   string lastName,
+                                   string mobile)
+        {
+            DomainBusinessResult<SahmieCertificate> businessResult = new();
+
+            if (string.IsNullOrWhiteSpace(nationalCode))
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, TranslatorKeys.NationalCode);
+
+            if (string.IsNullOrWhiteSpace(firstName))
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, TranslatorKeys.FirstName);
+
+            if (string.IsNullOrWhiteSpace(lastName))
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, TranslatorKeys.LastName);
+
+            if (!Mobile.IsMobileNumber(mobile))
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.MobileNo);
+
+            return businessResult;
+        }
+
+        public DomainBusinessResult<SahmieCertificate> Update(SahmieUpdateParameter parameters)
+        {
+            DomainBusinessResult<SahmieCertificate> businessResult = new();
+
+            if (string.IsNullOrWhiteSpace(parameters.NationalCode))
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, TranslatorKeys.NationalCode);
+
+            if (string.IsNullOrWhiteSpace(parameters.FirstName))
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, TranslatorKeys.FirstName);
+
+            if (string.IsNullOrWhiteSpace(parameters.LastName))
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, TranslatorKeys.LastName);
+
+            if (!Mobile.IsMobileNumber(parameters.MobileNumber))
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.MobileNo);
+
+
+            if (!businessResult.IsSuccess)
+                return businessResult;
+
+            doUpdate(parameters);
+
+            return businessResult;
+        }
+
+        public void doUpdate(SahmieUpdateParameter parameters)
+        {
+            var mobile = new Mobile(parameters.MobileNumber);
+
+            PeriodId = parameters.PeriodId;
+            SubPeriodId = parameters.SubPeriodId;
+            SarfaslId = parameters.SarfaslId;
+            OrganSarfalId = parameters.OrganSarfaslId;
+            NationalCode = parameters.NationalCode;
+            FullName = new FullName(parameters.FirstName, parameters.LastName);
+            FatherName = parameters.FatherName;
+            SanadNumber = parameters.SanadNumber;
+            Mobile = mobile;
+            BirthDate = parameters.BirthDate;
+            CityBirthPlaceId = parameters.CityBirthPlaceId;
+            CityDispatchId = parameters.CityDispatchId;
+            PostalCode = new PostalCode(parameters.PostalCode);
+            Iban = parameters.Iban;
+            Address = parameters.Address;
+
+        }
+    }
+}

@@ -1,8 +1,6 @@
 ﻿using Maad.Core.ApplicationServices.Queries;
-using Maad.Infra.Data.MaadAttribute;
 
-namespace Sahmie.Core.RequestResponce.Periods.Queries.Periods.GetPeriods;
-[LogicallyDeleted(softdelete: true, retruninselect: true)]
+namespace Sahmie.Core.RequestResponse.Periods.Queries.Periods.GetPeriods;
 public class GetPeriodsQuery : IQuery<List<GetPeriodsResponse>>
 {
 }

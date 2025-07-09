@@ -2,7 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
 using Sahmie.Core.Contract.Organs.Commands;
-using Sahmie.Core.Contract.Organs.DomainServices.GetServiceGraph;
+using Sahmie.Core.Contract.Organs.DomainServices.GetOrganGraph;
 using Sahmie.Core.Domain.Organs.Entities;
 using Sahmie.Infra.Sql.Command.Common;
 

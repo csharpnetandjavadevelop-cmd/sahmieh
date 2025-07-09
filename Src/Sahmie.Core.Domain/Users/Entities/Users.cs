@@ -1,15 +1,12 @@
-﻿using CompletionInfo.Core.Domain.Common.DomainBusiness;
-using CompletionInfo.Core.Domain.Common.Translators;
-using CompletionInfo.Core.Domain.Common.ValueObjects.PersonNames;
-using CompletionInfo.Core.Domain.Common.ValueObjects.Phones;
-using Maad.Core.Domain.Entities;
+﻿using Maad.Core.Domain.Entities;
 using Maad.Core.Domain.Toolkits.ValueObjects;
 using Sahmie.Core.Domain.Common.DomainBusiness;
-using Sahmie.Core.Domain.SahmiehCert.Entities;
-using Sahmie.Core.Domain.Users.Entities;
+using Sahmie.Core.Domain.Common.Translators;
+using Sahmie.Core.Domain.Common.ValueObjects.PersonNames;
+using Sahmie.Core.Domain.Common.ValueObjects.Phones;
 using Sahmie.Core.Domain.Users.Parameters;
 
-namespace Sahmie.Core.Domain.Users
+namespace Sahmie.Core.Domain.Users.Entities
 {
 
     public class User : AggregateRoot
@@ -18,9 +15,8 @@ namespace Sahmie.Core.Domain.Users
         public FullName FullName { get; private set; }
         public Mobile MobileNo { get; private set; }
         public long ManegmentPanelUserId { get; private set; }
-        public long ProvinceId { get; private set; }
-        public long KargozarNoUmrah { get; private set; }
-        public long KargozarNoHaj { get; private set; }
+        public long ProvinceId { get; private set; } 
+        public long OrganId { get; private set; }
         private readonly List<UsersInRole> _roles = new();
         public IReadOnlyCollection<UsersInRole> Roles => _roles.AsReadOnly();
 
@@ -28,17 +24,13 @@ namespace Sahmie.Core.Domain.Users
                      FullName fullName,
                      Mobile mobileNo,
                      long manegmentPanelUserId,
-                     long provinceId,
-                     long kargozarNoUmrah,
-                     long kargozarNoHaj)
+                     long provinceId)
         {
             NationalCode = nationalCode;
             FullName = fullName;
             MobileNo = mobileNo;
             ManegmentPanelUserId = manegmentPanelUserId;
-            ProvinceId = provinceId;
-            KargozarNoUmrah = kargozarNoUmrah;
-            KargozarNoHaj = kargozarNoHaj;
+            ProvinceId = provinceId; 
         }
 
         public static DomainBusinessResult<User> Create(UserCreateParamter parameters)
@@ -63,7 +55,7 @@ namespace Sahmie.Core.Domain.Users
 
             var mobile = new Mobile(parameters.MobileNumber);
 
-              businessResult.Result =   new User(NationalCode.FromString(parameters.NationalCode), FullName.FromString(parameters.FirstName,parameters.LastName), mobile, parameters.ManegmentPanelUserId, parameters.ProvinceId, parameters.KargozarNoUmrah, parameters.KargozarNoHaj);
+            businessResult.Result = new User(NationalCode.FromString(parameters.NationalCode), FullName.FromString(parameters.FirstName, parameters.LastName), mobile, parameters.ManegmentPanelUserId, parameters.ProvinceId);
             return businessResult;
         }
 

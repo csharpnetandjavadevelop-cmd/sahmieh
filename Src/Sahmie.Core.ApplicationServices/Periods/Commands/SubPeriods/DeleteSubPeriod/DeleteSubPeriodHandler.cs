@@ -3,9 +3,9 @@ using Maad.Utilities;
 using Maad.Core.ApplicationServices.Commands;
 using Maad.Core.ApplicationServices.Common;
 using Maad.Utilities.Services.Localizations;
-using Sahmie.Core.RequestResponce.Periods.Commands.SubPeriods.DeleteSubPeriod;
 using Sahmie.Core.Contract.Periods.DomainServices.GetPeriodGraph;
 using Sahmie.Core.Contract.Periods.Commands;
+using Sahmie.Core.RequestResponse.Periods.Commands.SubPeriods.DeleteSubPeriod;
 
 namespace Sahmie.Core.ApplicationServices.Periods.Commands.SubPeriods.DeleteSubPeriod;
 
@@ -58,7 +58,7 @@ public class DeleteSubPeriodHandler : CommandHandler<DeleteSubPeriodCommand>
         ArgumentNullException.ThrowIfNull(period);
         var subPeriod = period.SubPeriods.Where(c => c.Id == request.Id).Single();
         
-        subPeriod.Delete();
+        //subPeriod.Delete();
         #endregion
         _logger.Information("DeleteControllerCommand :   {@response}  ", period);
 

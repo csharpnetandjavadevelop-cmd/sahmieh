@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Sahmie.Core.RequestResponce.Periods.Commands.SubPeriods.CreateSubPeriod
+namespace Sahmie.Core.RequestResponse.Periods.Commands.SubPeriods.CreateSubPeriod
 {
     public class CreateSubPeriodCommand : ICommand<long>
     {
@@ -16,5 +16,5 @@ namespace Sahmie.Core.RequestResponce.Periods.Commands.SubPeriods.CreateSubPerio
         public string Description { get; set; }
         public long PeriodId { get; set; }
     }
-    
+
 }

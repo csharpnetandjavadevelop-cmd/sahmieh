@@ -1,6 +1,6 @@
 ﻿using Maad.Core.Domain.ValueObjects;
 
-namespace CompletionInfo.Core.Domain.Common.ValueObjects.Addresses;
+namespace Sahmie.Core.Domain.Common.ValueObjects.Addresses;
 
 public class Address : BaseValueObject<Address>
 {

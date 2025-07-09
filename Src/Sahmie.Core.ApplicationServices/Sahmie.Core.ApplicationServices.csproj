@@ -7,15 +7,18 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Maad.Core.ApplicationServices" Version="8.7.0.5" />
-    <PackageReference Include="Serilog" Version="3.1.1" />
+	  <PackageReference Include="AutoMapper" Version="13.0.1" />
+	  <PackageReference Include="Google.Protobuf" Version="3.26.1" />
+	  <PackageReference Include="Maad.Core.ApplicationServices" Version="8.6.6" />
+	  <PackageReference Include="Microsoft.Extensions.Caching.Abstractions" Version="8.0.0" />
+	  <PackageReference Include="Serilog" Version="3.1.1" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Sahmie.Shared\Sahmie.Shared.csproj" />
     <ProjectReference Include="..\Sahmie.Core.Contract\Sahmie.Core.Contract.csproj" />
     <ProjectReference Include="..\Sahmie.Core.Domain\Sahmie.Core.Domain.csproj" />
     <ProjectReference Include="..\Sahmie.Core.RequestResponse\Sahmie.Core.RequestResponse.csproj" />
-    <ProjectReference Include="..\Sahmie.Shared\Sahmie.Shared.csproj" />
   </ItemGroup>
 
 </Project>

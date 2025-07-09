@@ -1,11 +1,11 @@
-﻿using CompletionInfo.Core.Domain.Common.DomainBusiness;
-using CompletionInfo.Core.Domain.Common.Translators;
-using Maad.Core.ApplicationServices.Commands;
+﻿using Maad.Core.ApplicationServices.Commands;
 using Maad.Core.ApplicationServices.Common;
 using Maad.Utilities;
 using Maad.Utilities.Services.Localizations;
 using Sahmie.Core.Contract.Organs.Commands;
 using Sahmie.Core.Contract.Organs.Queries;
+using Sahmie.Core.Domain.Common.DomainBusiness;
+using Sahmie.Core.Domain.Common.Translators;
 using Sahmie.Core.Domain.Organs.Entities;
 using Sahmie.Core.Domain.Organs.Parameters;
 using Sahmie.Core.RequestResponse.Organs.Commands.Organs.CreateOrgan;

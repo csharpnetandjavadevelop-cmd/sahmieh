@@ -1,6 +1,6 @@
 ﻿using Maad.Utilities.Extentions;
 
-namespace CompletionInfo.Core.Domain.Common.Extensions
+namespace Sahmie.Core.Domain.Common.Extensions
 {
     public static class StringMethodExtension
     {

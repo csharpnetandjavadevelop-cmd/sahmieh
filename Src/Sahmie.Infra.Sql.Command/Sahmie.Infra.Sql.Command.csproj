@@ -1,19 +1,16 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
+	<PropertyGroup>
+		<TargetFramework>net8.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
 
-  <ItemGroup>
-    <PackageReference Include="Maad.Infra.Data.Sql.Commands" Version="8.7.0.5" />
-    <PackageReference Include="Maad.Utilities" Version="8.7.0.5" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.4">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
-  </ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="Google.Protobuf" Version="3.26.1" />
+		<PackageReference Include="Maad.Infra.Data.Sql.Commands" Version="8.6.6" />
+		<PackageReference Include="Maad.Utilities" Version="8.6.6" />
+	</ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Sahmie.Core.ApplicationServices\Sahmie.Core.ApplicationServices.csproj" />

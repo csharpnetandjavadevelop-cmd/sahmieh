@@ -1,4 +1,4 @@
-﻿namespace Sahmie.Core.RequestResponce.Organs.Queries.Organs.GetOrganByTitle;
+﻿namespace Sahmie.Core.RequestResponse.Organs.Queries.Organ.GetOrganByTitle;
 
 public class GetOrganByTitleResponse
 {

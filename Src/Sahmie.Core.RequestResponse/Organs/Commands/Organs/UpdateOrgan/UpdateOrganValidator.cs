@@ -1,6 +1,6 @@
-﻿using CompletionInfo.Core.Domain.Common.Translators;
-using FluentValidation;
+﻿using FluentValidation;
 using Maad.Utilities.Services.Localizations;
+using Sahmie.Core.Domain.Common.Translators;
 using System;
 using System.Collections.Generic;
 using System.Linq;

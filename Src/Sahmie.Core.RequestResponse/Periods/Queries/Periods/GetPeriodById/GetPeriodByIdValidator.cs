@@ -1,8 +1,7 @@
-﻿using CompletionInfo.Core.Domain.Common.Translators;
-using FluentValidation;
+﻿using FluentValidation;
 using Maad.Utilities.Services.Localizations; 
 
-namespace Sahmie.Core.RequestResponce.Periods.Queries.Periods.GetPeriodById;
+namespace Sahmie.Core.RequestResponse.Periods.Queries.Periods.GetPeriodById;
 
 public class GetPeriodByIdValidator : AbstractValidator<GetPeriodByIdQuery>
 {
@@ -10,6 +9,6 @@ public class GetPeriodByIdValidator : AbstractValidator<GetPeriodByIdQuery>
     {
         RuleFor(q => q.Id)
             .NotEmpty()
-            .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(GetPeriodByIdQuery.Id)]);
+            .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(GetPeriodByIdQuery.Id)]);
     }
 }

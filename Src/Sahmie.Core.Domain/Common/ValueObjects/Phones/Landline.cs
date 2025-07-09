@@ -1,8 +1,8 @@
-﻿using CompletionInfo.Core.Domain.Common.Translators;
-using Maad.Core.Domain.Exceptions;
+﻿using Maad.Core.Domain.Exceptions;
 using Maad.Core.Domain.ValueObjects;
+using Sahmie.Core.Domain.Common.Translators;
 
-namespace CompletionInfo.Core.Domain.Common.ValueObjects.Phones
+namespace Sahmie.Core.Domain.Common.ValueObjects.Phones
 {
     public class Landline : BaseValueObject<Landline>
     {

@@ -5,8 +5,9 @@ using Maad.Utilities.Services.Localizations;
 using Sahmie.Core.Contract.Periods.Commands;
 using Sahmie.Core.Contract.Periods.DomainServices.GetPeriodGraph;
 using Sahmie.Core.Contract.Periods.Queries;
+using Sahmie.Core.Domain.Periods.Entities;
 using Sahmie.Core.Domain.Periods.Parameters;
-using Sahmie.Core.RequestResponce.Periods.Commands.SubPeriods.UpdateSubPeriod;
+using Sahmie.Core.RequestResponse.Periods.Commands.SubPeriods.UpdateSubPeriod;
 using Serilog;
 
 namespace Sahmie.Core.ApplicationServices.Periods.Commands.SubPeriods.UpdateSubPeriod
@@ -18,16 +19,15 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.SubPeriods.UpdateSubP
         private readonly IGetPeriodGraph _getServiceGraph;
         private readonly IPeriodCommandRepository _commandRepository;
         private readonly IPeriodQueryRepository _serviceQueryRepository;
-        private readonly ITranslator translator;
+        //private readonly ITranslator translator;
 
         public UpdateSubPeriodHandler(MaadServices maadServices, IGetPeriodGraph getServiceGraph
-            , IPeriodCommandRepository commandRepository, IPeriodQueryRepository serviceQueryRepository
-            , ITranslator translator) : base(maadServices)
+            , IPeriodCommandRepository commandRepository, IPeriodQueryRepository serviceQueryRepository) : base(maadServices)
         {
             _getServiceGraph = getServiceGraph;
             _commandRepository = commandRepository;
             _serviceQueryRepository = serviceQueryRepository;
-            this.translator = translator;
+            //this.translator = translator;
         }
 
         #endregion
@@ -39,9 +39,9 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.SubPeriods.UpdateSubP
             GetPeriodGraphInputModel getPeriodGraphInputModel = new()
             {
                 Id = request.PeriodId,
-                IncludeSubPeriodsModel = new Contract.Periods.DomainServices.GetPeriodGraph.Model.IncludeSubPeriodsModel { NeedAll = true },
+                IncludeSubPeriodsModel = new Contract.Periods.DomainServices.GetPeriodGraph.Model.IncludeSubPeriodsModel { Id = request.Id },
             };
-             
+
 
             var periodResult = await _getServiceGraph.GetGraph(model: getPeriodGraphInputModel);
             if (!periodResult.IsSuccess)
@@ -54,13 +54,15 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.SubPeriods.UpdateSubP
             }
 
             var period = periodResult.Result;
+            ArgumentNullException.ThrowIfNull(period);
+
             #endregion
 
-            SubPeriodUpdateParameter updateParameter = new SubPeriodUpdateParameter(request.Id, request.FromDate, request.ToDate,request.Title,request.Description,request.PeriodId);
-            
+            SubPeriodUpdateParameter updateParameter = new SubPeriodUpdateParameter(request.Id, request.FromDate, request.ToDate, request.Title, request.Description, request.PeriodId);
+
 
             period.updateSubPeriod(updateParameter);
-            _logger.Information($"UpdateControllerCommand :  {period}  ");
+            _logger.Information($"UpdateSubPeriodCommand :  {period}  ");
 
             #region Commit
 

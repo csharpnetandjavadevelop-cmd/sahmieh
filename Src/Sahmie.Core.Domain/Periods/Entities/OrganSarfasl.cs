@@ -1,7 +1,6 @@
-﻿using CompletionInfo.Core.Domain.Common.DomainBusiness;
-using CompletionInfo.Core.Domain.Common.Translators;
-using Maad.Core.Domain.Entities;
+﻿using Maad.Core.Domain.Entities;
 using Sahmie.Core.Domain.Common.DomainBusiness;
+using Sahmie.Core.Domain.Common.Translators;
 using Sahmie.Core.Domain.Periods.Parameters;
 
 namespace Sahmie.Core.Domain.Periods.Entities
@@ -27,7 +26,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
             SarfaslId = sarfaslId;
         }
 
-        public static DomainBusinessResult<OrganSarfasl> Create(OrganSarfaslCreateParamter parameters)
+        public static DomainBusinessResult<OrganSarfasl> Create(OrganSarfaslCreateParameter parameters)
         {
             DomainBusinessResult<OrganSarfasl> businessResult = new();
 
@@ -37,7 +36,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
                 return businessResult;
             }
 
-            businessResult.Result=  new OrganSarfasl(parameters.OrganId, parameters.ProvinceId, parameters.SahmiehCount, parameters.managerUserId, parameters.SarfaslId);
+            businessResult.Result=  new OrganSarfasl(parameters.OrganId, parameters.ProvinceId, parameters.SahmiehCount, parameters.ManagerUserId, parameters.SarfaslId);
             return businessResult;
         }
 
@@ -53,6 +52,24 @@ namespace Sahmie.Core.Domain.Periods.Entities
             }
 
             SahmiehCount = updateSahmieCountParameter.newCount;
+            return businessResult;
+        }
+
+        public DomainBusinessResult Update(OrganSarfaslUpdateParameter parameters)
+        {
+            DomainBusinessResult businessResult = new();
+
+            if (parameters.SahmiehCount <= 0)
+            {
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_FORM_VALUE_GREATER_THAN_TO_VALUE, TranslatorKeys.OrganSarfaslSahmiehCount, "0");
+                return businessResult;
+            }
+
+            OrganId= parameters.OrganId;
+            ProvinceId= parameters.ProvinceId;
+            SahmiehCount= parameters.SahmiehCount;
+            ManagerUserId = parameters.ManagerUserId;
+             
             return businessResult;
         }
     }

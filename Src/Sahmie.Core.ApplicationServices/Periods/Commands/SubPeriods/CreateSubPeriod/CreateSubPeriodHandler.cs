@@ -6,7 +6,7 @@ using Sahmie.Core.Contract.Periods.Commands;
 using Sahmie.Core.Contract.Periods.DomainServices.GetPeriodGraph;
 using Sahmie.Core.Domain.Periods.Entities;
 using Sahmie.Core.Domain.Periods.Parameters;
-using Sahmie.Core.RequestResponce.Periods.Commands.SubPeriods.CreateSubPeriod;
+using Sahmie.Core.RequestResponse.Periods.Commands.SubPeriods.CreateSubPeriod;
 using Serilog;
 
 namespace Sahmie.Core.ApplicationServices.Periods.Commands.SubPeriods.CreateSubPeriod
@@ -56,7 +56,7 @@ ITranslator translator) : base(maadServices)
             }
             var period = periodResult.Result;
 
-
+            ArgumentNullException.ThrowIfNull(period);
 
             SubPeriodCreateParameter createParameter = new SubPeriodCreateParameter(request.FromDate, request.ToDate, request.Title, request.Description, request.PeriodId);
 
@@ -65,7 +65,11 @@ ITranslator translator) : base(maadServices)
             //{
             //    throw new InvalidDataException(translator[TranslatorKeys.VALIDATION_ERROR_MUST_BE_UNIQUE, nameof(createParameter.title)]);
             //}
-            SubPeriod subPeriod = period.addSubPeriod(createParameter);
+            var subPeriod = period.AddSubPeriod(createParameter);
+
+            ArgumentNullException.ThrowIfNull(subPeriod);
+            ArgumentNullException.ThrowIfNull(subPeriod.Result);
+
             _logger.Information($"CreateSubPeriodCommand : {createParameter} ");
             #endregion
 
@@ -73,7 +77,7 @@ ITranslator translator) : base(maadServices)
             await _commandRepository.CommitAsync();
             #endregion
 
-            return Ok(subPeriod.Id);
+            return Ok(subPeriod.Result.Id);
         }
     }
 }

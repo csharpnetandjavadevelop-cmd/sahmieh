@@ -1,0 +1,38 @@
+﻿using Maad.Core.Domain.Toolkits.ValueObjects;
+using Sahmie.Core.Domain.Common.ValueObjects.Addresses;
+using Sahmie.Core.Domain.Common.ValueObjects.PersonNames;
+using Sahmie.Core.Domain.Common.ValueObjects.Phones;
+using Sahmie.Core.Domain.Organs.Entities;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Sahmie.Infra.Sql.Query.SahmiehCerts.Entities
+{
+    public class Sahmie
+    {
+        public long Id { get; set; }
+        public Guid BusinessId { get; set; }
+        public long PeriodId { get; set; }
+        public long SubPeriodId { get; set; }
+        public long SarfaslId { get; set; }
+        public long OrganSarfalId { get; set; }
+        public NationalCode NationalCode { get; set; }
+        public FullName FullName { get; set; }
+        public Title FatherName { get; set; }
+        public long? SanadNumber { get; set; }
+        public Mobile Mobile { get; set; }
+        public DateTime BirthDate { get; set; }
+        public long CityBirthPlaceId { get; set; }
+        public long CityDispatchId { get; set; }
+        public PostalCode PostalCode { get; set; }
+        public string Iban { get; set; }
+        public string Address { get; set; }
+        public string? CreatedByUserId { get; set; }
+        public DateTime? CreatedDateTime { get; set; }
+        public string? ModifiedByUserId { get; set; }
+        public DateTime? ModifiedDateTime { get; set; }
+    }
+}

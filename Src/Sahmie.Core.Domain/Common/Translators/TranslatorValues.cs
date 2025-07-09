@@ -1,4 +1,4 @@
-﻿namespace CompletionInfo.Core.Domain.Common.Translators
+﻿namespace Sahmie.Core.Domain.Common.Translators
 {
     public class TranslatorValues
     {
@@ -108,7 +108,7 @@
         public const string PeriodId = "شناسه دوره";
         public const string PeriodFromDate = "تاریخ شروع دوره";
         public const string PeriodToDate = "تاریخ پایان دوره";
-        public const string PeriodTitle= "نام دوره";
+        public const string PeriodTitle = "نام دوره";
         public const string PeriodDescription = "توضیحات دوره";
         public const string PeriodDuration = "محدوده تاریخ  دوره";
 

@@ -1,6 +1,6 @@
 ﻿using Maad.Core.ApplicationServices.Queries;
 
-namespace Sahmie.Core.RequestResponce.Periods.Queries.Periods.GetPeriodById;
+namespace Sahmie.Core.RequestResponse.Periods.Queries.Periods.GetPeriodById;
 
 public class GetPeriodByIdQuery(long id) : IQuery<GetPeriodByIdResponse>
 {

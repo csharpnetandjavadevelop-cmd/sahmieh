@@ -1,4 +1,5 @@
 ﻿using Maad.Core.Domain.Data;
+using Sahmie.Core.Contract.Periods.DomainServices.GetPeriodGraph;
 using Sahmie.Core.Domain.Organs.Entities;
 using Sahmie.Core.Domain.Periods.Entities;
 using Sahmie.Core.Domain.Users;
@@ -12,5 +13,6 @@ namespace Sahmie.Core.Contract.Periods.Commands
 {
     public interface IPeriodCommandRepository : ICommandRepository<Period>
     {
+        Task<Period?> GetGraph(GetPeriodGraphInputModel model);
     }
 }

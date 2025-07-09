@@ -1,6 +1,6 @@
 ﻿using Maad.Core.ApplicationServices.Queries;
 
-namespace Sahmie.Core.RequestResponce.Periods.Queries.Periods.GetPeriodByTitle;
+namespace Sahmie.Core.RequestResponse.Periods.Queries.Periods.GetPeriodByTitle;
 
 public class GetPeriodByTitleQuery(string title) : IQuery<GetPeriodByTitleResponse>
 {

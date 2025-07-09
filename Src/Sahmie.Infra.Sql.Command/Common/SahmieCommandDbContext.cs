@@ -2,6 +2,7 @@
 using Maad.Infra.Data.Sql.Commands;
 using Sahmie.Core.Domain.Organs.Entities;
 using Sahmie.Core.Domain.Periods.Entities;
+using Sahmie.Core.Domain.SahmiehCerts.Entities;
 
 namespace Sahmie.Infra.Sql.Command.Common;
 
@@ -17,10 +18,10 @@ public class SahmieCommandDbContext : BaseCommandDbContext
 
     public DbSet<Organ> Organs { get; set; }
     public DbSet<Period> Periods { get; set; }
-    //public DbSet<ConfigAction> ConfigActions { get; set; }
-    //public DbSet<Service> Services { get; set; }
-    //public DbSet<Controller> Controllers { get; set; }
-    //public DbSet<Core.Domain.Services.Entities.Action> Actions { get; set; } 
+    public DbSet<SubPeriod> SubPeriods { get; set; }
+    public DbSet<Sarfasl> Sarfasls { get; set; }
+    public DbSet<OrganSarfasl> OrganSarfasls { get; set; }
+    public DbSet<SahmieCertificate> Sahmies { get; set; }
     //public DbSet<UserAction> UserActions { get; set; }
     //public DbSet<User> Users { get; set; }
     //public DbSet<Country> Countries { get; set; }

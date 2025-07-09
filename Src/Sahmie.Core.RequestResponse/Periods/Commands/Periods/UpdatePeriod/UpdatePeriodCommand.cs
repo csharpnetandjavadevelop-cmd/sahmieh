@@ -1,6 +1,7 @@
 ﻿using Maad.Core.ApplicationServices.Commands;
 using Maad.Core.Domain.Toolkits.ValueObjects;
 using Sahmie.Core.Domain.Organs.Entities;
+using Sahmie.Core.Domain.Periods.Enums;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,10 +13,9 @@ namespace Sahmie.Core.RequestResponse.Periods.Commands.Periods.UpdatePeriod
     public class UpdatePeriodCommand : ICommand
     {
         public long Id { get; set; }
+        public DateTime FromDate { get; set; }
+        public DateTime ToDate { get; set; }
         public Title Title { get; set; }
-        public Description Description { get; set; }
-        public TypesOrgan TypeOrgan { get; set; }
-        public bool IsWebService { get; set; }
-
+        public PeriodType Type { get; set; }
     }
 }

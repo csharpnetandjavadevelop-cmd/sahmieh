@@ -10,11 +10,12 @@ namespace Sahmie.Infra.Sql.Command.Periods.Configurations
     {
         public void Configure(EntityTypeBuilder<Period> builder)
         { 
-            builder.HasIndex(x => new { x.Title, x.Id }, "PK_Service_Title").IsUnique();
-            //builder.HasIndex(x => x.Description, "PK_Service_Description").IsUnique();
+            builder.HasIndex(x => new { x.Title, x.Id }, "PK_Period_Title").IsUnique();
+            builder.Property(p => p.FromDate).IsRequired();
+            builder.Property(p => p.ToDate).IsRequired();
+            builder.Property(p => p.Type).IsRequired();
             builder.Property(x => x.Title).HasConversion(x => x.Value, y => Title.FromString(y)).HasMaxLength(500).IsRequired();
-            //builder.Property(x => x.Description).HasConversion(x => x.Value, y => Description.FromString(y)).HasMaxLength(500).IsRequired();
-            //builder.HasMany(p => p.).WithOne();//.OnDelete(DeleteBehavior.Cascade);
+            builder.HasMany(p => p.SubPeriods).WithOne(); 
         }
     }
 }

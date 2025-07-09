@@ -6,12 +6,12 @@ using Sahmie.Core.Contract.Periods.Commands;
 using Sahmie.Core.Contract.Periods.DomainServices.GetPeriodGraph;
 using Sahmie.Core.Contract.Periods.Queries;
 using Sahmie.Core.Domain.Periods.Parameters;
-using Sahmie.Core.RequestResponce.Periods.Commands.SubPeriods.UpdateSubPeriod;
+using Sahmie.Core.RequestResponse.Periods.Commands.Sarfasl.UpdateSarfasl;
 using Serilog;
 
-namespace Sahmie.Core.ApplicationServices.Periods.Commands.Sarfasl.UpdateSarfasls
+namespace Sahmie.Core.ApplicationServices.Periods.Commands.Sarfasl.UpdateSarfasl
 {
-    public class UpdateSarfaslHandler : CommandHandler<UpdateSubPeriodCommand>
+    public class UpdateSarfaslHandler : CommandHandler<UpdateSarfaslCommand>
     {
         #region DI & Ctor
         private static readonly ILogger _logger = Log.ForContext(typeof(UpdateSarfaslHandler));
@@ -31,17 +31,17 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Sarfasl.UpdateSarfasl
         }
 
         #endregion
-        public override async Task<CommandResult> Handle(UpdateSubPeriodCommand request)
+        public override async Task<CommandResult> Handle(UpdateSarfaslCommand request)
         {
-            _logger.Information("UpdateSubPeriodCommand :   {@request}  ", request);
+            _logger.Information("UpdateSarfaslCommand :   {@request}  ", request);
 
             #region Get ConfigAction Graph
             GetPeriodGraphInputModel getPeriodGraphInputModel = new()
             {
                 Id = request.PeriodId,
-                IncludeSubPeriodsModel = new Contract.Periods.DomainServices.GetPeriodGraph.Model.IncludeSubPeriodsModel { NeedAll = true },
+                IncludeSubPeriodsModel = new Contract.Periods.DomainServices.GetPeriodGraph.Model.IncludeSubPeriodsModel { Id = request.SubPeriodId },
             };
-             
+
 
             var periodResult = await _getServiceGraph.GetGraph(model: getPeriodGraphInputModel);
             if (!periodResult.IsSuccess)
@@ -56,11 +56,13 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Sarfasl.UpdateSarfasl
             var period = periodResult.Result;
             #endregion
 
-            SubPeriodUpdateParameter updateParameter = new SubPeriodUpdateParameter(request.Id, request.FromDate, request.ToDate,request.Title,request.Description,request.PeriodId);
-            
+            ArgumentNullException.ThrowIfNull(period);
 
-            period.updateSubPeriod(updateParameter);
-            _logger.Information($"UpdateControllerCommand :  {period}  ");
+            SarfaslUpdateParameter updateParameter = new SarfaslUpdateParameter(request.Id, request.SubPeriodId, request.Title, request.OrganId, request.IsActive, request.SahmiehCount, request.ManagerUserId, request.TypeRegistry, request.NotDispatchYears, request.KargroupId);
+
+
+            period.updateSarfasl(updateParameter);
+            _logger.Information($"UpdateSarfaslCommand :  {period}  ");
 
             #region Commit
 

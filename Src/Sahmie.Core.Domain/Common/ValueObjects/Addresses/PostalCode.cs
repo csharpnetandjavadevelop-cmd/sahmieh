@@ -1,9 +1,10 @@
-﻿using CompletionInfo.Core.Domain.Common.Extensions;
-using CompletionInfo.Core.Domain.Common.Translators;
-using Maad.Core.Domain.Exceptions;
+﻿using Maad.Core.Domain.Exceptions;
+using Maad.Core.Domain.Toolkits.ValueObjects;
 using Maad.Core.Domain.ValueObjects;
+using Sahmie.Core.Domain.Common.Extensions;
+using Sahmie.Core.Domain.Common.Translators;
 
-namespace CompletionInfo.Core.Domain.Common.ValueObjects.Addresses
+namespace Sahmie.Core.Domain.Common.ValueObjects.Addresses
 {
     public class PostalCode : BaseValueObject<PostalCode>
     {
@@ -34,6 +35,11 @@ namespace CompletionInfo.Core.Domain.Common.ValueObjects.Addresses
         #endregion
 
         #region Methods
+
+        public static PostalCode FromString(string value)
+        {
+            return new PostalCode(value);
+        }
 
         public static bool IsPostalCode(string postalCode)
         {

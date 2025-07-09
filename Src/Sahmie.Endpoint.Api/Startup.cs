@@ -13,7 +13,7 @@ using Serilog.Sinks.Elasticsearch;
 using System.Security.Claims;
 
 
-namespace Sahmie.Endpoint.GrpcService;
+namespace Sahmie.Endpoint.Api;
 
 public class Startup
 {
@@ -65,7 +65,7 @@ public class Startup
     {
         ConfigureLogging();
 
-        Log.Logger.Information("ManagmentPanel Grpc started...");
+        Log.Logger.Information("Sahmie started...");
 
         services.AddMaadApiServices(Configuration).AddSerilog();
         ThreadPool.SetMinThreads(200, 200);
@@ -88,9 +88,9 @@ public class Startup
 
         #region DbContext
         services.AddDbContext<SahmieCommandDbContext>(c =>
-            c.UseSqlServer(Configuration.GetConnectionString("CommandCnn")));
+            c.UseSqlServer(Configuration.GetConnectionString("SahmieCommandCnn")));
         services.AddDbContext<SahmieQueryDbContext>(c =>
-            c.UseSqlServer(Configuration.GetConnectionString("QueryCnn")));
+            c.UseSqlServer(Configuration.GetConnectionString("SahmieQueryCnn")));
         #endregion
 
         #region GRPC Config
@@ -114,10 +114,10 @@ public class Startup
         #endregion
 
         #region AutoMapper
-        //services.AddAutoMapper(typeof(ManagmentPanelMapConfig));
+        //services.AddAutoMapper(typeof(SahmieMapConfig));
         //var mapperConfig = new MapperConfiguration(mc =>
         //{
-        //    mc.AddProfile(new ManagmentPanelMapConfig());
+        //    mc.AddProfile(new SahmieMapConfig());
         //});
         //IMapper mapper = mapperConfig.CreateMapper();
         //services.AddSingleton(mapper);
@@ -159,7 +159,7 @@ public class Startup
 
         //app.UseEndpoints(endPoints =>
         //{
-        //    endPoints.MapGrpcService<ManagmentPanelServices>();
+        //    endPoints.MapGrpcService<SahmieServices>();
         //});
     }
     #endregion

@@ -1,5 +1,4 @@
-﻿
-namespace CompletionInfo.Core.Domain.Common.Translators
+﻿namespace Sahmie.Core.Domain.Common.Translators
 {
     public class TranslatorKeys
     {
@@ -122,7 +121,7 @@ namespace CompletionInfo.Core.Domain.Common.Translators
         public const string SubPeriodDuration = nameof(SubPeriodDuration);
         public const string VALIDATION_ERROR_Overlaps_WithAnotherSubPeriod = nameof(VALIDATION_ERROR_Overlaps_WithAnotherSubPeriod);
 
-
+        public const string SarfaslId = nameof(SarfaslId);
 
 
 

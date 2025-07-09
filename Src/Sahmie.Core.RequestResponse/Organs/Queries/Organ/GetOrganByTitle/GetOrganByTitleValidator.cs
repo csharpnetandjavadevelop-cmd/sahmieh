@@ -1,8 +1,7 @@
-﻿using CompletionInfo.Core.Domain.Common.Translators;
-using FluentValidation;
+﻿using FluentValidation;
 using Maad.Utilities.Services.Localizations; 
 
-namespace Sahmie.Core.RequestResponce.Organs.Queries.Organs.GetOrganByTitle;
+namespace Sahmie.Core.RequestResponse.Organs.Queries.Organ.GetOrganByTitle;
 
 public class GetOrganByTitleValidator : AbstractValidator<GetOrganByTitleQuery>
 {
@@ -10,6 +9,6 @@ public class GetOrganByTitleValidator : AbstractValidator<GetOrganByTitleQuery>
     {
         RuleFor(q => q.Title)
             .NotEmpty()
-            .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(GetOrganByTitleQuery.Title)]);
+            .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(GetOrganByTitleQuery.Title)]);
     }
 }

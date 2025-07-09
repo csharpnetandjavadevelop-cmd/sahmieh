@@ -1,8 +1,7 @@
-﻿using CompletionInfo.Core.Domain.Common.DomainBusiness;
-using CompletionInfo.Core.Domain.Common.Translators;
-using Maad.Core.Domain.Entities;
+﻿using Maad.Core.Domain.Entities;
 using Maad.Core.Domain.Toolkits.ValueObjects;
 using Sahmie.Core.Domain.Common.DomainBusiness;
+using Sahmie.Core.Domain.Common.Translators;
 using Sahmie.Core.Domain.Periods.Parameters;
 
 namespace Sahmie.Core.Domain.Periods.Entities
@@ -45,7 +44,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
             return businessResult;
         }
 
-        public DomainBusinessResult<Sarfasl> AddSarfasl(SarfaslCreateParamter parameters)
+        public DomainBusinessResult<Sarfasl> AddSarfasl(SarfaslCreateParameter parameters)
         {
             DomainBusinessResult<Sarfasl> businessResult = new();
             if (parameters.SubPeriodId != Id)
@@ -65,16 +64,56 @@ namespace Sahmie.Core.Domain.Periods.Entities
             return sarfaslResult;
         }
 
+        public DomainBusinessResult<Sarfasl> UpdateSarfasl(SarfaslUpdateParameter parameters)
+        {
+            DomainBusinessResult<Sarfasl> businessResult = new();
+            if (parameters.SubPeriodId != Id)
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.SubPeriodId);
+
+            if (_sarfasls.Any(s => s.Title.Value.Trim() == parameters.Title.Trim() && s.Id != parameters.Id))
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_MUST_BE_UNIQUE, TranslatorKeys.SarfaslTitle);
+
+            if (!businessResult.IsSuccess)
+                return businessResult;
+
+            var sarfasl = _sarfasls.Single(s => s.Id == parameters.Id);
+
+            var sarfaslResult = sarfasl.Update(parameters);
+            var res = sarfaslResult.Result ?? throw new ArgumentNullException(nameof(Sarfasl));
+             
+            return sarfaslResult;
+        }
+
         public bool OverlapsWith(SubPeriod other) =>
             FromDate < other.ToDate && other.FromDate < ToDate;
 
         public void update(SubPeriodUpdateParameter parameter)
         {
-            FromDate= parameter.FromDate;
-            ToDate= parameter.ToDate;
+            FromDate = parameter.FromDate;
+            ToDate = parameter.ToDate;
             Title = parameter.Title;
             Description = parameter.Description;
         }
 
+        public DomainBusinessResult UpdateOrganSarfasl(OrganSarfaslUpdateParameter parameters)
+        {
+            DomainBusinessResult businessResult = new();
+            if (parameters.SubPeriodId != Id)
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.SubPeriodId);
+
+            if (!_sarfasls.Any(s => s.Id == parameters.Id))
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.SarfaslId);
+
+            if (!businessResult.IsSuccess)
+                return businessResult;
+             
+
+            var sarfasl = _sarfasls.Single(s => s.Id == parameters.Id);
+
+            var sarfaslResult = sarfasl.UpdateOrganSarfasl(parameters);
+            var res = sarfaslResult ?? throw new ArgumentNullException(nameof(Sarfasl));
+
+            return sarfaslResult;
+        }
     }
 }

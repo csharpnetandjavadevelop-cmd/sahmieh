@@ -4,6 +4,7 @@ using Sahmie.Core.Domain.Common.DomainBusiness;
 using Sahmie.Core.Domain.Common.Translators;
 using Sahmie.Core.Domain.Periods.Enums;
 using Sahmie.Core.Domain.Periods.Parameters;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Sahmie.Core.Domain.Periods.Entities
 {
@@ -20,8 +21,10 @@ namespace Sahmie.Core.Domain.Periods.Entities
         public long? KargroupId { get; private set; }
         private readonly List<OrganSarfasl> _organSarfasls = new();
         public IReadOnlyCollection<OrganSarfasl> OrganSarfasls => _organSarfasls.AsReadOnly();
+         
 
-        private Sarfasl(long subPeriodId,
+        private Sarfasl() { }
+        public Sarfasl(long subPeriodId,
                         Title title,
                         long organId,
                         bool isActive,

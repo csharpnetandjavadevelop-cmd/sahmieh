@@ -5,6 +5,7 @@ using Maad.Utilities.Services.Localizations;
 using Sahmie.Core.Contract.Organs.Commands;
 using Sahmie.Core.Contract.Organs.Queries;
 using Sahmie.Core.Contract.Periods.Commands;
+using Sahmie.Core.Contract.Periods.Queries;
 using Sahmie.Core.Domain.Common.DomainBusiness;
 using Sahmie.Core.Domain.Common.Translators;
 using Sahmie.Core.Domain.Organs.Entities;
@@ -22,10 +23,10 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Periods.CreatePeriod
     {
         private static readonly ILogger _logger = Log.ForContext(typeof(CreatePeriodHandler));
         private readonly IPeriodCommandRepository _commandRepository;
-        private readonly IOrganQueryRepository _queryRepository;
+        private readonly IPeriodQueryRepository _queryRepository;
         private readonly ITranslator translator;
 
-        public CreatePeriodHandler(MaadServices maadServices, IPeriodCommandRepository commandRepository, IOrganQueryRepository queryRepository, ITranslator translator) : base(maadServices)
+        public CreatePeriodHandler(MaadServices maadServices, IPeriodCommandRepository commandRepository, IPeriodQueryRepository queryRepository, ITranslator translator) : base(maadServices)
         {
             _commandRepository = commandRepository;
             _queryRepository = queryRepository;
@@ -38,8 +39,8 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Periods.CreatePeriod
 
             #region Prevent Inserting Duplicate Service
 
-            var organResultDup = await _queryRepository.GetOrganByTitleAsync(request.Title);
-
+            var organResultDup = await _queryRepository.GetPeriodByTitleAsync(request.Title);
+            
             if (organResultDup != null)
             {
                 AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_MUST_BE_UNIQUE, nameof(request.Title)]);

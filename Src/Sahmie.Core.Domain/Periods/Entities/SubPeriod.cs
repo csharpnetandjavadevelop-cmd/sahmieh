@@ -3,6 +3,7 @@ using Maad.Core.Domain.Toolkits.ValueObjects;
 using Sahmie.Core.Domain.Common.DomainBusiness;
 using Sahmie.Core.Domain.Common.Translators;
 using Sahmie.Core.Domain.Periods.Parameters;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Sahmie.Core.Domain.Periods.Entities
 {
@@ -15,7 +16,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
         public long PeriodId { get; private set; }
         private readonly List<Sarfasl> _sarfasls = new();
         public IReadOnlyCollection<Sarfasl> Sarfasls => _sarfasls.AsReadOnly();
-
+         
 
         public SubPeriod(SubPeriodCreateParameter parameter /*DateTime fromDate, DateTime toDate, Title title, Description description, long periodId*/)
         {

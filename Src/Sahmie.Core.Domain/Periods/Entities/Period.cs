@@ -6,6 +6,7 @@ using Sahmie.Core.Domain.Common.DomainBusiness;
 using Sahmie.Core.Domain.Common.Translators;
 using Sahmie.Core.Domain.Periods.Enums;
 using Sahmie.Core.Domain.Periods.Parameters;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Reflection.Metadata;
 namespace Sahmie.Core.Domain.Periods.Entities
 {
@@ -17,14 +18,16 @@ namespace Sahmie.Core.Domain.Periods.Entities
         public PeriodType Type { get; private set; }
         private readonly List<SubPeriod> _subPeriods = new();
         public IReadOnlyCollection<SubPeriod> SubPeriods => _subPeriods.AsReadOnly();
-
-        private Period(DateTime fromDate, DateTime toDate, Title title, PeriodType type)
+         
+        public Period(PeriodCreateParameter parameter)
         {
-            FromDate = fromDate;
-            ToDate = toDate;
-            Title = title;
-            Type = type;
+            FromDate = parameter.FromDate;
+            ToDate = parameter.ToDate;
+            Title = Title.FromString(parameter.Title);
+            Type = parameter.Type;
         }
+
+        private Period() { }
 
         public void Update(PeriodUpdateParameter parameter)
         {
@@ -47,7 +50,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
             if (!businessResult.IsSuccess)
                 return businessResult;
 
-            businessResult.Result = new Period(parameters.FromDate, parameters.ToDate, Title.FromString(parameters.Title), parameters.Type);
+            businessResult.Result = new Period(parameters);
             return businessResult;
         }
 

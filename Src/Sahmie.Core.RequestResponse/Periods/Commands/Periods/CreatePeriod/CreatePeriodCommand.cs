@@ -15,7 +15,7 @@ namespace Sahmie.Core.RequestResponse.Periods.Commands.Periods.CreatePeriod
         public DateTime FromDate { get; set; }
         public DateTime ToDate { get; set; }
         public Title Title { get; set; }
-        public int Type { get; set; }
+        public PeriodType Type { get; set; }
 
     }
 }

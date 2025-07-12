@@ -3,6 +3,7 @@ using Maad.Core.Domain.Toolkits.ValueObjects;
 using Sahmie.Core.Domain.Organs.Parameters;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -12,7 +13,7 @@ namespace Sahmie.Core.Domain.Organs.Entities
     public class TypesOrgan:Entity
     {
         public Title Title { get; private set; }
-        public Description Description { get; private set; }
+        public Description Description { get; private set; } 
 
         private TypesOrgan() { }
 

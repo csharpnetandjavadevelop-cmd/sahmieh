@@ -26,7 +26,9 @@ namespace Sahmie.Core.RequestResponse.Periods.Commands.Periods.CreatePeriod
 
             RuleFor(q => q.Type)
              .NotEmpty()
-             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreatePeriodCommand.Type)]);
+             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreatePeriodCommand.Type)])
+             .IsInEnum()
+             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_VALID, nameof(CreatePeriodCommand.Type)]);
 
         }
     }

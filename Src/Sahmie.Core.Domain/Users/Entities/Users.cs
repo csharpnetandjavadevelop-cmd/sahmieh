@@ -11,68 +11,68 @@ namespace Sahmie.Core.Domain.Users.Entities
 
     public class User : AggregateRoot
     {
-        public NationalCode NationalCode { get; private set; }
-        public FullName FullName { get; private set; }
-        public Mobile MobileNo { get; private set; }
-        public long ManegmentPanelUserId { get; private set; }
-        public long ProvinceId { get; private set; } 
-        public long OrganId { get; private set; }
-        private readonly List<UsersInRole> _roles = new();
-        public IReadOnlyCollection<UsersInRole> Roles => _roles.AsReadOnly();
+        //public NationalCode NationalCode { get; private set; }
+        //public FullName FullName { get; private set; }
+        //public Mobile MobileNo { get; private set; }
+        //public long ManegmentPanelUserId { get; private set; }
+        //public long ProvinceId { get; private set; } 
+        //public long OrganId { get; private set; }
+        //private readonly List<UsersInRole> _roles = new();
+        //public IReadOnlyCollection<UsersInRole> Roles => _roles.AsReadOnly();
 
-        private User(NationalCode nationalCode,
-                     FullName fullName,
-                     Mobile mobileNo,
-                     long manegmentPanelUserId,
-                     long provinceId)
-        {
-            NationalCode = nationalCode;
-            FullName = fullName;
-            MobileNo = mobileNo;
-            ManegmentPanelUserId = manegmentPanelUserId;
-            ProvinceId = provinceId; 
-        }
+        //private User(NationalCode nationalCode,
+        //             FullName fullName,
+        //             Mobile mobileNo,
+        //             long manegmentPanelUserId,
+        //             long provinceId)
+        //{
+        //    NationalCode = nationalCode;
+        //    FullName = fullName;
+        //    MobileNo = mobileNo;
+        //    ManegmentPanelUserId = manegmentPanelUserId;
+        //    ProvinceId = provinceId; 
+        //}
 
-        public static DomainBusinessResult<User> Create(UserCreateParamter parameters)
-        {
-            DomainBusinessResult<User> businessResult = new();
+        //public static DomainBusinessResult<User> Create(UserCreateParamter parameters)
+        //{
+        //    DomainBusinessResult<User> businessResult = new();
 
-            if (string.IsNullOrWhiteSpace(parameters.NationalCode))
-                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, TranslatorKeys.NationalCode);
+        //    if (string.IsNullOrWhiteSpace(parameters.NationalCode))
+        //        businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, TranslatorKeys.NationalCode);
 
-            if (string.IsNullOrWhiteSpace(parameters.FirstName))
-                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, TranslatorKeys.FirstName);
+        //    if (string.IsNullOrWhiteSpace(parameters.FirstName))
+        //        businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, TranslatorKeys.FirstName);
 
-            if (string.IsNullOrWhiteSpace(parameters.LastName))
-                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, TranslatorKeys.LastName);
+        //    if (string.IsNullOrWhiteSpace(parameters.LastName))
+        //        businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, TranslatorKeys.LastName);
 
-            if (!Mobile.IsMobileNumber(parameters.MobileNumber))
-                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.MobileNo);
+        //    if (!Mobile.IsMobileNumber(parameters.MobileNumber))
+        //        businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.MobileNo);
 
 
-            if (!businessResult.IsSuccess)
-                return businessResult;
+        //    if (!businessResult.IsSuccess)
+        //        return businessResult;
 
-            var mobile = new Mobile(parameters.MobileNumber);
+        //    var mobile = new Mobile(parameters.MobileNumber);
 
-            businessResult.Result = new User(NationalCode.FromString(parameters.NationalCode), FullName.FromString(parameters.FirstName, parameters.LastName), mobile, parameters.ManegmentPanelUserId, parameters.ProvinceId);
-            return businessResult;
-        }
+        //    businessResult.Result = new User(NationalCode.FromString(parameters.NationalCode), FullName.FromString(parameters.FirstName, parameters.LastName), mobile, parameters.ManegmentPanelUserId, parameters.ProvinceId);
+        //    return businessResult;
+        //}
 
-        public DomainBusinessResult<UsersInRole> AssignRole(long roleId)
-        {
-            DomainBusinessResult<UsersInRole> businessResult = new();
-            if (_roles.Any(r => r.RoleId == roleId))
-            {
-                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_UserHasThisRole);
-                return businessResult;
-            }
+        //public DomainBusinessResult<UsersInRole> AssignRole(long roleId)
+        //{
+        //    DomainBusinessResult<UsersInRole> businessResult = new();
+        //    if (_roles.Any(r => r.RoleId == roleId))
+        //    {
+        //        businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_UserHasThisRole);
+        //        return businessResult;
+        //    }
 
-            var userRole = UsersInRole.Create(Id, roleId);
+        //    var userRole = UsersInRole.Create(Id, roleId);
 
-            _roles.Add(userRole);
-            businessResult.Result = userRole;
-            return businessResult;
-        }
+        //    _roles.Add(userRole);
+        //    businessResult.Result = userRole;
+        //    return businessResult;
+        //}
     }
 }

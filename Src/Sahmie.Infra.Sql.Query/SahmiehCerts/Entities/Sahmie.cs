@@ -19,15 +19,16 @@ namespace Sahmie.Infra.Sql.Query.SahmiehCerts.Entities
         public long SubPeriodId { get; set; }
         public long SarfaslId { get; set; }
         public long OrganSarfalId { get; set; }
-        public NationalCode NationalCode { get; set; }
-        public FullName FullName { get; set; }
-        public Title FatherName { get; set; }
+        public string NationalCode { get; set; }
+        public string FirstName { get; set; }
+        public string LastName { get; set; }
+        public string FatherName { get; set; }
         public long? SanadNumber { get; set; }
-        public Mobile Mobile { get; set; }
+        public string Mobile { get; set; }
         public DateTime BirthDate { get; set; }
         public long CityBirthPlaceId { get; set; }
         public long CityDispatchId { get; set; }
-        public PostalCode PostalCode { get; set; }
+        public string PostalCode { get; set; }
         public string Iban { get; set; }
         public string Address { get; set; }
         public string? CreatedByUserId { get; set; }

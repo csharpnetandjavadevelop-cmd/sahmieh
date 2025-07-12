@@ -8,12 +8,23 @@ namespace Sahmie.Infra.Sql.Command.Organs.Configurations
     public class OrganConfiguration : IEntityTypeConfiguration<Organ>
     {
         public void Configure(EntityTypeBuilder<Organ> builder)
-        { 
-            builder.HasIndex(x => new { x.Title, x.Id }, "PK_Organ_Title").IsUnique();
-            builder.HasIndex(x => x.Description, "PK_Organ_Description").IsUnique();
-            builder.Property(x => x.Title).HasConversion(x => x.Value, y => Title.FromString(y)).HasMaxLength(500).IsRequired();
-            builder.Property(x => x.Description).HasConversion(x => x.Value, y => Description.FromString(y)).HasMaxLength(500).IsRequired();
+        {
+
+            //builder.Property(x => x.Title).HasConversion(x => x.Value, y => Title.FromString(y)).HasMaxLength(500).IsRequired();
+            //builder.Property(x => x.Description).HasConversion(x => x.Value, y => Description.FromString(y)).HasMaxLength(500).IsRequired();
             //builder.HasMany(p => p.).WithOne();//.OnDelete(DeleteBehavior.Cascade);
+
+            //builder.HasIndex(x => new { x.TitleValue, x.Id }, "PK_Organ_Title").IsUnique();
+            builder.OwnsOne(p => p.Title, buildAction: builderAction =>
+            {
+                
+                builderAction.Property(p1 => p1.Value).HasMaxLength(500).HasColumnName(nameof(Title)).IsRequired();
+            });
+            builder.OwnsOne(p => p.Description, buildAction: builderAction =>
+            {
+                builderAction.HasIndex(x => x.Value).IsUnique();
+                builderAction.Property(p1 => p1.Value).HasMaxLength(500).HasColumnName(nameof(Description)).IsRequired();
+            });
         }
     }
 }

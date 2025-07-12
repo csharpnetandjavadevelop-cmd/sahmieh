@@ -19,9 +19,23 @@ namespace Sahmie.Infra.Sql.Command.SahmiehCerts.Configurations
                 buildAction.Property(p1 => p1.FirstName).HasMaxLength(FullName.MAX_LENGTH).HasColumnName(nameof(FullName.FirstName));
                 buildAction.Property(p1 => p1.LastName).HasMaxLength(FullName.MAX_LENGTH).HasColumnName(nameof(FullName.LastName));
             });
-            builder.Property(x => x.NationalCode).HasConversion(x => x.Value, y => NationalCode.FromString(y)).HasMaxLength(500).IsRequired();
-            builder.Property(x => x.PostalCode).HasConversion(x => x.Value, y => PostalCode.FromString(y)).HasMaxLength(500).IsRequired();
-            builder.Property(x => x.Mobile).HasConversion(x => x.Value, y => Mobile.FromString(y)).HasMaxLength(500).IsRequired(); 
+            //builder.Property(x => x.NationalCode).HasConversion(x => x.Value, y => NationalCode.FromString(y)).HasMaxLength(10).IsRequired();
+            //builder.Property(x => x.PostalCode).HasConversion(x => x.Value, y => PostalCode.FromString(y)).HasMaxLength(PostalCode.MAX_LENGTH).IsRequired();
+            //builder.Property(x => x.Mobile).HasConversion(x => x.Value, y => Mobile.FromString(y)).HasMaxLength(Mobile.MAX_LENGTH).IsRequired();
+
+            builder.OwnsOne(p => p.Mobile, buildAction: builderAction =>
+            {
+                builderAction.Property(p1 => p1.Value).HasMaxLength(Mobile.MAX_LENGTH).HasColumnName(nameof(Mobile)).IsRequired();
+            });
+            builder.OwnsOne(p => p.PostalCode, buildAction: builderAction =>
+            {
+                builderAction.Property(p1 => p1.Value).HasMaxLength(PostalCode.MAX_LENGTH).HasColumnName(nameof(PostalCode)).IsRequired();
+            });
+            builder.OwnsOne(p => p.NationalCode, buildAction: builderAction =>
+            {
+                builderAction.HasIndex(p => p.Value).IsUnique();
+                builderAction.Property(p1 => p1.Value).HasMaxLength(10).HasColumnName(nameof(NationalCode)).IsRequired();
+            });
         }
     }
 }

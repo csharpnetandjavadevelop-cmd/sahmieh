@@ -82,9 +82,26 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                 Title = q.Title,
                 FromDate = q.FromDate,
                 ToDate = q.ToDate,
-                Type = (PeriodType)q.Type
+                Type = (PeriodType)q.Type,
+                HasSubPeriod = false
             })
             .ToListAsync();
+
+        foreach (var period in list)
+        {
+            var sub = await _dbContext.SubPeriods
+            .AsNoTracking()
+            .Where(q => q.Deleted == false && q.PeriodId == period.Id)
+            .Select(q => new
+            {
+                subs = q.Id,
+            })
+            .ToListAsync();
+            if (sub.Count > 0)
+            {
+                period.HasSubPeriod = true;
+            }
+        }
 
         return list;
     }
@@ -266,7 +283,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     }
 
     #endregion
-      
+
     #region GetOrganSarfaslsBySarfaslIdAsync
     public async Task<List<GetOrganSarfaslsBySarfaslIdResponse>> GetOrganSarfaslsBySarfaslIdAsync(long SarfaslId)
     {

@@ -2,7 +2,7 @@
 
 namespace Sahmie.Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfaslByTitle;
 
-public class GetSarfaslByTitleQuery(string title) : IQuery<GetSarfaslByTitleResponse>
+public class GetSarfaslByTitleQuery : IQuery<GetSarfaslByTitleResponse>
 {
-    public string Title { get; set; } = title;
+    public string Title { get; set; }
 }

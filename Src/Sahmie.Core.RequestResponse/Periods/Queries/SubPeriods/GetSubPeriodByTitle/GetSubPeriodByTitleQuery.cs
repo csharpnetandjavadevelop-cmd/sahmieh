@@ -2,7 +2,7 @@
 
 namespace Sahmie.Core.RequestResponse.Periods.Queries.SubPeriods.GetSubPeriodByTitle;
 
-public class GetSubPeriodByTitleQuery(string title) : IQuery<GetSubPeriodByTitleResponse>
+public class GetSubPeriodByTitleQuery : IQuery<GetSubPeriodByTitleResponse>
 {
-    public string Title { get; set; } = title;
+    public string Title { get; set; } 
 }

@@ -2,7 +2,7 @@
 
 namespace Sahmie.Core.RequestResponse.Organs.Queries.Organ.GetOrganByTitle;
 
-public class GetOrganByTitleQuery(string title) : IQuery<GetOrganByTitleResponse>
+public class GetOrganByTitleQuery : IQuery<GetOrganByTitleResponse>
 {
-    public string Title { get; set; } = title;
+    public string Title { get; set; }
 }

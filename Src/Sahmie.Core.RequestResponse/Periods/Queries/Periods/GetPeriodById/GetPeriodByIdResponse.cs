@@ -10,4 +10,5 @@ public class GetPeriodByIdResponse
     public required DateTime FromDate { get; set; }
     public required DateTime ToDate { get; set; } 
     public required PeriodType Type { get; set; }
+    public string TypeString { get; set; }
 }

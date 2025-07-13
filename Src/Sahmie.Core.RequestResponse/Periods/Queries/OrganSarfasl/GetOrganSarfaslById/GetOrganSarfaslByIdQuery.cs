@@ -2,7 +2,7 @@
 
 namespace Sahmie.Core.RequestResponse.Periods.Queries.OrganSarfasl.GetOrganSarfaslById;
 
-public class GetOrganSarfaslByIdQuery(long id) : IQuery<GetOrganSarfaslByIdResponse>
+public class GetOrganSarfaslByIdQuery : IQuery<GetOrganSarfaslByIdResponse>
 {
-    public long Id { get; set; } = id;
+    public long Id { get; set; }
 }

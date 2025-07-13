@@ -14,14 +14,19 @@ using Sahmie.Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfaslByTitle;
 using Sahmie.Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfaslsBySubPeriodId;
 using Sahmie.Core.RequestResponse.Periods.Queries.OrganSarfasl.GetOrganSarfaslById;
 using Sahmie.Core.RequestResponse.Periods.Queries.OrganSarfasl.GetOrganSarfaslsBySarfaslId;
+using Maad.Utilities.Extentions;
+using Maad.Utilities.Services.Localizations;
 
 namespace Sahmie.Infra.Sql.Query.Periods.Repositories;
 
 public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, IPeriodQueryRepository
 {
+    private readonly ITranslator translator;
     #region DI & Ctor
-    public PeriodQueryRepository(SahmieQueryDbContext dbContext) : base(dbContext)
+
+    public PeriodQueryRepository(SahmieQueryDbContext dbContext, ITranslator translator) : base(dbContext)
     {
+        this.translator = translator;
     }
     #endregion
 
@@ -39,9 +44,22 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                 Title = q.Title,
                 FromDate = q.FromDate,
                 ToDate = q.ToDate,
-                Type = (PeriodType)q.Type
+                Type = (PeriodType)q.Type,
+                //TypeString = translator.GetString(((PeriodType)q.Type).GetEnumDescription())
             })
             .FirstOrDefaultAsync();
+
+        switch (Period.Type)
+        {
+            case PeriodType.Haj:
+                Period.TypeString = "حج تمتع";
+                break;
+            case PeriodType.Umrah:
+                Period.TypeString = "عمره مفرده";
+                break;
+            default:
+                break;
+        }
 
         return Period;
     }
@@ -89,6 +107,17 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
 
         foreach (var period in list)
         {
+            switch (period.Type)
+            {
+                case PeriodType.Haj:
+                    period.TypeString = "حج تمتع";
+                    break;
+                case PeriodType.Umrah:
+                    period.TypeString = "عمره مفرده";
+                    break;
+                default:
+                    break;
+            }
             var sub = await _dbContext.SubPeriods
             .AsNoTracking()
             .Where(q => q.Deleted == false && q.PeriodId == period.Id)

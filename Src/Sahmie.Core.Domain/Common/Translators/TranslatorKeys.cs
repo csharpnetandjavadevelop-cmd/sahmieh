@@ -137,6 +137,8 @@
 
         #region Enums
 
+        public const string Haj = nameof(Haj);
+        public const string Umrah = nameof(Umrah);
 
         #endregion
 

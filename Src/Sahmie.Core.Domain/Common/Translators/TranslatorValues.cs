@@ -125,5 +125,12 @@
         #endregion Person
 
         #endregion ValidationMessage
+
+        #region Enum
+
+        public const string Haj = ("حج تمتع");
+        public const string Umrah = ("عمره مفرده");
+
+        #endregion
     }
 }

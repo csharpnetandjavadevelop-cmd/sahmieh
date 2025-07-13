@@ -2,7 +2,7 @@
 
 namespace Sahmie.Core.RequestResponse.Periods.Queries.Periods.GetPeriodById;
 
-public class GetPeriodByIdQuery(long id) : IQuery<GetPeriodByIdResponse>
+public class GetPeriodByIdQuery : IQuery<GetPeriodByIdResponse>
 {
-    public long Id { get; set; } = id;
+    public long Id { get; set; } 
 }

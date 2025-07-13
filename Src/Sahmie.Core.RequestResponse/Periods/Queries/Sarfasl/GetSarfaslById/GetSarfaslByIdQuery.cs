@@ -2,7 +2,7 @@
 
 namespace Sahmie.Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfaslById;
 
-public class GetSarfaslByIdQuery(long id) : IQuery<GetSarfaslByIdResponse>
+public class GetSarfaslByIdQuery : IQuery<GetSarfaslByIdResponse>
 {
-    public long Id { get; set; } = id;
+    public long Id { get; set; } 
 }

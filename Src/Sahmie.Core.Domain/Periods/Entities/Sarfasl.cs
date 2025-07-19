@@ -18,7 +18,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
         public long ManagerUserId { get; private set; }
         public TypeRegister TypeRegistry { get; private set; }
         public int NotDispatchYears { get; private set; }
-        public long? KargroupId { get; private set; }
+        //public long? KargroupId { get; private set; }
         public bool IsFollowParent { get; private set; }
         private readonly List<OrganSarfasl> _organSarfasls = new();
         public IReadOnlyCollection<OrganSarfasl> OrganSarfasls => _organSarfasls.AsReadOnly();
@@ -33,7 +33,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
                         long managerUserId,
                         TypeRegister typeRegistry,
                         int notDispatchYears,
-                        long? kargroupId,
+                        //long? kargroupId,
                         bool isFollowParent)
         {
             SubPeriodId = subPeriodId;
@@ -44,7 +44,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
             ManagerUserId = managerUserId;
             TypeRegistry = typeRegistry;
             NotDispatchYears = notDispatchYears;
-            KargroupId = kargroupId;
+            //KargroupId = kargroupId;
             IsFollowParent = isFollowParent;
         }
 
@@ -57,7 +57,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
                 return businessResult;
             }
 
-            businessResult.Result = new Sarfasl(parameters.SubPeriodId, Title.FromString(parameters.Title.Trim()), parameters.OrganId, parameters.IsActive, parameters.SahmiehCount, parameters.managerUserId, (TypeRegister)parameters.TypeRegistry, parameters.NotDispatchYears, parameters.KargroupId, parameters.IsFollowParent);
+            businessResult.Result = new Sarfasl(parameters.SubPeriodId, Title.FromString(parameters.Title.Trim()), parameters.OrganId, parameters.IsActive, parameters.SahmiehCount, parameters.managerUserId, (TypeRegister)parameters.TypeRegistry, parameters.NotDispatchYears/*, parameters.KargroupId*/, parameters.IsFollowParent);
             return businessResult;
         }
 
@@ -84,7 +84,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
             ManagerUserId = parameters.managerUserId;
             TypeRegistry = (TypeRegister)parameters.TypeRegistry;
             NotDispatchYears = parameters.NotDispatchYears;
-            KargroupId = parameters.KargruopId;
+            //KargroupId = parameters.KargruopId;
             IsFollowParent = parameters.IsFollowParent;
         }
 

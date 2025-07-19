@@ -21,6 +21,10 @@ using Maad.Utilities.DateTimes;
 using Sahmie.Core.RequestResponse.Periods.Queries.OrganSarfasl.GetOrganSarfasls;
 using Sahmie.Core.RequestResponse.Periods.Queries.Periods.GetPeriodsDropDown;
 using Sahmie.Core.RequestResponse.Periods.Queries.SubPeriods.GetSubPeriodsDropDown;
+using Maad.Core.Domain.Toolkits.ValueObjects;
+using Sahmie.Core.Domain.Common.ValueObjects.PersonNames;
+using Sahmie.Core.Domain.Common.ValueObjects.Phones;
+using Sahmie.Core.RequestResponse.Users.Queries.Users.GetUsers;
 
 namespace Sahmie.Infra.Sql.Query.Periods.Repositories;
 
@@ -283,6 +287,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     {
         var Sarfasl = from s in _dbContext.Sarfasls
                       join o in _dbContext.Organs on s.OrganId equals o.Id
+                      join user in _dbContext.Users on s.ManagerUserId equals user.Id
                       where s.Deleted == false && s.Id == id
                       select new GetSarfaslByIdResponse()
                       {
@@ -290,7 +295,8 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                           Title = s.Title,
                           IsActive = s.IsActive,
                           KargroupId = s.KargroupId,
-                          ManagerUserId = s.ManagerUserId,
+                          ManagerUser = new Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfaslById.user()
+                          { Id = s.ManagerUserId, FirstName = user.FirstName, LastName = user.LastName, MobileNo = user.MobileNo, NationalCode = user.NationalCode },
                           NotDispatchYears = s.NotDispatchYears,
                           OrganId = s.OrganId,
                           SahmiehCount = s.SahmiehCount,
@@ -309,25 +315,25 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
 
     public async Task<GetSarfaslByTitleResponse> GetSarfaslByTitleAsync(string title)
     {
-        var Sarfasl = await _dbContext.Sarfasls
-            .AsNoTracking()
-            .Where(q => q.Deleted == false && q.Title == title)
-            .Select(q => new GetSarfaslByTitleResponse()
-            {
-                Id = q.Id,
-                Title = q.Title,
-                IsActive = q.IsActive,
-                KargroupId = q.KargroupId,
-                ManagerUserId = q.ManagerUserId,
-                NotDispatchYears = q.NotDispatchYears,
-                OrganId = q.OrganId,
-                SahmiehCount = q.SahmiehCount,
-                SubPeriodId = q.SubPeriodId,
-                TypeRegistry = q.TypeRegistry
-            })
-            .FirstOrDefaultAsync();
+        var Sarfasl = from s in _dbContext.Sarfasls
+                      join user in _dbContext.Users on s.ManagerUserId equals user.Id
+                      where s.Deleted == false && s.Title == title
+                      select new GetSarfaslByTitleResponse()
+                      {
+                          Id = s.Id,
+                          Title = s.Title,
+                          IsActive = s.IsActive,
+                          KargroupId = s.KargroupId,
+                          ManagerUser = new Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfaslByTitle.user()
+                          { Id = s.ManagerUserId, FirstName = user.FirstName, LastName = user.LastName, MobileNo = user.MobileNo, NationalCode = user.NationalCode },
+                          NotDispatchYears = s.NotDispatchYears,
+                          OrganId = s.OrganId,
+                          SahmiehCount = s.SahmiehCount,
+                          SubPeriodId = s.SubPeriodId,
+                          TypeRegistry = s.TypeRegistry
+                      };
 
-        return Sarfasl;
+        return Sarfasl.FirstOrDefault();
     }
 
     #endregion
@@ -335,25 +341,24 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     #region GetSarfaslsBySubPeriodIdAsync
     public async Task<List<GetSarfaslsBySubPeriodIdResponse>> GetSarfaslsBySubPeriodIdAsync(long SubPeriodId)
     {
-        var list = await _dbContext.Sarfasls
-            .AsNoTracking()
-            .Where(q => q.Deleted == false && q.SubPeriodId == SubPeriodId)
-            .Select(q => new GetSarfaslsBySubPeriodIdResponse()
-            {
-                Id = q.Id,
-                Title = q.Title,
-                IsActive = q.IsActive,
-                KargroupId = q.KargroupId,
-                ManagerUserId = q.ManagerUserId,
-                NotDispatchYears = q.NotDispatchYears,
-                OrganId = q.OrganId,
-                SahmiehCount = q.SahmiehCount,
-                SubPeriodId = q.SubPeriodId,
-                TypeRegistry = q.TypeRegistry
-            })
-            .ToListAsync();
-
-        return list;
+        var list = from s in _dbContext.Sarfasls
+                   join user in _dbContext.Users on s.ManagerUserId equals user.Id
+                   where s.Deleted == false && s.SubPeriodId == SubPeriodId
+                   select new GetSarfaslsBySubPeriodIdResponse()
+                   {
+                       Id = s.Id,
+                       Title = s.Title,
+                       IsActive = s.IsActive,
+                       KargroupId = s.KargroupId,
+                       ManagerUser = new Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfaslsBySubPeriodId.user()
+                       { Id = s.ManagerUserId, FirstName = user.FirstName, LastName = user.LastName, MobileNo = user.MobileNo, NationalCode = user.NationalCode },
+                       NotDispatchYears = s.NotDispatchYears,
+                       OrganId = s.OrganId,
+                       SahmiehCount = s.SahmiehCount,
+                       SubPeriodId = s.SubPeriodId,
+                       TypeRegistry = s.TypeRegistry
+                   };
+        return list.ToList();
     }
     #endregion
 
@@ -363,6 +368,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
         var sarfasls = from s in _dbContext.Sarfasls
                        join sp in _dbContext.SubPeriods on s.SubPeriodId equals sp.Id
                        join o in _dbContext.Organs on s.OrganId equals o.Id
+                       join user in _dbContext.Users on s.ManagerUserId equals user.Id
                        where s.Deleted == false
                         && (query.Title == null || s.Title.Contains(query.Title))
                          && (query.SubPeriodId == null || s.SubPeriodId == query.SubPeriodId)
@@ -375,7 +381,8 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                            Title = s.Title,
                            IsActive = s.IsActive,
                            KargroupId = s.KargroupId,
-                           ManagerUserId = s.ManagerUserId,
+                           ManagerUser = new Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfasls.user()
+                           { Id = s.ManagerUserId, FirstName = user.FirstName, LastName = user.LastName, MobileNo = user.MobileNo, NationalCode = user.NationalCode },
                            NotDispatchYears = s.NotDispatchYears,
                            OrganId = s.OrganId,
                            SahmiehCount = s.SahmiehCount,
@@ -402,6 +409,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                        };
             sarfasl.OrganSarfasls = list.ToList();
         }
+
 
         var res = new DataResult<List<GetSarfaslsResponse>>()
         {

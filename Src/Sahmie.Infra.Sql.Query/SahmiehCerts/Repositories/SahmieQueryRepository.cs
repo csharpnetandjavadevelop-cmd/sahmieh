@@ -12,6 +12,9 @@ using Sahmie.Core.Domain.Common.ValueObjects.Addresses;
 using Sahmie.Core.Domain.Common.ValueObjects.PersonNames;
 using Maad.Core.Domain.Toolkits.ValueObjects;
 using Sahmie.Core.Domain.Common.ValueObjects.Phones;
+using Maad.Core.ApplicationServices.Queries;
+using Sahmie.Core.RequestResponse.Periods.Queries.Periods.GetPeriods;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace Sahmie.Infra.Sql.Query.SahmiehCerts.Repositories;
 
@@ -26,9 +29,9 @@ public class SahmieQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     #region Sahmie
 
     #region GetSahmiesAsync
-    public async Task<List<GetSahmiesResponse>> GetSahmiesAsync()
+    public async Task<DataResult<List<GetSahmiesResponse>>> GetSahmiesAsync(GetSahmiesQuery query)
     {
-        var list = await _dbContext.Sahmies
+        var sahmies = await _dbContext.Sahmies
             .AsNoTracking()
             //.Where(q => q.Deleted == false)
             .Select(q => new GetSahmiesResponse()
@@ -49,11 +52,20 @@ public class SahmieQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                 FatherName = q.FatherName,
                 Iban = q.Iban,
                 Mobile = Mobile.FromString(q.Mobile),
-                IsRegisteredInKarevan = q.IsRegisteredInKarevan
+                IsRegisteredInKarevan = q.IsRegisteredInKarevan,
+                KargroupId = q.KargroupId,
             })
-            .ToListAsync();
+        .ToListAsync();
 
-        return list;
+        var cnt = sahmies.Count();
+
+        var res = new DataResult<List<GetSahmiesResponse>>()
+        {
+            Data = sahmies.Skip(query.PageSize * (query.PageNumber - 1)).Take(query.PageSize).ToList(),
+            TotalCount = cnt
+        };
+
+        return res;
     }
     #endregion
 
@@ -81,7 +93,8 @@ public class SahmieQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                 FatherName = q.FatherName,
                 Iban = q.Iban,
                 Mobile = Mobile.FromString(q.Mobile),
-                IsRegisteredInKarevan = q.IsRegisteredInKarevan
+                IsRegisteredInKarevan = q.IsRegisteredInKarevan,
+                KargroupId = q.KargroupId
             })
             .FirstOrDefaultAsync();
 

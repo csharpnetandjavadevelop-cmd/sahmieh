@@ -16,10 +16,19 @@ namespace Sahmie.Core.RequestResponse.Periods.Commands.Sarfasl.UpdateSarfasl
         public long OrganId { get; set; }
         public bool IsActive { get; set; }
         public int SahmiehCount { get; set; }
-        public long ManagerUserId { get; set; }
+        public user ManagerUser { get; set; }
         public int TypeRegistry { get; set; }
         public int NotDispatchYears { get; set; }
-        public long? KargroupId { get; set; }
+        //public long? KargroupId { get; set; }
         public bool IsFollowParent { get; set; }
+    }
+
+    public class user
+    {
+        public long Id { get; set; }
+        public string FirstName { get; set; }
+        public string LastName { get; set; }
+        public string NationalCode { get; set; }
+        public string MobileNo { get; set; }
     }
 }

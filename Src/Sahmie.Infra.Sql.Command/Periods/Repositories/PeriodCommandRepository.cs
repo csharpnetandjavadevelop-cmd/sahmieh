@@ -77,7 +77,7 @@ namespace Sahmie.Infra.Sql.Command.Periods.Repositories
                                      (sarfaslModel.Id.HasValue && a.Id == sarfaslModel.Id) ||
                                      (!string.IsNullOrWhiteSpace(sarfaslModel.Title) && a.Title == sarfaslModel.Title)
                                      || a.OrganId == sarfaslModel.OrganId
-                                     || a.KargroupId == sarfaslModel.KargroupId
+                                     //|| a.KargroupId == sarfaslModel.KargroupId
                                      || a.ManagerUserId == sarfaslModel.ManagerUserId
                                      || a.NotDispatchYears == sarfaslModel.NotDispatchYears
                                      || a.SahmiehCount == sarfaslModel.SahmiehCount

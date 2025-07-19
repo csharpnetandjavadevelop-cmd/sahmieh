@@ -29,6 +29,7 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Entities
         public string Iban { get; private set; }
         public string Address { get; private set; }
         public bool IsRegisteredInKarevan { get; private set; }
+        public long? KargroupId { get; private set; }
 
         public SahmieCertificate(SahmieCreateParameter parameters)
         {
@@ -49,6 +50,7 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Entities
             Iban = parameters.Iban;
             Address = parameters.Address;
             IsRegisteredInKarevan = parameters.IsRegisteredInKarevan;
+            KargroupId = parameters.KargroupId;
         }
         private SahmieCertificate() { }
 
@@ -149,6 +151,7 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Entities
             Iban = parameters.Iban;
             Address = parameters.Address;
             IsRegisteredInKarevan = parameters.IsRegisteredInKarevan;
+            KargroupId = parameters.KargroupId;
         }
     }
 }

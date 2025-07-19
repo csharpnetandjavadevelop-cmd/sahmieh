@@ -402,10 +402,6 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                     b.Property<bool>("IsFollowParent")
                         .HasColumnType("bit");
 
-                    b.Property<long?>("KargroupId")
-                        .IsRequired()
-                        .HasColumnType("bigint");
-
                     b.Property<long>("ManagerUserId")
                         .HasColumnType("bigint");
 
@@ -632,6 +628,9 @@ namespace Sahmie.Infra.Sql.Command.Migrations
 
                     b.Property<bool>("IsRegisteredInKarevan")
                         .HasColumnType("bit");
+
+                    b.Property<long?>("KargroupId")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("ModifiedByUserId")
                         .HasMaxLength(255)

@@ -11,7 +11,7 @@ namespace Sahmie.Infra.Sql.Command.Periods.Configurations
         public void Configure(EntityTypeBuilder<Sarfasl> builder)
         { 
             //builder.HasIndex(x => new { x.TitleValue, x.Id }, "PK_Sarfasl_Title").IsUnique();
-            builder.Property(p => p.KargroupId).IsRequired();
+            //builder.Property(p => p.KargroupId).IsRequired();
             builder.Property(p => p.ManagerUserId).IsRequired();
             builder.Property(p => p.NotDispatchYears).IsRequired();
             builder.Property(p => p.OrganId).IsRequired();

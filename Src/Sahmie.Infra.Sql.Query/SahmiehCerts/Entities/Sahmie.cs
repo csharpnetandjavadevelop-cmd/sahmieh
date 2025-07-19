@@ -38,5 +38,6 @@ namespace Sahmie.Infra.Sql.Query.SahmiehCerts.Entities
         public DateTime? CreatedDateTime { get; set; }
         public string? ModifiedByUserId { get; set; }
         public DateTime? ModifiedDateTime { get; set; }
+        public long? KargroupId { get; set; }
     }
 }

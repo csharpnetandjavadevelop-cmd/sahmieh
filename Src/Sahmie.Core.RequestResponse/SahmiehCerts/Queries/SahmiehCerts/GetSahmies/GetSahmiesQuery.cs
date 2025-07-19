@@ -2,6 +2,6 @@
 
 namespace Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmies;
 
-public class GetSahmiesQuery : IQuery<List<GetSahmiesResponse>>
+public class GetSahmiesQuery : PageQuery<DataResult<List<GetSahmiesResponse>>>
 {
 }

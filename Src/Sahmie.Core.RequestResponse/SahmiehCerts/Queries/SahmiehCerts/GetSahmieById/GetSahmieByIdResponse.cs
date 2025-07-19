@@ -24,4 +24,5 @@ public class GetSahmieByIdResponse
     public string Iban { get; set; }
     public string Address { get; set; }
     public bool IsRegisteredInKarevan { get; set; }
+    public long? KargroupId { get; set; }
 }

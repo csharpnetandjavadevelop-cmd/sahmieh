@@ -19,5 +19,6 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Parameters
                                            string PostalCode,
                                            string Iban,
                                            string Address,
+                                           long? KargroupId,
                                            bool IsRegisteredInKarevan);
 }

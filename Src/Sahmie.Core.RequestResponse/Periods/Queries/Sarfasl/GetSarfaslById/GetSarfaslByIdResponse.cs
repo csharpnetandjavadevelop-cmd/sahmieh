@@ -11,10 +11,18 @@ public class GetSarfaslByIdResponse
     public required long OrganId { get; set; }
     public required bool IsActive { get; set; }
     public required int SahmiehCount { get; set; }
-    public required long ManagerUserId { get; set; }
+    public required user ManagerUser { get; set; }
     public required int TypeRegistry { get; set; }
     public required int NotDispatchYears { get; set; }
     public required long? KargroupId { get; set; }
     public required string OrganTitle { get; set; }
     public required bool IsFollowParent { get; set; }
+}
+public class user
+{
+    public long Id { get; set; }
+    public string FirstName { get; set; }
+    public string LastName { get; set; }
+    public string NationalCode { get; set; }
+    public string MobileNo { get; set; }
 }

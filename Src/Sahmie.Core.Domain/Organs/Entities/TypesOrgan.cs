@@ -17,7 +17,7 @@ namespace Sahmie.Core.Domain.Organs.Entities
 
         private TypesOrgan() { }
 
-        private TypesOrgan(Title title, Description description)
+        public TypesOrgan(Title title, Description description)
         {
             Title = title;
             Description = description ;

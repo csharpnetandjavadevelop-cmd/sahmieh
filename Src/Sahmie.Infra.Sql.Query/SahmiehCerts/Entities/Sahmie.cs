@@ -1,4 +1,5 @@
 ﻿using Maad.Core.Domain.Toolkits.ValueObjects;
+using Maad.Infra.Data.MaadAttribute;
 using Sahmie.Core.Domain.Common.ValueObjects.Addresses;
 using Sahmie.Core.Domain.Common.ValueObjects.PersonNames;
 using Sahmie.Core.Domain.Common.ValueObjects.Phones;
@@ -11,6 +12,7 @@ using System.Threading.Tasks;
 
 namespace Sahmie.Infra.Sql.Query.SahmiehCerts.Entities
 {
+    [LogicallyDeleted(retruninselect: false)]
     public class Sahmie
     {
         public long Id { get; set; }
@@ -31,6 +33,7 @@ namespace Sahmie.Infra.Sql.Query.SahmiehCerts.Entities
         public string PostalCode { get; set; }
         public string Iban { get; set; }
         public string Address { get; set; }
+        public bool IsRegisteredInKarevan { get; set; }
         public string? CreatedByUserId { get; set; }
         public DateTime? CreatedDateTime { get; set; }
         public string? ModifiedByUserId { get; set; }

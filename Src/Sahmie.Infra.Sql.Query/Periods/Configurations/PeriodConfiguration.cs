@@ -12,6 +12,8 @@ namespace Sahmie.Infra.Sql.Query.Periods.Configurations
 
             builder.HasKey(e => e.Id);
 
+            builder.Ignore(p => p.TypeString);
+
             builder.Property(c => c.BusinessId).IsRequired();
             builder.Property(c => c.CreatedByUserId).IsRequired(false).HasMaxLength(100);
             builder.Property(c => c.ModifiedByUserId).IsRequired(false).HasMaxLength(100);

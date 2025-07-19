@@ -2,8 +2,8 @@
 using Maad.Utilities;
 using Sahmie.Core.Contract.Organs.Queries;
 using Sahmie.Core.Contract.Periods.Queries;
-using Sahmie.Core.RequestResponse.Organs.Queries.Organ.GetOrganById;
-using Sahmie.Core.RequestResponse.Organs.Queries.Organ.GetOrganByTitle;
+using Sahmie.Core.RequestResponse.Organs.Queries.Organs.GetOrganById;
+using Sahmie.Core.RequestResponse.Organs.Queries.Organs.GetOrganByTitle;
 using Sahmie.Core.RequestResponse.Periods.Queries.OrganSarfasl.GetOrganSarfaslById;
 
 namespace Sahmie.Core.ApplicationServices.Organs.Queries.Organs.GetOrganByTitle;

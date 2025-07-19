@@ -8,6 +8,7 @@
 
   <ItemGroup>
 	  <PackageReference Include="Maad.Core.Domain.Toolkits" Version="8.6.6" />
+	  <PackageReference Include="Maad.Infra.Data.Sql" Version="8.6.6" />
 	  <PackageReference Include="Maad.Utilities" Version="8.6.6" />
 	  <PackageReference Include="Maad.Core.Domain" Version="8.6.6" />
     <PackageReference Include="Maad.Utilities" Version="8.7.0.5" />

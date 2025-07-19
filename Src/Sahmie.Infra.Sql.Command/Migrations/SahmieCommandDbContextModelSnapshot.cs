@@ -67,7 +67,7 @@ namespace Sahmie.Infra.Sql.Command.Migrations
 
                     b.HasKey("OutBoxEventItemId");
 
-                    b.ToTable("OutBoxEventItems", (string)null);
+                    b.ToTable("OutBoxEventItems");
                 });
 
             modelBuilder.Entity("Maad.Messaging.IdempotentConsumers.MessageInboxItem", b =>
@@ -89,7 +89,7 @@ namespace Sahmie.Infra.Sql.Command.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("MessageInbox", (string)null);
+                    b.ToTable("MessageInbox");
                 });
 
             modelBuilder.Entity("Sahmie.Core.Domain.Organs.Entities.Organ", b =>
@@ -145,6 +145,9 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                     b.Property<DateTime?>("ModifiedDateTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<long>("ProvinceId")
+                        .HasColumnType("bigint");
+
                     b.Property<long>("TypeOrganId")
                         .HasColumnType("bigint");
 
@@ -154,7 +157,7 @@ namespace Sahmie.Infra.Sql.Command.Migrations
 
                     b.HasIndex("TypeOrganId");
 
-                    b.ToTable("Organs", (string)null);
+                    b.ToTable("Organs");
                 });
 
             modelBuilder.Entity("Sahmie.Core.Domain.Organs.Entities.TypesOrgan", b =>
@@ -211,7 +214,7 @@ namespace Sahmie.Infra.Sql.Command.Migrations
 
                     b.HasAlternateKey("BusinessId");
 
-                    b.ToTable("TypesOrgan", (string)null);
+                    b.ToTable("TypesOrgans");
                 });
 
             modelBuilder.Entity("Sahmie.Core.Domain.Periods.Entities.OrganSarfasl", b =>
@@ -285,7 +288,7 @@ namespace Sahmie.Infra.Sql.Command.Migrations
 
                     b.HasIndex("SarfaslId");
 
-                    b.ToTable("OrganSarfasls", (string)null);
+                    b.ToTable("OrganSarfasls");
                 });
 
             modelBuilder.Entity("Sahmie.Core.Domain.Periods.Entities.Period", b =>
@@ -351,7 +354,7 @@ namespace Sahmie.Infra.Sql.Command.Migrations
 
                     b.HasAlternateKey("BusinessId");
 
-                    b.ToTable("Periods", (string)null);
+                    b.ToTable("Periods");
                 });
 
             modelBuilder.Entity("Sahmie.Core.Domain.Periods.Entities.Sarfasl", b =>
@@ -396,6 +399,9 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsFollowParent")
+                        .HasColumnType("bit");
+
                     b.Property<long?>("KargroupId")
                         .IsRequired()
                         .HasColumnType("bigint");
@@ -435,7 +441,7 @@ namespace Sahmie.Infra.Sql.Command.Migrations
 
                     b.HasIndex("SubPeriodId");
 
-                    b.ToTable("Sarfasls", (string)null);
+                    b.ToTable("Sarfasls");
                 });
 
             modelBuilder.Entity("Sahmie.Core.Domain.Periods.Entities.SubPeriod", b =>
@@ -503,7 +509,64 @@ namespace Sahmie.Infra.Sql.Command.Migrations
 
                     b.HasIndex("PeriodId");
 
-                    b.ToTable("SubPeriods", (string)null);
+                    b.ToTable("SubPeriods");
+                });
+
+            modelBuilder.Entity("Sahmie.Core.Domain.Role.Entities.Role", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<Guid>("BusinessId")
+                        .IsUnicode(true)
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CreatedByUserId")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("CreatedByUserName")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<DateTime?>("CreatedDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("Deleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("DeletedByUserId")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("DeletedByUserName")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<DateTime?>("DeletedDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ModifiedByUserId")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("ModifiedByUserName")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<DateTime?>("ModifiedDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("BusinessId");
+
+                    b.ToTable("Roles");
                 });
 
             modelBuilder.Entity("Sahmie.Core.Domain.SahmiehCerts.Entities.SahmieCertificate", b =>
@@ -567,6 +630,9 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("IsRegisteredInKarevan")
+                        .HasColumnType("bit");
+
                     b.Property<string>("ModifiedByUserId")
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
@@ -597,7 +663,138 @@ namespace Sahmie.Infra.Sql.Command.Migrations
 
                     b.HasAlternateKey("BusinessId");
 
-                    b.ToTable("Sahmies", (string)null);
+                    b.ToTable("Sahmies");
+                });
+
+            modelBuilder.Entity("Sahmie.Core.Domain.Users.Entities.User", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<Guid>("BusinessId")
+                        .IsUnicode(true)
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CreatedByUserId")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("CreatedByUserName")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<DateTime?>("CreatedDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("Deleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("DeletedByUserId")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("DeletedByUserName")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<DateTime?>("DeletedDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("ManegmentPanelUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ModifiedByUserId")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("ModifiedByUserName")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<DateTime?>("ModifiedDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("OrganId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("ProvinceId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("BusinessId");
+
+                    b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("Sahmie.Core.Domain.Users.Entities.UsersInRole", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<Guid>("BusinessId")
+                        .IsUnicode(true)
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CreatedByUserId")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("CreatedByUserName")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<DateTime?>("CreatedDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("Deleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("DeletedByUserId")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("DeletedByUserName")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<DateTime?>("DeletedDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ModifiedByUserId")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("ModifiedByUserName")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<DateTime?>("ModifiedDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("RoleId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("BusinessId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("UsersInRoles");
                 });
 
             modelBuilder.Entity("Sahmie.Core.Domain.Organs.Entities.Organ", b =>
@@ -608,7 +805,7 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.OwnsOne("Sahmie.Core.Domain.Organs.Entities.Organ.Description#Maad.Core.Domain.Toolkits.ValueObjects.Description", "Description", b1 =>
+                    b.OwnsOne("Maad.Core.Domain.Toolkits.ValueObjects.Description", "Description", b1 =>
                         {
                             b1.Property<long>("OrganId")
                                 .HasColumnType("bigint");
@@ -624,13 +821,13 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                             b1.HasIndex("Value")
                                 .IsUnique();
 
-                            b1.ToTable("Organs", (string)null);
+                            b1.ToTable("Organs");
 
                             b1.WithOwner()
                                 .HasForeignKey("OrganId");
                         });
 
-                    b.OwnsOne("Sahmie.Core.Domain.Organs.Entities.Organ.Title#Maad.Core.Domain.Toolkits.ValueObjects.Title", "Title", b1 =>
+                    b.OwnsOne("Maad.Core.Domain.Toolkits.ValueObjects.Title", "Title", b1 =>
                         {
                             b1.Property<long>("OrganId")
                                 .HasColumnType("bigint");
@@ -643,7 +840,7 @@ namespace Sahmie.Infra.Sql.Command.Migrations
 
                             b1.HasKey("OrganId");
 
-                            b1.ToTable("Organs", (string)null);
+                            b1.ToTable("Organs");
 
                             b1.WithOwner()
                                 .HasForeignKey("OrganId");
@@ -660,7 +857,7 @@ namespace Sahmie.Infra.Sql.Command.Migrations
 
             modelBuilder.Entity("Sahmie.Core.Domain.Organs.Entities.TypesOrgan", b =>
                 {
-                    b.OwnsOne("Sahmie.Core.Domain.Organs.Entities.TypesOrgan.Description#Maad.Core.Domain.Toolkits.ValueObjects.Description", "Description", b1 =>
+                    b.OwnsOne("Maad.Core.Domain.Toolkits.ValueObjects.Description", "Description", b1 =>
                         {
                             b1.Property<long>("TypesOrganId")
                                 .HasColumnType("bigint");
@@ -676,13 +873,13 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                             b1.HasIndex("Value")
                                 .IsUnique();
 
-                            b1.ToTable("TypesOrgan", (string)null);
+                            b1.ToTable("TypesOrgans");
 
                             b1.WithOwner()
                                 .HasForeignKey("TypesOrganId");
                         });
 
-                    b.OwnsOne("Sahmie.Core.Domain.Organs.Entities.TypesOrgan.Title#Maad.Core.Domain.Toolkits.ValueObjects.Title", "Title", b1 =>
+                    b.OwnsOne("Maad.Core.Domain.Toolkits.ValueObjects.Title", "Title", b1 =>
                         {
                             b1.Property<long>("TypesOrganId")
                                 .HasColumnType("bigint");
@@ -695,7 +892,7 @@ namespace Sahmie.Infra.Sql.Command.Migrations
 
                             b1.HasKey("TypesOrganId");
 
-                            b1.ToTable("TypesOrgan", (string)null);
+                            b1.ToTable("TypesOrgans");
 
                             b1.WithOwner()
                                 .HasForeignKey("TypesOrganId");
@@ -719,7 +916,7 @@ namespace Sahmie.Infra.Sql.Command.Migrations
 
             modelBuilder.Entity("Sahmie.Core.Domain.Periods.Entities.Period", b =>
                 {
-                    b.OwnsOne("Sahmie.Core.Domain.Periods.Entities.Period.Title#Maad.Core.Domain.Toolkits.ValueObjects.Title", "Title", b1 =>
+                    b.OwnsOne("Maad.Core.Domain.Toolkits.ValueObjects.Title", "Title", b1 =>
                         {
                             b1.Property<long>("PeriodId")
                                 .HasColumnType("bigint");
@@ -732,7 +929,7 @@ namespace Sahmie.Infra.Sql.Command.Migrations
 
                             b1.HasKey("PeriodId");
 
-                            b1.ToTable("Periods", (string)null);
+                            b1.ToTable("Periods");
 
                             b1.WithOwner()
                                 .HasForeignKey("PeriodId");
@@ -750,7 +947,7 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.OwnsOne("Sahmie.Core.Domain.Periods.Entities.Sarfasl.Title#Maad.Core.Domain.Toolkits.ValueObjects.Title", "Title", b1 =>
+                    b.OwnsOne("Maad.Core.Domain.Toolkits.ValueObjects.Title", "Title", b1 =>
                         {
                             b1.Property<long>("SarfaslId")
                                 .HasColumnType("bigint");
@@ -763,7 +960,7 @@ namespace Sahmie.Infra.Sql.Command.Migrations
 
                             b1.HasKey("SarfaslId");
 
-                            b1.ToTable("Sarfasls", (string)null);
+                            b1.ToTable("Sarfasls");
 
                             b1.WithOwner()
                                 .HasForeignKey("SarfaslId");
@@ -781,7 +978,7 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.OwnsOne("Sahmie.Core.Domain.Periods.Entities.SubPeriod.Description#Maad.Core.Domain.Toolkits.ValueObjects.Description", "Description", b1 =>
+                    b.OwnsOne("Maad.Core.Domain.Toolkits.ValueObjects.Description", "Description", b1 =>
                         {
                             b1.Property<long>("SubPeriodId")
                                 .HasColumnType("bigint");
@@ -794,13 +991,13 @@ namespace Sahmie.Infra.Sql.Command.Migrations
 
                             b1.HasKey("SubPeriodId");
 
-                            b1.ToTable("SubPeriods", (string)null);
+                            b1.ToTable("SubPeriods");
 
                             b1.WithOwner()
                                 .HasForeignKey("SubPeriodId");
                         });
 
-                    b.OwnsOne("Sahmie.Core.Domain.Periods.Entities.SubPeriod.Title#Maad.Core.Domain.Toolkits.ValueObjects.Title", "Title", b1 =>
+                    b.OwnsOne("Maad.Core.Domain.Toolkits.ValueObjects.Title", "Title", b1 =>
                         {
                             b1.Property<long>("SubPeriodId")
                                 .HasColumnType("bigint");
@@ -813,7 +1010,7 @@ namespace Sahmie.Infra.Sql.Command.Migrations
 
                             b1.HasKey("SubPeriodId");
 
-                            b1.ToTable("SubPeriods", (string)null);
+                            b1.ToTable("SubPeriods");
 
                             b1.WithOwner()
                                 .HasForeignKey("SubPeriodId");
@@ -826,9 +1023,78 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Sahmie.Core.Domain.Role.Entities.Role", b =>
+                {
+                    b.OwnsOne("Maad.Core.Domain.Toolkits.ValueObjects.Description", "Description", b1 =>
+                        {
+                            b1.Property<long>("RoleId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<string>("Value")
+                                .IsRequired()
+                                .HasMaxLength(500)
+                                .HasColumnType("nvarchar(500)")
+                                .HasColumnName("Description");
+
+                            b1.HasKey("RoleId");
+
+                            b1.HasIndex("Value")
+                                .IsUnique();
+
+                            b1.ToTable("Roles");
+
+                            b1.WithOwner()
+                                .HasForeignKey("RoleId");
+                        });
+
+                    b.OwnsOne("Maad.Core.Domain.Toolkits.ValueObjects.Title", "Name", b1 =>
+                        {
+                            b1.Property<long>("RoleId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<string>("Value")
+                                .IsRequired()
+                                .HasMaxLength(500)
+                                .HasColumnType("nvarchar(500)")
+                                .HasColumnName("Title");
+
+                            b1.HasKey("RoleId");
+
+                            b1.ToTable("Roles");
+
+                            b1.WithOwner()
+                                .HasForeignKey("RoleId");
+                        });
+
+                    b.Navigation("Description")
+                        .IsRequired();
+
+                    b.Navigation("Name")
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Sahmie.Core.Domain.SahmiehCerts.Entities.SahmieCertificate", b =>
                 {
-                    b.OwnsOne("Sahmie.Core.Domain.SahmiehCerts.Entities.SahmieCertificate.FullName#Sahmie.Core.Domain.Common.ValueObjects.PersonNames.FullName", "FullName", b1 =>
+                    b.OwnsOne("Sahmie.Core.Domain.Common.ValueObjects.Addresses.PostalCode", "PostalCode", b1 =>
+                        {
+                            b1.Property<long>("SahmieCertificateId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<string>("Value")
+                                .IsRequired()
+                                .HasMaxLength(10)
+                                .HasColumnType("nvarchar(10)")
+                                .HasColumnName("PostalCode");
+
+                            b1.HasKey("SahmieCertificateId");
+
+                            b1.ToTable("Sahmies");
+
+                            b1.WithOwner()
+                                .HasForeignKey("SahmieCertificateId");
+                        });
+
+                    b.OwnsOne("Sahmie.Core.Domain.Common.ValueObjects.PersonNames.FullName", "FullName", b1 =>
                         {
                             b1.Property<long>("SahmieCertificateId")
                                 .HasColumnType("bigint");
@@ -847,13 +1113,13 @@ namespace Sahmie.Infra.Sql.Command.Migrations
 
                             b1.HasKey("SahmieCertificateId");
 
-                            b1.ToTable("Sahmies", (string)null);
+                            b1.ToTable("Sahmies");
 
                             b1.WithOwner()
                                 .HasForeignKey("SahmieCertificateId");
                         });
 
-                    b.OwnsOne("Sahmie.Core.Domain.SahmiehCerts.Entities.SahmieCertificate.Mobile#Sahmie.Core.Domain.Common.ValueObjects.Phones.Mobile", "Mobile", b1 =>
+                    b.OwnsOne("Sahmie.Core.Domain.Common.ValueObjects.Phones.Mobile", "Mobile", b1 =>
                         {
                             b1.Property<long>("SahmieCertificateId")
                                 .HasColumnType("bigint");
@@ -866,13 +1132,13 @@ namespace Sahmie.Infra.Sql.Command.Migrations
 
                             b1.HasKey("SahmieCertificateId");
 
-                            b1.ToTable("Sahmies", (string)null);
+                            b1.ToTable("Sahmies");
 
                             b1.WithOwner()
                                 .HasForeignKey("SahmieCertificateId");
                         });
 
-                    b.OwnsOne("Sahmie.Core.Domain.SahmiehCerts.Entities.SahmieCertificate.NationalCode#Maad.Core.Domain.Toolkits.ValueObjects.NationalCode", "NationalCode", b1 =>
+                    b.OwnsOne("Maad.Core.Domain.Toolkits.ValueObjects.NationalCode", "NationalCode", b1 =>
                         {
                             b1.Property<long>("SahmieCertificateId")
                                 .HasColumnType("bigint");
@@ -888,26 +1154,7 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                             b1.HasIndex("Value")
                                 .IsUnique();
 
-                            b1.ToTable("Sahmies", (string)null);
-
-                            b1.WithOwner()
-                                .HasForeignKey("SahmieCertificateId");
-                        });
-
-                    b.OwnsOne("Sahmie.Core.Domain.SahmiehCerts.Entities.SahmieCertificate.PostalCode#Sahmie.Core.Domain.Common.ValueObjects.Addresses.PostalCode", "PostalCode", b1 =>
-                        {
-                            b1.Property<long>("SahmieCertificateId")
-                                .HasColumnType("bigint");
-
-                            b1.Property<string>("Value")
-                                .IsRequired()
-                                .HasMaxLength(10)
-                                .HasColumnType("nvarchar(10)")
-                                .HasColumnName("PostalCode");
-
-                            b1.HasKey("SahmieCertificateId");
-
-                            b1.ToTable("Sahmies", (string)null);
+                            b1.ToTable("Sahmies");
 
                             b1.WithOwner()
                                 .HasForeignKey("SahmieCertificateId");
@@ -926,6 +1173,93 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Sahmie.Core.Domain.Users.Entities.User", b =>
+                {
+                    b.OwnsOne("Sahmie.Core.Domain.Common.ValueObjects.PersonNames.FullName", "FullName", b1 =>
+                        {
+                            b1.Property<long>("UserId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<string>("FirstName")
+                                .IsRequired()
+                                .HasMaxLength(100)
+                                .HasColumnType("nvarchar(100)")
+                                .HasColumnName("FirstName");
+
+                            b1.Property<string>("LastName")
+                                .IsRequired()
+                                .HasMaxLength(100)
+                                .HasColumnType("nvarchar(100)")
+                                .HasColumnName("LastName");
+
+                            b1.HasKey("UserId");
+
+                            b1.ToTable("Users");
+
+                            b1.WithOwner()
+                                .HasForeignKey("UserId");
+                        });
+
+                    b.OwnsOne("Sahmie.Core.Domain.Common.ValueObjects.Phones.Mobile", "MobileNo", b1 =>
+                        {
+                            b1.Property<long>("UserId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<string>("Value")
+                                .IsRequired()
+                                .HasMaxLength(11)
+                                .HasColumnType("nvarchar(11)")
+                                .HasColumnName("Mobile");
+
+                            b1.HasKey("UserId");
+
+                            b1.ToTable("Users");
+
+                            b1.WithOwner()
+                                .HasForeignKey("UserId");
+                        });
+
+                    b.OwnsOne("Maad.Core.Domain.Toolkits.ValueObjects.NationalCode", "NationalCode", b1 =>
+                        {
+                            b1.Property<long>("UserId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<string>("Value")
+                                .IsRequired()
+                                .HasMaxLength(10)
+                                .HasColumnType("nvarchar(10)")
+                                .HasColumnName("NationalCode");
+
+                            b1.HasKey("UserId");
+
+                            b1.HasIndex("Value")
+                                .IsUnique();
+
+                            b1.ToTable("Users");
+
+                            b1.WithOwner()
+                                .HasForeignKey("UserId");
+                        });
+
+                    b.Navigation("FullName")
+                        .IsRequired();
+
+                    b.Navigation("MobileNo")
+                        .IsRequired();
+
+                    b.Navigation("NationalCode")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Sahmie.Core.Domain.Users.Entities.UsersInRole", b =>
+                {
+                    b.HasOne("Sahmie.Core.Domain.Users.Entities.User", null)
+                        .WithMany("Roles")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Sahmie.Core.Domain.Periods.Entities.Period", b =>
                 {
                     b.Navigation("SubPeriods");
@@ -939,6 +1273,11 @@ namespace Sahmie.Infra.Sql.Command.Migrations
             modelBuilder.Entity("Sahmie.Core.Domain.Periods.Entities.SubPeriod", b =>
                 {
                     b.Navigation("Sarfasls");
+                });
+
+            modelBuilder.Entity("Sahmie.Core.Domain.Users.Entities.User", b =>
+                {
+                    b.Navigation("Roles");
                 });
 #pragma warning restore 612, 618
         }

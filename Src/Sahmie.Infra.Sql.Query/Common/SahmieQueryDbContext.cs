@@ -2,7 +2,11 @@
 using Maad.Infra.Data.Sql.Queries;
 using Sahmie.Infra.Sql.Query.Periods.Entities;
 using Sahmie.Infra.Sql.Query.Organs.Entities;
-using Sahmie.Infra.Sql.Query.SahmiehCerts.Entities;
+using Sahmie.Infra.Sql.Queries.Countries.Entities;
+using Sahmie.Infra.Sql.Queries.Provinces.Entities;
+using Sahmie.Infra.Sql.Queries.Cities.Entities;
+using Sahmie.Infra.Sql.Query.Roles.Entities;
+using Sahmie.Infra.Sql.Query.Users.Entities;
 
 namespace Sahmie.Infra.Sql.Query.Common;
 
@@ -15,16 +19,18 @@ public class SahmieQueryDbContext : BaseQueryDbContext
     #endregion
 
     public DbSet<Organ> Organs { get; set; }
+    public DbSet<TypesOrgan> TypesOrgans { get; set; }
     public DbSet<Period> Periods { get; set; }
     public DbSet<SubPeriod> SubPeriods { get; set; }
     public DbSet<Sarfasl> Sarfasls { get; set; }
     public DbSet<OrganSarfasl> OrganSarfasls { get; set; }
     public DbSet<SahmiehCerts.Entities.Sahmie> Sahmies { get; set; }
-    //public DbSet<UserAction> UserActions { get; set; } 
-    //public DbSet<User> Users { get; set; }
-    //public DbSet<Country> Countries { get; set; }
-    //public DbSet<Province> Provinces { get; set; }
-    //public DbSet<City> Cities { get; set; }
+    public DbSet<Role> Roles { get; set; }
+    public DbSet<User> Users { get; set; }
+    public DbSet<UserInRole> UserInRoles { get; set; }
+    public DbSet<Country> Countries { get; set; }
+    public DbSet<Province> Provinces { get; set; }
+    public DbSet<City> Cities { get; set; }
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);

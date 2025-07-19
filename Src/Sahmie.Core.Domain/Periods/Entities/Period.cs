@@ -1,6 +1,7 @@
 ﻿using Maad.Core.Domain.Entities;
 using Maad.Core.Domain.Exceptions;
 using Maad.Core.Domain.Toolkits.ValueObjects;
+using Maad.Infra.Data.MaadAttribute;
 using Microsoft.VisualBasic;
 using Sahmie.Core.Domain.Common.DomainBusiness;
 using Sahmie.Core.Domain.Common.Translators;
@@ -10,6 +11,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 using System.Reflection.Metadata;
 namespace Sahmie.Core.Domain.Periods.Entities
 {
+    [LogicallyDeleted(softdelete: true)]
     public class Period : AggregateRoot
     {
         public DateTime FromDate { get; private set; }
@@ -18,7 +20,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
         public PeriodType Type { get; private set; }
         private readonly List<SubPeriod> _subPeriods = new();
         public IReadOnlyCollection<SubPeriod> SubPeriods => _subPeriods.AsReadOnly();
-         
+
         public Period(PeriodCreateParameter parameter)
         {
             FromDate = parameter.FromDate;

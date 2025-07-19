@@ -15,4 +15,6 @@ public class GetSarfaslByIdResponse
     public required int TypeRegistry { get; set; }
     public required int NotDispatchYears { get; set; }
     public required long? KargroupId { get; set; }
+    public required string OrganTitle { get; set; }
+    public required bool IsFollowParent { get; set; }
 }

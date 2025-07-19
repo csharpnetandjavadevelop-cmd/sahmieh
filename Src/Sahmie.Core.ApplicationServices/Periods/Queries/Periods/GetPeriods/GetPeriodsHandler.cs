@@ -5,7 +5,7 @@ using Sahmie.Core.RequestResponse.Periods.Queries.Periods.GetPeriods;
 
 namespace Sahmie.Core.ApplicationServices.Periods.Queries.Periods.GetPeriods;
 
-public class GetPeriodsHandler : QueryHandler<GetPeriodsQuery, List<GetPeriodsResponse>>
+public class GetPeriodsHandler : QueryHandler<GetPeriodsQuery, DataResult<List<GetPeriodsResponse>>>
 {
     private readonly IPeriodQueryRepository _queryRepository;
 
@@ -15,9 +15,9 @@ public class GetPeriodsHandler : QueryHandler<GetPeriodsQuery, List<GetPeriodsRe
         _queryRepository = queryRepository;
     }
 
-    public override async Task<QueryResult<List<GetPeriodsResponse>>> Handle(GetPeriodsQuery request)
+    public override async Task<QueryResult<DataResult<List<GetPeriodsResponse>>>> Handle(GetPeriodsQuery request)
     {
-        var list = await _queryRepository.GetPeriodsAsync();
+        var list = await _queryRepository.GetPeriodsAsync(request);
 
         return Result(list);
     }

@@ -1,0 +1,72 @@
+﻿using Serilog;
+using Maad.Utilities;
+using Maad.Core.ApplicationServices.Commands;
+using Maad.Core.ApplicationServices.Common;
+using Maad.Utilities.Services.Localizations;
+using Sahmie.Core.Contract.Periods.DomainServices.GetPeriodGraph;
+using Sahmie.Core.Contract.Periods.Commands;
+using Sahmie.Core.RequestResponse.Periods.Commands.SubPeriods.DeleteSubPeriod;
+using Sahmie.Core.RequestResponse.Periods.Commands.Periods.DeletePeriod;
+
+namespace Sahmie.Core.ApplicationServices.Periods.Commands.Periods.DeletePeriod;
+
+public class DeletePeriodHandler : CommandHandler<DeletePeriodCommand>
+{
+    #region DI & Ctor
+    private static readonly ILogger _logger = Log.ForContext(typeof(DeletePeriodHandler));
+    private readonly IGetPeriodGraph _getPeriodGraph;
+    private readonly IPeriodCommandRepository _commandRepository; 
+    private readonly ITranslator translator;
+
+    public DeletePeriodHandler(MaadServices maadServices,
+                                     IGetPeriodGraph getPeriodGraph,
+                                     IPeriodCommandRepository commandRepository,
+                                     ITranslator translator )
+        : base(maadServices)
+    {
+        _getPeriodGraph = getPeriodGraph;
+        _commandRepository = commandRepository;
+        this.translator = translator; 
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is DeletePeriodHandler handler &&
+               EqualityComparer<IGetPeriodGraph>.Default.Equals(_getPeriodGraph, handler._getPeriodGraph);
+    }
+    #endregion
+
+    #region Handle
+    public override async Task<CommandResult> Handle(DeletePeriodCommand request)
+    {
+        _logger.Information("DeletePeriodCommand :   {@request}  ", request);
+
+        #region Get SubPeriod Graph
+        GetPeriodGraphInputModel getPeriodGraphModle = new()
+        {
+            Id = request.Id
+        };
+        var periodResult = await _getPeriodGraph.GetGraph(model: getPeriodGraphModle);
+        if (!periodResult.IsSuccess)
+        {
+            foreach (var error in periodResult.Errors)
+            {
+                AddMessage(error.Message, error.Parameters);
+            }
+            return Result(ApplicationServiceStatus.ValidationError);
+        }
+        var period = periodResult.Result;
+        ArgumentNullException.ThrowIfNull(period); 
+        
+        _commandRepository.Delete(period);
+        #endregion
+        _logger.Information("DeletePeriodCommand :   {@response}  ", period);
+
+        #region Commit
+        await _commandRepository.CommitAsync();
+        #endregion
+
+        return Ok();
+    }
+    #endregion
+}

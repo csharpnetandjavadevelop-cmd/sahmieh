@@ -75,7 +75,7 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Upd
             #endregion
 
             SahmieUpdateParameter updateParameter = new SahmieUpdateParameter(request.Id, request.PeriodId, request.SubPeriodId, request.SarfaslId, request.OrganSarfalId, request.NationalCode, request.FirstName
-                , request.LastName, request.FatherName, request.SanadNumber, request.Mobile, request.BirthDate, request.CityBirthPlaceId, request.CityDispatchId, request.PostalCode, request.Iban, request.Address);
+                , request.LastName, request.FatherName, request.SanadNumber, request.Mobile, request.BirthDate, request.CityBirthPlaceId, request.CityDispatchId, request.PostalCode, request.Iban, request.Address, request.IsRegisteredInKarevan);
             //Validate validate = new Validate();
 
             sahmie.Update(updateParameter);

@@ -1,25 +1,29 @@
 ﻿
-using Maad.EndPoints.Web.Attribute;
+using Maad.Core.ApplicationServices.Queries;
 using Maad.EndPoints.Web.Controllers;
 using Microsoft.AspNetCore.Mvc;
 using Sahmie.Core.RequestResponse.Periods.Commands.OrganSarfasl.CreateOrganSarfasl;
 using Sahmie.Core.RequestResponse.Periods.Commands.OrganSarfasl.UpdateOrganSarfasl;
 using Sahmie.Core.RequestResponse.Periods.Commands.Periods.CreatePeriod;
+using Sahmie.Core.RequestResponse.Periods.Commands.Periods.DeletePeriod;
 using Sahmie.Core.RequestResponse.Periods.Commands.Periods.UpdatePeriod;
 using Sahmie.Core.RequestResponse.Periods.Commands.Sarfasl.CreateSarfasl;
 using Sahmie.Core.RequestResponse.Periods.Commands.Sarfasl.UpdateSarfasl;
 using Sahmie.Core.RequestResponse.Periods.Commands.SubPeriods.CreateSubPeriod;
 using Sahmie.Core.RequestResponse.Periods.Commands.SubPeriods.UpdateSubPeriod;
 using Sahmie.Core.RequestResponse.Periods.Queries.OrganSarfasl.GetOrganSarfaslById;
-using Sahmie.Core.RequestResponse.Periods.Queries.OrganSarfasl.GetOrganSarfaslsBySarfaslId;
+using Sahmie.Core.RequestResponse.Periods.Queries.OrganSarfasl.GetOrganSarfasls;
 using Sahmie.Core.RequestResponse.Periods.Queries.Periods.GetPeriodById;
 using Sahmie.Core.RequestResponse.Periods.Queries.Periods.GetPeriods;
+using Sahmie.Core.RequestResponse.Periods.Queries.Periods.GetPeriodsDropDown;
 using Sahmie.Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfaslById;
 using Sahmie.Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfaslByTitle;
+using Sahmie.Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfasls;
 using Sahmie.Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfaslsBySubPeriodId;
 using Sahmie.Core.RequestResponse.Periods.Queries.SubPeriods.GetSubPeriodById;
 using Sahmie.Core.RequestResponse.Periods.Queries.SubPeriods.GetSubPeriodByTitle;
 using Sahmie.Core.RequestResponse.Periods.Queries.SubPeriods.GetSubPeriodsByPeriodId;
+using Sahmie.Core.RequestResponse.Periods.Queries.SubPeriods.GetSubPeriodsDropDown;
 
 namespace Sahmie.Endpoint.Api.Controllers
 {
@@ -42,17 +46,21 @@ namespace Sahmie.Endpoint.Api.Controllers
         public async Task<IActionResult> UpdatePeriod([FromBody] UpdatePeriodCommand request)
           => await Edit(request);
 
-        //[RoleRequirement("ManagementPanel, setad")]
-        //[HttpDelete("Deleteperiod")]
-        //public async Task<IActionResult> Deleteperiod([FromQuery] DeleteperiodCommand request)
-        //  => await Delete(request);
+        //[rolerequirement("managementpanel, setad")]
+        [HttpDelete("Deleteperiod")]
+        public async Task<IActionResult> Deleteperiod([FromQuery] DeletePeriodCommand request)
+          => await Delete(request);
         #endregion 
 
         #region Queries
 
         [HttpGet("GetPeriods")]
         public async Task<IActionResult> GetPeriods([FromQuery] GetPeriodsQuery query)
-            => await Query<GetPeriodsQuery, List<GetPeriodsResponse>>(query);
+            => await Query<GetPeriodsQuery, DataResult<List<GetPeriodsResponse>>>(query);
+
+        [HttpGet("GetPeriodsDropDown")]
+        public async Task<IActionResult> GetPeriodsDropDown([FromQuery] GetPeriodsDropDownQuery query)
+           => await Query<GetPeriodsDropDownQuery, List<GetPeriodsDropDownResponse>>(query);
 
         [HttpGet("GetPeriodById")]
         public async Task<IActionResult> GetPeriodById([FromQuery] GetPeriodByIdQuery query)
@@ -96,6 +104,10 @@ namespace Sahmie.Endpoint.Api.Controllers
         public async Task<IActionResult> GetSubPeriodsByPeriodId([FromQuery] GetSubPeriodsByPeriodIdQuery query)
             => await Query<GetSubPeriodsByPeriodIdQuery, List<GetSubPeriodsByPeriodIdResponse>>(query);
 
+        [HttpGet("GetSubPeriodsDropDown")]
+        public async Task<IActionResult> GetSubPeriodsDropDown([FromQuery] GetSubPeriodsDropDownQuery query)
+            => await Query<GetSubPeriodsDropDownQuery, List<GetSubPeriodsDropDownResponse>>(query);
+
         #endregion
 
         #endregion
@@ -135,6 +147,10 @@ namespace Sahmie.Endpoint.Api.Controllers
         public async Task<IActionResult> GetSarfaslsBySubPeriodId([FromQuery] GetSarfaslsBySubPeriodIdQuery query)
             => await Query<GetSarfaslsBySubPeriodIdQuery, List<GetSarfaslsBySubPeriodIdResponse>>(query);
 
+        [HttpGet("GetSarfasls")]
+        public async Task<IActionResult> GetSarfasls([FromQuery] GetSarfaslsQuery query)
+            => await Query<GetSarfaslsQuery, DataResult<List<GetSarfaslsResponse>>>(query);
+
         #endregion
 
         #endregion
@@ -165,10 +181,10 @@ namespace Sahmie.Endpoint.Api.Controllers
         [HttpGet("GetOrganSarfaslById")]
         public async Task<IActionResult> GetOrganSarfaslById([FromQuery] GetOrganSarfaslByIdQuery query)
             => await Query<GetOrganSarfaslByIdQuery, GetOrganSarfaslByIdResponse>(query);
-        
-        [HttpGet("GetOrganSarfaslsBySarfaslId")]
-        public async Task<IActionResult> GetOrganSarfaslsBySarfaslId([FromQuery] GetOrganSarfaslsBySarfaslIdQuery query)
-            => await Query<GetOrganSarfaslsBySarfaslIdQuery, List<GetOrganSarfaslsBySarfaslIdResponse>>(query);
+
+        [HttpGet("GetOrganSarfasls")]
+        public async Task<IActionResult> GetOrganSarfasls([FromQuery] GetOrganSarfaslsQuery query)
+            => await Query<GetOrganSarfaslsQuery, DataResult<List<GetOrganSarfaslsResponse>>>(query);
 
         #endregion
 

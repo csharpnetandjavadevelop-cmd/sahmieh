@@ -58,7 +58,7 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Sarfasl.UpdateSarfasl
 
             ArgumentNullException.ThrowIfNull(period);
 
-            SarfaslUpdateParameter updateParameter = new SarfaslUpdateParameter(request.Id, request.SubPeriodId, request.Title, request.OrganId, request.IsActive, request.SahmiehCount, request.ManagerUserId, request.TypeRegistry, request.NotDispatchYears, request.KargroupId);
+            SarfaslUpdateParameter updateParameter = new SarfaslUpdateParameter(request.Id, request.SubPeriodId, request.Title, request.OrganId, request.IsActive, request.SahmiehCount, request.ManagerUserId, request.TypeRegistry, request.NotDispatchYears, request.KargroupId, request.IsFollowParent);
 
 
             period.updateSarfasl(updateParameter);

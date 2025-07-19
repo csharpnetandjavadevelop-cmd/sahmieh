@@ -1,6 +1,9 @@
 ﻿
+using Maad.Infra.Data.MaadAttribute;
+
 namespace Sahmie.Infra.Sql.Query.Periods.Entities
 {
+    [LogicallyDeleted(retruninselect: false)]
     public class SubPeriod
     {
         public long Id { get; set; }

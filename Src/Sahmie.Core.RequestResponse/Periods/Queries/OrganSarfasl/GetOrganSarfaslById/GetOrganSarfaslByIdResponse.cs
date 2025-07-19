@@ -5,9 +5,11 @@ namespace Sahmie.Core.RequestResponse.Periods.Queries.OrganSarfasl.GetOrganSarfa
 
 public class GetOrganSarfaslByIdResponse
 {
-    public long OrganId { get; set; }
-    public long ProvinceId { get; set; }
-    public int SahmiehCount { get; set; }
-    public long ManagerUserId { get; set; }
-    public long SarfaslId { get; set; }
+    public required long OrganId { get; set; }
+    public required long ProvinceId { get; set; }
+    public required int SahmiehCount { get; set; }
+    public required long ManagerUserId { get; set; }
+    public required long SarfaslId { get; set; }
+    public required string ProvinceTitle { get; set; }
+    public required string OrganTitle { get; set; }
 }

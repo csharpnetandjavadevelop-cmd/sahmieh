@@ -4,6 +4,7 @@ using Maad.Utilities;
 using Maad.Utilities.Services.Localizations;
 using Sahmie.Core.Contract.Periods.Commands;
 using Sahmie.Core.Contract.Periods.DomainServices.GetPeriodGraph;
+using Sahmie.Core.Contract.Users.Queries;
 using Sahmie.Core.Domain.Periods.Parameters;
 using Sahmie.Core.RequestResponse.Periods.Commands.Sarfasl.CreateSarfasl;
 using Serilog;
@@ -15,17 +16,20 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Sarfasl.CreateSarfasl
         #region DI & Ctor
         private static readonly ILogger _logger = Log.ForContext(typeof(CreateSarfaslHandler));
         private readonly IPeriodCommandRepository _commandRepository;
+        private readonly IUserQueryRepository _userQueryRepository;
         private readonly IGetPeriodGraph _getServiceGraph;
         private readonly ITranslator translator;
 
         public CreateSarfaslHandler(MaadServices maadServices
                         , IPeriodCommandRepository commandRepository
                         , IGetPeriodGraph getServiceGraph,
-ITranslator translator) : base(maadServices)
+ITranslator translator,
+IUserQueryRepository userQueryRepository) : base(maadServices)
         {
             _commandRepository = commandRepository;
             _getServiceGraph = getServiceGraph;
             this.translator = translator;
+            _userQueryRepository = userQueryRepository;
         }
 
         #endregion
@@ -58,7 +62,10 @@ ITranslator translator) : base(maadServices)
 
             ArgumentNullException.ThrowIfNull(period);
 
-            SarfaslCreateParameter createParameter = new SarfaslCreateParameter(request.SubPeriodId, request.Title, request.OrganId, request.IsActive, request.SahmiehCount, request.ManagerUserId, request.TypeRegistry, request.NotDispatchYears, request.KargroupId);
+            var user = await _userQueryRepository.GetUsersAsync(new RequestResponse.Users.Queries.Users.GetUsers.GetUsersQuery() { Id = request.ManagerUserId });
+            ArgumentNullException.ThrowIfNull(user);
+
+            SarfaslCreateParameter createParameter = new SarfaslCreateParameter(request.SubPeriodId, request.Title, request.OrganId, request.IsActive, request.SahmiehCount, request.ManagerUserId, request.TypeRegistry, request.NotDispatchYears, request.KargroupId,request.IsFollowParent);
             var sarfasl = period.AddSarfasl(createParameter);
             if (!sarfasl.IsSuccess)
             {
@@ -71,6 +78,9 @@ ITranslator translator) : base(maadServices)
 
             ArgumentNullException.ThrowIfNull(sarfasl);
             ArgumentNullException.ThrowIfNull(sarfasl.Result);
+
+
+            //Delete&InsertUserInRoleOrgan
 
             _logger.Information($"CreateSarfaslCommand : {createParameter} ");
             #endregion

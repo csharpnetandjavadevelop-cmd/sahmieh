@@ -82,6 +82,10 @@ namespace Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.UpdateS
              .NotEmpty()
              .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSahmieCommand.NationalCode)]);
 
+            RuleFor(q => q.IsRegisteredInKarevan)
+             .NotNull()
+             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSahmieCommand.IsRegisteredInKarevan)]);
+
         }
     }
 }

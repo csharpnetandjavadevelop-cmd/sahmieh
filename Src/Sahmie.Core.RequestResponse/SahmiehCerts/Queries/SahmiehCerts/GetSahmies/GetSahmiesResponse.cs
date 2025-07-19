@@ -23,4 +23,5 @@ public class GetSahmiesResponse
     public PostalCode PostalCode { get; set; }
     public string Iban { get; set; }
     public string Address { get; set; }
+    public bool IsRegisteredInKarevan { get; set; }
 }

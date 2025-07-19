@@ -4,6 +4,7 @@ using Maad.Utilities;
 using Maad.Utilities.Services.Localizations;
 using Sahmie.Core.Contract.Organs.Commands;
 using Sahmie.Core.Contract.Organs.DomainServices.GetOrganGraph;
+using Sahmie.Core.Contract.Organs.DomainServices.GetTypesOrganGraph;
 using Sahmie.Core.Contract.Organs.Queries;
 using Sahmie.Core.Domain.Common.Translators;
 using Sahmie.Core.Domain.Organs.Parameters;
@@ -16,17 +17,19 @@ namespace Sahmie.Core.ApplicationServices.Organs.Commands.Organs.UpdateOrgan
     {
         #region DI & Ctor
         private static readonly ILogger _logger = Log.ForContext(typeof(UpdateOrganHandler));
-        private readonly IGetOrganGraph _getServiceGraph;
+        private readonly IGetOrganGraph _getOrganGraph;
+        private readonly IGetTypesOrganGraph _getTypesOrganGraph;
         private readonly IOrganCommandRepository _commandRepository;
         private readonly IOrganQueryRepository _organQueryRepository;
         private readonly ITranslator translator;
 
-        public UpdateOrganHandler(MaadServices maadServices, IGetOrganGraph getServiceGraph, IOrganCommandRepository commandRepository, IOrganQueryRepository organQueryRepository, ITranslator translator) : base(maadServices)
+        public UpdateOrganHandler(MaadServices maadServices, IGetOrganGraph getOrganGraph, IOrganCommandRepository commandRepository, IOrganQueryRepository organQueryRepository, ITranslator translator, IGetTypesOrganGraph getTypesOrganGraph) : base(maadServices)
         {
-            _getServiceGraph = getServiceGraph;
+            _getOrganGraph = getOrganGraph;
             _commandRepository = commandRepository;
             _organQueryRepository = organQueryRepository;
             this.translator = translator;
+            _getTypesOrganGraph = getTypesOrganGraph;
         }
 
         #endregion
@@ -35,12 +38,12 @@ namespace Sahmie.Core.ApplicationServices.Organs.Commands.Organs.UpdateOrgan
             _logger.Information("UpdateOrganCommand :   {@request}  ", request);
 
             #region Get ConfigAction Graph
-            GetOrganGraphInputModel getServiceGraphInputModel = new()
+            GetOrganGraphInputModel getOrganGraphInputModel = new()
             {
                 Id = request.Id
             };
 
-            var serviceResult = await _getServiceGraph.GetGraph(model: getServiceGraphInputModel);
+            var serviceResult = await _getOrganGraph.GetGraph(model: getOrganGraphInputModel);
             if (!serviceResult.IsSuccess)
             {
                 foreach (var error in serviceResult.Errors)
@@ -65,11 +68,27 @@ namespace Sahmie.Core.ApplicationServices.Organs.Commands.Organs.UpdateOrgan
                 }
             }
 
+            #region Get TypesOrgan Graph
+            GetTypesOrganGraphInputModel getTypesOrganGraphInputModel = new()
+            {
+                Id = request.TypeOrganId
+            };
+            var typeOrganResult = await _getTypesOrganGraph.GetGraph(model: getTypesOrganGraphInputModel);
+            if (!typeOrganResult.IsSuccess)
+            {
+                foreach (var error in typeOrganResult.Errors)
+                {
+                    AddMessage(error.Message, error.Parameters);
+                }
+                return Result(ApplicationServiceStatus.ValidationError);
+            }
 
+            var _typeOrgan = typeOrganResult.Result;
+            #endregion
 
             #endregion
 
-            OrganUpdateParameter updateParameter = new OrganUpdateParameter(request.Title, request.Description, request.TypeOrgan, request.IsWebService, request.ProvinceId);
+            OrganUpdateParameter updateParameter = new OrganUpdateParameter(request.Title, request.Description, _typeOrgan, request.IsWebService);
             //Validate validate = new Validate();
 
             organ.update(updateParameter);

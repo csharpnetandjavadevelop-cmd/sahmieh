@@ -13,9 +13,14 @@ using Sahmie.Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfaslById;
 using Sahmie.Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfaslByTitle;
 using Sahmie.Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfaslsBySubPeriodId;
 using Sahmie.Core.RequestResponse.Periods.Queries.OrganSarfasl.GetOrganSarfaslById;
-using Sahmie.Core.RequestResponse.Periods.Queries.OrganSarfasl.GetOrganSarfaslsBySarfaslId;
 using Maad.Utilities.Extentions;
 using Maad.Utilities.Services.Localizations;
+using Maad.Core.ApplicationServices.Queries;
+using Sahmie.Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfasls;
+using Maad.Utilities.DateTimes;
+using Sahmie.Core.RequestResponse.Periods.Queries.OrganSarfasl.GetOrganSarfasls;
+using Sahmie.Core.RequestResponse.Periods.Queries.Periods.GetPeriodsDropDown;
+using Sahmie.Core.RequestResponse.Periods.Queries.SubPeriods.GetSubPeriodsDropDown;
 
 namespace Sahmie.Infra.Sql.Query.Periods.Repositories;
 
@@ -89,52 +94,98 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     #endregion
 
     #region GetPeriodsAsync
-    public async Task<List<GetPeriodsResponse>> GetPeriodsAsync()
+    public async Task<DataResult<List<GetPeriodsResponse>>> GetPeriodsAsync(GetPeriodsQuery query)
     {
-        var list = await _dbContext.Periods
+        var periods = await _dbContext.Periods
             .AsNoTracking()
-            .Where(q => q.Deleted == false)
+            .Where(q => q.Deleted == false
+            && (query.Title == null || q.Title.Contains(query.Title))
+            && (query.Type == null || q.Type == (PeriodType)query.Type)
+            )
             .Select(q => new GetPeriodsResponse()
             {
                 Id = q.Id,
                 Title = q.Title,
-                FromDate = q.FromDate,
-                ToDate = q.ToDate,
+                FromDate = q.FromDate.ToShortPersianDateString(),
+                ToDate = q.ToDate.ToShortPersianDateString(),
                 Type = (PeriodType)q.Type,
-                HasSubPeriod = false
+                TypeString = q.TypeString,
+                //HasSubPeriod = false
+                SubPeriods = null
             })
             .ToListAsync();
 
-        foreach (var period in list)
+        //foreach (var period in periods)
+        //{
+        //    var sub = await _dbContext.SubPeriods
+        //    .AsNoTracking()
+        //    .Where(q => q.Deleted == false && q.PeriodId == period.Id)
+        //    .Select(q => new
+        //    {
+        //        subs = q.Id,
+        //    })
+        //    .ToListAsync();
+        //    if (sub.Count > 0)
+        //    {
+        //        period.HasSubPeriod = true;
+        //    }
+        //}
+        foreach (var period in periods)
         {
-            switch (period.Type)
-            {
-                case PeriodType.Haj:
-                    period.TypeString = "حج تمتع";
-                    break;
-                case PeriodType.Umrah:
-                    period.TypeString = "عمره مفرده";
-                    break;
-                default:
-                    break;
-            }
-            var sub = await _dbContext.SubPeriods
-            .AsNoTracking()
-            .Where(q => q.Deleted == false && q.PeriodId == period.Id)
-            .Select(q => new
-            {
-                subs = q.Id,
-            })
-            .ToListAsync();
-            if (sub.Count > 0)
-            {
-                period.HasSubPeriod = true;
-            }
+            //switch (period.Type)
+            //{
+            //    case PeriodType.Haj:
+            //        period.TypeString = "حج تمتع";
+            //        break;
+            //    case PeriodType.Umrah:
+            //        period.TypeString = "عمره مفرده";
+            //        break;
+            //    default:
+            //        break;
+            //}
+            var list = from sp in _dbContext.SubPeriods
+                       join p in _dbContext.Periods on sp.PeriodId equals p.Id
+                       where sp.Deleted == false && sp.PeriodId == period.Id
+                       select new SubPeriodsResponse()
+                       {
+                           Id = sp.Id,
+                           Title = sp.Title,
+                           FromDate = sp.FromDate.ToShortPersianDateString(),
+                           ToDate = sp.ToDate.ToShortPersianDateString(),
+                           Description = sp.Description,
+                           PeriodId = sp.PeriodId,
+                           PeriodTitle = p.Title
+                       };
+            period.SubPeriods = list.ToList();
         }
 
-        return list;
+        var cnt = periods.Count();
+
+        var res = new DataResult<List<GetPeriodsResponse>>()
+        {
+            Data = periods.Skip(query.PageSize * (query.PageNumber - 1)).Take(query.PageSize).ToList(),
+            TotalCount = cnt
+        };
+        return res;
     }
-    #endregion 
+    #endregion
+
+    #region GetPeriodsDropDownAsync
+    public async Task<List<GetPeriodsDropDownResponse>> GetPeriodsDropDownAsync(GetPeriodsDropDownQuery query)
+    {
+        var periods = await _dbContext.Periods
+            .AsNoTracking()
+            .Where(q => q.Deleted == false)
+            .Select(q => new GetPeriodsDropDownResponse()
+            {
+                Value = q.Id,
+                Label = q.Title
+            })
+            .ToListAsync();
+
+        return periods;
+    }
+    #endregion
 
     #endregion
 
@@ -143,21 +194,21 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     #region GetSubPeriodByIdAsync
     public async Task<GetSubPeriodByIdResponse> GetSubPeriodByIdAsync(long id)
     {
-        var SubPeriod = await _dbContext.SubPeriods
-            .AsNoTracking()
-            .Where(q => q.Deleted == false && q.Id == id)
-            .Select(q => new GetSubPeriodByIdResponse()
-            {
-                Id = q.Id,
-                Title = q.Title,
-                FromDate = q.FromDate,
-                ToDate = q.ToDate,
-                Description = q.Description,
-                PeriodId = q.PeriodId
-            })
-            .FirstOrDefaultAsync();
+        var SubPeriod = from sp in _dbContext.SubPeriods
+                        join p in _dbContext.Provinces on sp.PeriodId equals p.Id
+                        where sp.Deleted == false && sp.Id == id
+                        select new GetSubPeriodByIdResponse()
+                        {
+                            Id = sp.Id,
+                            Title = sp.Title,
+                            FromDate = sp.FromDate,
+                            ToDate = sp.ToDate,
+                            Description = sp.Description,
+                            PeriodId = sp.PeriodId,
+                            PeriodTitle = p.Title
+                        };
 
-        return SubPeriod;
+        return SubPeriod.FirstOrDefault();
     }
 
     #endregion
@@ -206,6 +257,23 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     }
     #endregion
 
+    #region GetSubPeriodsDropDownAsync
+    public async Task<List<GetSubPeriodsDropDownResponse>> GetSubPeriodsDropDownAsync(GetSubPeriodsDropDownQuery query)
+    {
+        var list = await _dbContext.SubPeriods
+            .AsNoTracking()
+            .Where(q => q.Deleted == false && q.PeriodId == query.PeriodId)
+            .Select(q => new GetSubPeriodsDropDownResponse()
+            {
+                Value = q.Id,
+                Label = q.Title,
+            })
+            .ToListAsync();
+
+        return list;
+    }
+    #endregion
+
     #endregion
 
     #region Sarfasl 
@@ -213,25 +281,26 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     #region GetSarfaslByIdAsync
     public async Task<GetSarfaslByIdResponse> GetSarfaslByIdAsync(long id)
     {
-        var Sarfasl = await _dbContext.Sarfasls
-            .AsNoTracking()
-            .Where(q => q.Deleted == false && q.Id == id)
-            .Select(q => new GetSarfaslByIdResponse()
-            {
-                Id = q.Id,
-                Title = q.Title,
-                IsActive = q.IsActive,
-                KargroupId = q.KargroupId,
-                ManagerUserId = q.ManagerUserId,
-                NotDispatchYears = q.NotDispatchYears,
-                OrganId = q.OrganId,
-                SahmiehCount = q.SahmiehCount,
-                SubPeriodId = q.SubPeriodId,
-                TypeRegistry = q.TypeRegistry
-            })
-            .FirstOrDefaultAsync();
+        var Sarfasl = from s in _dbContext.Sarfasls
+                      join o in _dbContext.Organs on s.OrganId equals o.Id
+                      where s.Deleted == false && s.Id == id
+                      select new GetSarfaslByIdResponse()
+                      {
+                          Id = s.Id,
+                          Title = s.Title,
+                          IsActive = s.IsActive,
+                          KargroupId = s.KargroupId,
+                          ManagerUserId = s.ManagerUserId,
+                          NotDispatchYears = s.NotDispatchYears,
+                          OrganId = s.OrganId,
+                          SahmiehCount = s.SahmiehCount,
+                          SubPeriodId = s.SubPeriodId,
+                          TypeRegistry = s.TypeRegistry,
+                          OrganTitle = o.Title,
+                          IsFollowParent = s.IsFollowParent
+                      };
 
-        return Sarfasl;
+        return Sarfasl.FirstOrDefault();
     }
 
     #endregion
@@ -288,6 +357,62 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     }
     #endregion
 
+    #region GetSarfaslsAsync
+    public async Task<DataResult<List<GetSarfaslsResponse>>> GetSarfaslsAsync(GetSarfaslsQuery query)
+    {
+        var sarfasls = from s in _dbContext.Sarfasls
+                       join sp in _dbContext.SubPeriods on s.SubPeriodId equals sp.Id
+                       join o in _dbContext.Organs on s.OrganId equals o.Id
+                       where s.Deleted == false
+                        && (query.Title == null || s.Title.Contains(query.Title))
+                         && (query.SubPeriodId == null || s.SubPeriodId == query.SubPeriodId)
+                          && (query.OrganId == null || s.OrganId == query.OrganId)
+                          && (query.TypeRegister == null || s.TypeRegistry == query.TypeRegister)
+
+                       select new GetSarfaslsResponse()
+                       {
+                           Id = s.Id,
+                           Title = s.Title,
+                           IsActive = s.IsActive,
+                           KargroupId = s.KargroupId,
+                           ManagerUserId = s.ManagerUserId,
+                           NotDispatchYears = s.NotDispatchYears,
+                           OrganId = s.OrganId,
+                           SahmiehCount = s.SahmiehCount,
+                           SubPeriodId = s.SubPeriodId,
+                           TypeRegistry = s.TypeRegistry,
+                           OrganTitle = o.Title,
+                           SubPeriodTitle = sp.Title,
+                           IsFollowParent = s.IsFollowParent,
+                       };
+
+        foreach (var sarfasl in sarfasls)
+        {
+            var list = from os in _dbContext.OrganSarfasls
+                       join o in _dbContext.Organs on os.OrganId equals o.Id
+                       where os.Deleted == false && os.SarfaslId == sarfasl.Id
+                       select new OrganSarfaslsResponse()
+                       {
+                           OrganId = os.OrganId,
+                           ProvinceId = os.ProvinceId,
+                           SahmiehCount = os.SahmiehCount,
+                           ManagerUserId = os.ManagerUserId,
+                           SarfaslId = os.ManagerUserId,
+                           OrganTitle = o.Title
+                       };
+            sarfasl.OrganSarfasls = list.ToList();
+        }
+
+        var res = new DataResult<List<GetSarfaslsResponse>>()
+        {
+            TotalCount = sarfasls.Count(),
+            Data = sarfasls.Skip(query.PageSize * (query.PageNumber - 1)).Take(query.PageSize).ToList(),
+        };
+
+        return res;
+    }
+    #endregion
+
     #endregion
 
     #region OrganSarfasl 
@@ -295,31 +420,35 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     #region GetOrganSarfaslByIdAsync
     public async Task<GetOrganSarfaslByIdResponse> GetOrganSarfaslByIdAsync(long id)
     {
-        var OrganSarfasl = await _dbContext.OrganSarfasls
-            .AsNoTracking()
-            .Where(q => q.Deleted == false && q.Id == id)
-            .Select(q => new GetOrganSarfaslByIdResponse()
-            {
-                OrganId = q.OrganId,
-                ProvinceId = q.ProvinceId,
-                SahmiehCount = q.SahmiehCount,
-                ManagerUserId = q.ManagerUserId,
-                SarfaslId = q.ManagerUserId
-            })
-            .FirstOrDefaultAsync();
+        var OrganSarfasl = from os in _dbContext.OrganSarfasls
+                           join p in _dbContext.Provinces on os.ProvinceId equals p.Id
+                           join o in _dbContext.Organs on os.OrganId equals o.Id
+                           where os.Deleted == false && os.Id == id
+                           select new GetOrganSarfaslByIdResponse()
+                           {
+                               OrganId = os.OrganId,
+                               ProvinceId = os.ProvinceId,
+                               SahmiehCount = os.SahmiehCount,
+                               ManagerUserId = os.ManagerUserId,
+                               SarfaslId = os.ManagerUserId,
+                               ProvinceTitle = p.Title,
+                               OrganTitle = o.Title
+                           };
 
-        return OrganSarfasl;
+        return OrganSarfasl.FirstOrDefault();
     }
 
     #endregion
 
-    #region GetOrganSarfaslsBySarfaslIdAsync
-    public async Task<List<GetOrganSarfaslsBySarfaslIdResponse>> GetOrganSarfaslsBySarfaslIdAsync(long SarfaslId)
+    #region GetOrganSarfaslsAsync
+    public async Task<DataResult<List<GetOrganSarfaslsResponse>>> GetOrganSarfaslsAsync(GetOrganSarfaslsQuery query)
     {
-        var list = await _dbContext.OrganSarfasls
+        var organSarfasls = await _dbContext.OrganSarfasls
             .AsNoTracking()
-            .Where(q => q.Deleted == false && q.SarfaslId == SarfaslId)
-            .Select(q => new GetOrganSarfaslsBySarfaslIdResponse()
+            .Where(q => q.Deleted == false && q.OrganId == query.OrganId
+                    && (query.SarfaslId == null || q.SarfaslId == query.SarfaslId)
+                    && (query.ProvinceId == null || q.ProvinceId == query.ProvinceId))
+            .Select(q => new GetOrganSarfaslsResponse()
             {
                 OrganId = q.OrganId,
                 ProvinceId = q.ProvinceId,
@@ -329,7 +458,14 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
             })
             .ToListAsync();
 
-        return list;
+        var cnt = organSarfasls.Count();
+
+        var res = new DataResult<List<GetOrganSarfaslsResponse>>()
+        {
+            Data = organSarfasls.Skip(query.PageSize * (query.PageNumber - 1)).Take(query.PageSize).ToList(),
+            TotalCount = cnt
+        };
+        return res;
     }
     #endregion
 

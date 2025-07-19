@@ -12,17 +12,16 @@ namespace Sahmie.Infra.Sql.Command.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.Sql(@"
-        CREATE SYNONYM[dbo].[Countries] FOR[BasicInfo].[dbo].[Countries]
-    ");
-        
-        migrationBuilder.Sql(@"
-        CREATE SYNONYM [dbo].[Provinces] FOR [BasicInfo].[dbo].[provinces]
-    ");
-        
-    migrationBuilder.Sql(@"
-        CREATE SYNONYM [dbo].[Cities] FOR [BasicInfo].[dbo].cities
-    ");
+
+            migrationBuilder.Sql("IF EXISTS(SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'Cities') DROP TABLE Cities;");
+            migrationBuilder.Sql("IF EXISTS(SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'Provinces') Drop Table Provinces");
+            migrationBuilder.Sql("IF EXISTS(SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'Countries') Drop Table Countries");
+            // Create the synonym
+            migrationBuilder.Sql("IF OBJECT_ID('Countries', 'SN') IS NULL CREATE SYNONYM [dbo].[Countries] FOR [BasicInfo].[dbo].[Countries];");
+            // Create the synonym
+            migrationBuilder.Sql("IF OBJECT_ID('Provinces', 'SN') IS NULL CREATE SYNONYM [dbo].[Provinces] FOR [BasicInfo].[dbo].[Provinces];");
+            // Create the synonym
+            migrationBuilder.Sql("IF OBJECT_ID('Cities', 'SN') IS NULL CREATE SYNONYM [dbo].[Cities] FOR [BasicInfo].[dbo].[Cities];");
         }
 
 /// <inheritdoc />

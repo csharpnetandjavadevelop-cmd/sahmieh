@@ -2,9 +2,9 @@
 using Sahmie.Infra.Sql.Query.Common;
 using Sahmie.Core.Contract.Organs.Queries;
 using Microsoft.EntityFrameworkCore;
-using Sahmie.Core.RequestResponse.Organs.Queries.Organ.GetOrgans;
-using Sahmie.Core.RequestResponse.Organs.Queries.Organ.GetOrganByTitle;
-using Sahmie.Core.RequestResponse.Organs.Queries.Organ.GetOrganById;
+using Sahmie.Core.RequestResponse.Organs.Queries.Organs.GetOrgans;
+using Sahmie.Core.RequestResponse.Organs.Queries.Organs.GetOrganByTitle;
+using Sahmie.Core.RequestResponse.Organs.Queries.Organs.GetOrganById;
 using Sahmie.Core.Contract.SahmiehCerts.Queries;
 using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmies;
 using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmieById;
@@ -24,7 +24,7 @@ public class SahmieQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     #endregion
 
     #region Sahmie
-     
+
     #region GetSahmiesAsync
     public async Task<List<GetSahmiesResponse>> GetSahmiesAsync()
     {
@@ -34,21 +34,22 @@ public class SahmieQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
             .Select(q => new GetSahmiesResponse()
             {
                 Id = q.Id,
-                PeriodId=q.PeriodId,
-                SarfaslId=q.SarfaslId,
-                SubPeriodId=q.SubPeriodId,
-                OrganSarfalId=q.OrganSarfalId,
-                SanadNumber=q.SanadNumber,
-                PostalCode=PostalCode.FromString(q.PostalCode),
-                NationalCode=NationalCode.FromString( q.NationalCode),
-                FullName=FullName.FromString(q.FirstName,q.LastName),
-                Address=q.Address,
-                BirthDate=q.BirthDate,
-                CityBirthPlaceId=q.CityBirthPlaceId,
-                CityDispatchId=q.CityDispatchId,
-                FatherName=q.FatherName,
+                PeriodId = q.PeriodId,
+                SarfaslId = q.SarfaslId,
+                SubPeriodId = q.SubPeriodId,
+                OrganSarfalId = q.OrganSarfalId,
+                SanadNumber = q.SanadNumber,
+                PostalCode = PostalCode.FromString(q.PostalCode),
+                NationalCode = NationalCode.FromString(q.NationalCode),
+                FullName = FullName.FromString(q.FirstName, q.LastName),
+                Address = q.Address,
+                BirthDate = q.BirthDate,
+                CityBirthPlaceId = q.CityBirthPlaceId,
+                CityDispatchId = q.CityDispatchId,
+                FatherName = q.FatherName,
                 Iban = q.Iban,
-                Mobile =Mobile.FromString(q.Mobile)
+                Mobile = Mobile.FromString(q.Mobile),
+                IsRegisteredInKarevan = q.IsRegisteredInKarevan
             })
             .ToListAsync();
 
@@ -79,7 +80,8 @@ public class SahmieQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                 CityDispatchId = q.CityDispatchId,
                 FatherName = q.FatherName,
                 Iban = q.Iban,
-                Mobile = Mobile.FromString(q.Mobile)
+                Mobile = Mobile.FromString(q.Mobile),
+                IsRegisteredInKarevan = q.IsRegisteredInKarevan
             })
             .FirstOrDefaultAsync();
 

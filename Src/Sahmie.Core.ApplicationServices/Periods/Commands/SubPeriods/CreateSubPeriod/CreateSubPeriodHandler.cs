@@ -66,6 +66,14 @@ ITranslator translator) : base(maadServices)
             //    throw new InvalidDataException(translator[TranslatorKeys.VALIDATION_ERROR_MUST_BE_UNIQUE, nameof(createParameter.title)]);
             //}
             var subPeriod = period.AddSubPeriod(createParameter);
+            if (!subPeriod.IsSuccess)
+            {
+                foreach (var error in subPeriod.Errors)
+                {
+                    AddMessage(error.Message, error.Parameters);
+                }
+                return Result(0, ApplicationServiceStatus.ValidationError);
+            }
 
             ArgumentNullException.ThrowIfNull(subPeriod);
             ArgumentNullException.ThrowIfNull(subPeriod.Result);

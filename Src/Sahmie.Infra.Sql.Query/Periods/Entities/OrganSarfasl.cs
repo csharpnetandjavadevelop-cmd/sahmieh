@@ -1,4 +1,5 @@
 ﻿using Maad.Core.Domain.Toolkits.ValueObjects;
+using Maad.Infra.Data.MaadAttribute;
 using Sahmie.Core.Domain.Organs.Entities;
 using Sahmie.Core.Domain.Periods.Entities;
 using Sahmie.Core.Domain.Periods.Enums;
@@ -10,6 +11,7 @@ using System.Threading.Tasks;
 
 namespace Sahmie.Infra.Sql.Query.Periods.Entities
 {
+    [LogicallyDeleted(retruninselect: false)]
     public class OrganSarfasl
     {
         public long Id { get; set; }

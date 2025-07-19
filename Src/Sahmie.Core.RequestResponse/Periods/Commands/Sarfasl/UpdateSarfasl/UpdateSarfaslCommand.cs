@@ -20,5 +20,6 @@ namespace Sahmie.Core.RequestResponse.Periods.Commands.Sarfasl.UpdateSarfasl
         public int TypeRegistry { get; set; }
         public int NotDispatchYears { get; set; }
         public long? KargroupId { get; set; }
+        public bool IsFollowParent { get; set; }
     }
 }

@@ -31,6 +31,7 @@ namespace Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.UpdateS
         public string PostalCode { get; set; }
         public string Iban { get; set; }
         public string Address { get; set; }
+        public bool IsRegisteredInKarevan { get; set; }
 
     }
 }

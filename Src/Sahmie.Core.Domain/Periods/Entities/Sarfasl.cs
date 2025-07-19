@@ -19,9 +19,10 @@ namespace Sahmie.Core.Domain.Periods.Entities
         public TypeRegister TypeRegistry { get; private set; }
         public int NotDispatchYears { get; private set; }
         public long? KargroupId { get; private set; }
+        public bool IsFollowParent { get; private set; }
         private readonly List<OrganSarfasl> _organSarfasls = new();
         public IReadOnlyCollection<OrganSarfasl> OrganSarfasls => _organSarfasls.AsReadOnly();
-         
+
 
         private Sarfasl() { }
         public Sarfasl(long subPeriodId,
@@ -32,7 +33,8 @@ namespace Sahmie.Core.Domain.Periods.Entities
                         long managerUserId,
                         TypeRegister typeRegistry,
                         int notDispatchYears,
-                        long? kargroupId)
+                        long? kargroupId,
+                        bool isFollowParent)
         {
             SubPeriodId = subPeriodId;
             Title = title;
@@ -43,6 +45,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
             TypeRegistry = typeRegistry;
             NotDispatchYears = notDispatchYears;
             KargroupId = kargroupId;
+            IsFollowParent = isFollowParent;
         }
 
         public static DomainBusinessResult<Sarfasl> Create(SarfaslCreateParameter parameters)
@@ -54,7 +57,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
                 return businessResult;
             }
 
-            businessResult.Result = new Sarfasl(parameters.SubPeriodId, Title.FromString(parameters.Title.Trim()), parameters.OrganId, parameters.IsActive, parameters.SahmiehCount, parameters.managerUserId, (TypeRegister)parameters.TypeRegistry, parameters.NotDispatchYears, parameters.KargroupId);
+            businessResult.Result = new Sarfasl(parameters.SubPeriodId, Title.FromString(parameters.Title.Trim()), parameters.OrganId, parameters.IsActive, parameters.SahmiehCount, parameters.managerUserId, (TypeRegister)parameters.TypeRegistry, parameters.NotDispatchYears, parameters.KargroupId, parameters.IsFollowParent);
             return businessResult;
         }
 
@@ -82,6 +85,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
             TypeRegistry = (TypeRegister)parameters.TypeRegistry;
             NotDispatchYears = parameters.NotDispatchYears;
             KargroupId = parameters.KargruopId;
+            IsFollowParent = parameters.IsFollowParent;
         }
 
         public DomainBusinessResult<OrganSarfasl> AddOrganSarfasl(OrganSarfaslCreateParameter parameters)
@@ -146,7 +150,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
 
 
             var organSarfaslRes = organSarfaslResult ?? throw new ArgumentNullException(nameof(OrganSarfasl));
-             
+
             return organSarfaslResult;
         }
     }

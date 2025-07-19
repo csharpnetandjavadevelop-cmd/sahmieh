@@ -13,16 +13,20 @@ namespace Sahmie.Core.RequestResponse.Organs.Commands.Organs.UpdateOrgan
     {
         public UpdateOrganValidator(ITranslator translator)
         {
-            RuleFor(q => q.TypeOrgan)
+            RuleFor(q => q.Id)
+             .NotEmpty()
+             .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateOrganCommand.Id)]);
+
+            RuleFor(q => q.TypeOrganId)
               .NotEmpty()
-              .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateOrganCommand.TypeOrgan)]);
+              .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateOrganCommand.TypeOrganId)]);
 
             RuleFor(q => q.Title)
              .NotEmpty()
              .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateOrganCommand.Title)]);
 
             RuleFor(q => q.IsWebService)
-             .NotEmpty()
+             .NotNull()
              .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateOrganCommand.IsWebService)]);
 
             RuleFor(q => q.Description)

@@ -19,5 +19,6 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Parameters
                                            long CityDispatchId,
                                            string PostalCode,
                                            string Iban,
-                                           string Address);
+                                           string Address,
+                                           bool IsRegisteredInKarevan);
 }

@@ -1,21 +1,20 @@
-﻿using Maad.EndPoints.Web.Controllers;
+﻿using Maad.Core.ApplicationServices.Queries;
+using Maad.EndPoints.Web.Controllers;
 using Microsoft.AspNetCore.Mvc;
 using Sahmie.Core.RequestResponse.Organs.Commands.Organs.CreateOrgan;
 using Sahmie.Core.RequestResponse.Organs.Commands.Organs.UpdateOrgan;
-using Sahmie.Core.RequestResponse.Organs.Queries.Organ.GetOrganById;
-using Sahmie.Core.RequestResponse.Organs.Queries.Organ.GetOrganByTitle;
-using Sahmie.Core.RequestResponse.Organs.Queries.Organ.GetOrgans;
-using Sahmie.Core.RequestResponse.Periods.Commands.OrganSarfasl.CreateOrganSarfasl;
-using Sahmie.Core.RequestResponse.Periods.Commands.OrganSarfasl.UpdateOrganSarfasl;
-using Sahmie.Core.RequestResponse.Periods.Queries.OrganSarfasl.GetOrganSarfaslById;
-using Sahmie.Core.RequestResponse.Periods.Queries.OrganSarfasl.GetOrganSarfaslsBySarfaslId;
+using Sahmie.Core.RequestResponse.Organs.Queries.Organs.GetOrganById;
+using Sahmie.Core.RequestResponse.Organs.Queries.Organs.GetOrganByTitle;
+using Sahmie.Core.RequestResponse.Organs.Queries.Organs.GetOrgans;
+using Sahmie.Core.RequestResponse.Organs.Queries.Organs.GetOrgansDropDown;
+using Sahmie.Core.RequestResponse.Organs.Queries.TypesOrgans.GetTypesOrgans;
 
 namespace Sahmie.Endpoint.Api.Controllers
 {
     //[TokenRequirement]
     [Route("api/[controller]")]
     public class OrganController : BaseController
-    {  
+    {
         #region OrganSarfasl
         #region Commands
 
@@ -49,7 +48,15 @@ namespace Sahmie.Endpoint.Api.Controllers
 
         [HttpGet("GetOrgans")]
         public async Task<IActionResult> GetOrgans([FromQuery] GetOrgansQuery query)
-            => await Query<GetOrgansQuery, List<GetOrgansResponse>>(query);
+            => await Query<GetOrgansQuery, DataResult<List<GetOrgansResponse>>>(query);
+
+        [HttpGet("GetOrgansDropDown")]
+        public async Task<IActionResult> GetOrgansDropDown([FromQuery] GetOrgansDropDownQuery query)
+            => await Query<GetOrgansDropDownQuery, List<GetOrgansDropDownResponse>>(query);
+
+        [HttpGet("GetTypesOrgans")]
+        public async Task<IActionResult> GetTypesOrgans([FromQuery] GetTypesOrgansQuery query)
+            => await Query<GetTypesOrgansQuery, List<GetTypesOrgansResponse>>(query);
 
         #endregion
 

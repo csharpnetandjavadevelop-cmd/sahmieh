@@ -1,5 +1,5 @@
 ﻿using FluentValidation;
-using Maad.Utilities.Services.Localizations; 
+using Maad.Utilities.Services.Localizations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -75,6 +75,10 @@ namespace Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.CreateS
             RuleFor(q => q.NationalCode)
              .NotEmpty()
              .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSahmieCommand.NationalCode)]);
+
+            RuleFor(q => q.IsRegisteredInKarevan)
+             .NotNull()
+             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSahmieCommand.IsRegisteredInKarevan)]);
         }
     }
 }

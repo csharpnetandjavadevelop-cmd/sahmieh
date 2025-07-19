@@ -2,10 +2,12 @@
 using Sahmie.Infra.Sql.Query.Common;
 using Sahmie.Core.Contract.Organs.Queries;
 using Microsoft.EntityFrameworkCore;
-using Sahmie.Core.RequestResponse.Organs.Queries.Organ.GetOrgans;
-using Sahmie.Core.RequestResponse.Organs.Queries.Organ.GetOrganByTitle;
-using Sahmie.Core.RequestResponse.Organs.Queries.Organ.GetOrganById;
-using Sahmie.Core.Domain.Organs.Entities;
+using Sahmie.Core.RequestResponse.Organs.Queries.Organs.GetOrgans;
+using Sahmie.Core.RequestResponse.Organs.Queries.Organs.GetOrganByTitle;
+using Sahmie.Core.RequestResponse.Organs.Queries.Organs.GetOrganById;
+using Maad.Core.ApplicationServices.Queries;
+using Sahmie.Core.RequestResponse.Organs.Queries.TypesOrgans.GetTypesOrgans;
+using Sahmie.Core.RequestResponse.Organs.Queries.Organs.GetOrgansDropDown;
 
 namespace Sahmie.Infra.Sql.Query.Organs.Repositories;
 
@@ -34,7 +36,7 @@ public class OrganQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, I
                 Description = q.Description,
                 IsWebService = q.IsWebService,
                 ProvinceId = q.ProvinceId,
-                TypeOrgan = q.TypeOrgan
+                TypeOrganTitle = q.TypeOrgan.Title
             })
             .FirstOrDefaultAsync();
 
@@ -44,22 +46,59 @@ public class OrganQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, I
     #endregion
 
     #region GetOrgansAsync
-    public async Task<List<GetOrgansResponse>> GetOrgansAsync()
+    public async Task<DataResult<List<GetOrgansResponse>>> GetOrgansAsync(GetOrgansQuery query)
     {
-        var list = await _dbContext.Organs
+        var list = from o in _dbContext.Organs
+                   //join p in _dbContext.Provinces on o.ProvinceId equals p.Id
+                   where o.Deleted == false
+                   select new GetOrgansResponse()
+                   {
+                       Id = o.Id,
+                       Title = o.Title,
+                       Description = o.Description,
+                       IsWebService = o.IsWebService,
+                       ProvinceId = o.ProvinceId,
+                       TypeOrgan = o.TypeOrgan.Title,
+                       TypeOrganId = o.TypeOrgan.Id,
+                       //ProvinceTitle = p.Title
+                   };
+
+        var res = new DataResult<List<GetOrgansResponse>>()
+        {
+            TotalCount = list.Count(),
+            Data = list.Skip(query.PageSize * (query.PageNumber - 1)).Take(query.PageSize).ToList(),
+        };
+        return res;
+    }
+    #endregion
+
+    #region GetOrgansValueLabelAsync
+    public async Task<List<GetOrgansDropDownResponse>> GetOrgansValueLabelAsync(GetOrgansDropDownQuery query)
+    {
+        var list = from o in _dbContext.Organs
+                       //join p in _dbContext.Provinces on o.ProvinceId equals p.Id
+                   where o.Deleted == false
+                   select new GetOrgansDropDownResponse()
+                   {
+                       Value = o.Id,
+                       Label = o.Title, 
+                   };
+        return list.ToList();
+    }
+    #endregion
+
+    #region GetTypesOrgansAsync
+    public async Task<List<GetTypesOrgansResponse>> GetTypesOrgansAsync(GetTypesOrgansQuery query)
+    {
+        var list = await _dbContext.TypesOrgans
             .AsNoTracking()
-            .Where(q => q.Deleted == false)
-            .Select(q => new GetOrgansResponse()
+            .Where(q => query.Id == null || q.Id == query.Id)
+            .Select(q => new GetTypesOrgansResponse()
             {
-                Id = q.Id,
-                Title = q.Title,
-                Description = q.Description,
-                IsWebService = q.IsWebService,
-                ProvinceId = q.ProvinceId,
-                TypeOrgan = q.TypeOrgan
+                value = q.Id,
+                Label = q.Description
             })
             .ToListAsync();
-
         return list;
     }
     #endregion
@@ -67,21 +106,22 @@ public class OrganQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, I
     #region GetOrganByIdAsync
     public async Task<GetOrganByIdResponse> GetOrganByIdAsync(long id)
     {
-        var Organ = await _dbContext.Organs
-            .AsNoTracking()
-            .Where(q => q.Deleted == false && q.Id == id)
-            .Select(q => new GetOrganByIdResponse()
-            {
-                Id = q.Id,
-                Title = q.Title,
-                Description = q.Description,
-                IsWebService = q.IsWebService,
-                ProvinceId = q.ProvinceId,
-                TypeOrgan = q.TypeOrgan
-            })
-            .FirstOrDefaultAsync();
+        var Organ = from o in _dbContext.Organs
+                    join p in _dbContext.Provinces on o.ProvinceId equals p.Id
+                    where o.Deleted == false && o.Id == id
+                    select new GetOrganByIdResponse
+                    {
+                        Id = o.Id,
+                        Title = o.Title,
+                        Description = o.Description,
+                        IsWebService = o.IsWebService,
+                        ProvinceId = o.ProvinceId,
+                        TypeOrganTitle = o.TypeOrgan.Title,
+                        ProvinceTitle = p.Title
+                    };
 
-        return Organ;
+
+        return Organ.FirstOrDefault();
     }
 
     #endregion

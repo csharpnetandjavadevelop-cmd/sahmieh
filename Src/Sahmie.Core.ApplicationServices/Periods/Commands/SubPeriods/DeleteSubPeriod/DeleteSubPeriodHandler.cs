@@ -58,7 +58,7 @@ public class DeleteSubPeriodHandler : CommandHandler<DeleteSubPeriodCommand>
         ArgumentNullException.ThrowIfNull(period);
         var subPeriod = period.SubPeriods.Where(c => c.Id == request.Id).Single();
         
-        //subPeriod.Delete();
+        //_commandRepository.Delete(subPeriod);
         #endregion
         _logger.Information("DeleteControllerCommand :   {@response}  ", period);
 

@@ -84,14 +84,14 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.OrganSarfasl.UpdateOr
 
             var sarfasl = subPeriod.Sarfasls.Single(s => s.Id == request.SarfaslId);
             ArgumentNullException.ThrowIfNull(sarfasl);
-             
+
             var organSarfasl = sarfasl.OrganSarfasls.Single(os => os.Id == request.Id);
             ArgumentNullException.ThrowIfNull(organSarfasl);
 
             var getUser_ssn = await _userQueryRepository.GetUsersAsync(new RequestResponse.Users.Queries.Users.GetUsers.GetUsersQuery() { NationalCode = request.ManagerUser.NationalCode });
             //ArgumentNullException.ThrowIfNull(user);
 
-            if (getUser_ssn != null && getUser_ssn.Data != null)
+            if (getUser_ssn != null && getUser_ssn.Data.Count() > 0)
             {
                 if (getUser_ssn.Data.First().Id == request.ManagerUser.Id)
                 {
@@ -115,7 +115,7 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.OrganSarfasl.UpdateOr
             {
                 var getUser_Id = await _userQueryRepository.GetUsersAsync(new RequestResponse.Users.Queries.Users.GetUsers.GetUsersQuery() { Id = request.ManagerUser.Id });
                 //getFromSSOByMobile
-                if (getUser_Id == null)
+                if (getUser_Id.Data.Count() == 0)
                 {
                     UserCreateParameter createUserParameter = new UserCreateParameter(request.ManagerUser.NationalCode, request.ManagerUser.FirstName, request.ManagerUser.LastName, request.ManagerUser.MobileNo, 0, 0);
 
@@ -137,7 +137,7 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.OrganSarfasl.UpdateOr
             }
 
             OrganSarfaslUpdateParameter updateParameter = new OrganSarfaslUpdateParameter(request.Id, request.PeriodId, request.SubPeriodId, request.OrganId, request.ProvinceId, request.SahmiehCount, request.ManagerUser.Id, request.SarfaslId);
-             
+
             period.UpdateOrganSarfasl(updateParameter);
             _logger.Information($"UpdateOrganSarfaslCommand :  {period}  ");
 

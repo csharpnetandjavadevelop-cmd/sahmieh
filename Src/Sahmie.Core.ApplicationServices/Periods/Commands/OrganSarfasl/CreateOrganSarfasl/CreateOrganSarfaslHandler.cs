@@ -94,7 +94,7 @@ IUserCommandRepository userCommandRepository) : base(maadServices)
             var getUser_ssn = await _userQueryRepository.GetUsersAsync(new RequestResponse.Users.Queries.Users.GetUsers.GetUsersQuery() { NationalCode = request.ManagerUser.NationalCode });
             //ArgumentNullException.ThrowIfNull(user);
 
-            if (getUser_ssn != null && getUser_ssn.Data != null)
+            if (getUser_ssn != null && getUser_ssn.Data.Count() > 0)
             {
                 if (getUser_ssn.Data.First().Id == request.ManagerUser.Id)
                 {
@@ -118,7 +118,7 @@ IUserCommandRepository userCommandRepository) : base(maadServices)
             {
                 var getUser_Id = await _userQueryRepository.GetUsersAsync(new RequestResponse.Users.Queries.Users.GetUsers.GetUsersQuery() { Id = request.ManagerUser.Id });
                 //getFromSSOByMobile
-                if (getUser_Id == null)
+                if (getUser_Id.Data.Count() == 0)
                 {
                     UserCreateParameter createUserParameter = new UserCreateParameter(request.ManagerUser.NationalCode, request.ManagerUser.FirstName, request.ManagerUser.LastName, request.ManagerUser.MobileNo, 0, 0);
 

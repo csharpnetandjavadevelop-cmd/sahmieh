@@ -40,7 +40,7 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Periods.CreatePeriod
             #region Prevent Inserting Duplicate Service
 
             var organResultDup = await _queryRepository.GetPeriodByTitleAsync(request.Title);
-            
+
             if (organResultDup != null)
             {
                 AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_MUST_BE_UNIQUE, nameof(request.Title)]);
@@ -50,7 +50,7 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Periods.CreatePeriod
             #endregion
 
             #region Check Is Valid For Create;
-            PeriodCreateParameter createParameter = new PeriodCreateParameter(request.FromDate, request.ToDate, request.Title, (PeriodType)request.Type);
+            PeriodCreateParameter createParameter = new PeriodCreateParameter(request.FromDate, request.ToDate, request.Title, (PeriodType)request.Type, request.Year);
 
             DomainBusinessResult<Period> res = Period.Create(createParameter);
             ArgumentNullException.ThrowIfNull(res);

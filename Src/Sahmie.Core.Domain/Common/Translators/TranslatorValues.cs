@@ -42,6 +42,7 @@
         public const string VALIDATION_ERROR_CAN_NOT_GET_TOKEN = "خطا در ورود به سامانه";
         public const string VALIDATION_ERROR_CAN_NOT_CONNECT_TO_MICROSERVICE = "خطا در برقراری ارتباط با سرویس {0} رخ داد";
         public const string VALIDATION_ERROR_AccordingToOrderOfOrganizationRegistrationOfCompletingInformationIsInactive = "بنا به اعلام سازمان حج و زیارت، تکمیل اطلاعات تا اطلاع ثانوی غیر فعال می باشد";
+        public const string VALIDATION_ERROR_ZaerHasSanad = "این زایر دارای سند میباشد. امکان استفاده از این سرفصل ندارد.";
         public const string VALIDATION_ERROR_INVALID_STATE = "وضعیت {0} نا معتبر است.";
 
         #endregion Commom

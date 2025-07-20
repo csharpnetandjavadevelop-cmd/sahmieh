@@ -43,7 +43,7 @@
         public const string VALIDATION_ERROR_CAN_NOT_GET_TOKEN = nameof(VALIDATION_ERROR_CAN_NOT_GET_TOKEN);
         public const string VALIDATION_ERROR_CAN_NOT_CONNECT_TO_MICROSERVICE = nameof(VALIDATION_ERROR_CAN_NOT_CONNECT_TO_MICROSERVICE);
         public const string VALIDATION_ERROR_AccordingToOrderOfOrganizationRegistrationOfCompletingInformationIsInactive = nameof(VALIDATION_ERROR_AccordingToOrderOfOrganizationRegistrationOfCompletingInformationIsInactive);
-
+        public const string VALIDATION_ERROR_ZaerHasSanad = nameof(VALIDATION_ERROR_ZaerHasSanad);
         #endregion
 
         #region Person

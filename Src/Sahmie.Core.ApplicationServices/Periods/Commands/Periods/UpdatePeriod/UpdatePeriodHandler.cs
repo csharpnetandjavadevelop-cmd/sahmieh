@@ -69,7 +69,7 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Periods.UpdatePeriod
 
             #endregion
 
-            PeriodUpdateParameter updateParameter = new PeriodUpdateParameter(request.Id,request.FromDate, request.ToDate, request.Title, request.Type);
+            PeriodUpdateParameter updateParameter = new PeriodUpdateParameter(request.Id, request.FromDate, request.ToDate, request.Title, request.Type, request.Year);
             //Validate validate = new Validate();
 
             period.Update(updateParameter);

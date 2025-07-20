@@ -9,4 +9,5 @@ public class GetPeriodByTitleResponse
     public required DateTime FromDate { get; set; }
     public required DateTime ToDate { get; set; }
     public required PeriodType Type { get; set; }
+    public required int Year { get; set; }
 }

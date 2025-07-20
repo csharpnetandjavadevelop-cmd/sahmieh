@@ -55,6 +55,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                 FromDate = q.FromDate,
                 ToDate = q.ToDate,
                 Type = (PeriodType)q.Type,
+                Year = q.Year
                 //TypeString = translator.GetString(((PeriodType)q.Type).GetEnumDescription())
             })
             .FirstOrDefaultAsync();
@@ -89,7 +90,8 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                 Title = q.Title,
                 FromDate = q.FromDate,
                 ToDate = q.ToDate,
-                Type = (PeriodType)q.Type
+                Type = (PeriodType)q.Type,
+                Year = q.Year
             })
             .FirstOrDefaultAsync();
 
@@ -115,6 +117,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                 ToDate = q.ToDate.ToShortPersianDateString(),
                 Type = (PeriodType)q.Type,
                 TypeString = q.TypeString,
+                Year = q.Year,
                 //HasSubPeriod = false
                 SubPeriods = null
             })
@@ -372,7 +375,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                    select new GetSarfaslsByOrganIdDropDownResponse()
                    {
                        Value = s.Id,
-                       Label = s.Title, 
+                       Label = s.Title,
                    };
         return list.ToList();
     }

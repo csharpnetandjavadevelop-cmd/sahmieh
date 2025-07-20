@@ -18,6 +18,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
         public DateTime ToDate { get; private set; }
         public Title Title { get; private set; }
         public PeriodType Type { get; private set; }
+        public int Year { get; private set; }
         private readonly List<SubPeriod> _subPeriods = new();
         public IReadOnlyCollection<SubPeriod> SubPeriods => _subPeriods.AsReadOnly();
 
@@ -27,6 +28,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
             ToDate = parameter.ToDate;
             Title = Title.FromString(parameter.Title);
             Type = parameter.Type;
+            Year = parameter.Year;
         }
 
         private Period() { }
@@ -37,6 +39,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
             ToDate = parameter.ToDate;
             Title = Title.FromString(parameter.Title);
             Type = (PeriodType)parameter.Type;
+            Year = parameter.Year;
         }
 
         public static DomainBusinessResult<Period> Create(PeriodCreateParameter parameters)

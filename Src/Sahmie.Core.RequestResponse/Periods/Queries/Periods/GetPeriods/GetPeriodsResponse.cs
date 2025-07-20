@@ -10,6 +10,7 @@ public class GetPeriodsResponse
     public required string ToDate { get; set; }
     public required PeriodType Type { get; set; }
     public string TypeString { get; set; }
+    public required int Year { get; set; }
     //public bool HasSubPeriod { get; set; }
     public required List<SubPeriodsResponse> SubPeriods { get; set; }
 }

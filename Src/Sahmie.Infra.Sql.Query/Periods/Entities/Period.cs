@@ -14,6 +14,7 @@ namespace Sahmie.Infra.Sql.Query.Periods.Entities
         public DateTime ToDate { get; set; }
         public string Title { get; set; }
         public PeriodType Type { get; set; }
+        public int Year { get; set; }
         [NotMapped]
         public string TypeString
         {

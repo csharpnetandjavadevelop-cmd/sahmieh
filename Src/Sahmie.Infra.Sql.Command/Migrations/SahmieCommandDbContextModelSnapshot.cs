@@ -350,6 +350,9 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                     b.Property<int>("Type")
                         .HasColumnType("int");
 
+                    b.Property<int>("Year")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasAlternateKey("BusinessId");

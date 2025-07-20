@@ -15,21 +15,31 @@ using Sahmie.Core.Domain.SahmiehCerts.Parameters;
 using Sahmie.Core.RequestResponse.Organs.Commands.Organs.CreateOrgan;
 using Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.CreateSahmie;
 using Serilog;
+//using SingleWindow.ExternalApiGrpcClientService.ExternalApi.BankMelli.Interface;
+//using SingelWindow.ExternalApiGrpcClientService.ExternalApi.BankMellat.Interface;
+//using SingelWindow.GrpcService.protos.ExternalApi;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
+using Sahmie.Core.Contract.Periods.Queries;
+using Sahmie.Core.Domain.Periods.Enums;
 
 namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.CreateSahmie
 {
     public class CreateSahmieHandler : CommandHandler<CreateSahmieCommand, long>
     {
         private static readonly ILogger _logger = Log.ForContext(typeof(CreateSahmieHandler));
+        private readonly IPeriodQueryRepository _periodQueryRepository;
         private readonly ISahmieCommandRepository _commandRepository;
         private readonly ISahmieQueryRepository _queryRepository;
+        //private readonly IDispatchMelliRepositry _dispatchMelliRepositry;
+        //private readonly IPaydariMellatRepository _paydariMellatRepository;
         private readonly ITranslator translator;
 
-        public CreateSahmieHandler(MaadServices maadServices, ISahmieCommandRepository commandRepository, ISahmieQueryRepository queryRepository, ITranslator translator) : base(maadServices)
+        public CreateSahmieHandler(MaadServices maadServices, ISahmieCommandRepository commandRepository, ISahmieQueryRepository queryRepository, ITranslator translator, IPeriodQueryRepository periodQueryRepository) : base(maadServices)
         {
             _commandRepository = commandRepository;
             _queryRepository = queryRepository;
             this.translator = translator;
+            _periodQueryRepository = periodQueryRepository;
         }
 
         public override async Task<CommandResult<long>> Handle(CreateSahmieCommand request)
@@ -49,6 +59,49 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
             #endregion
 
             #region Check Is Valid For Create;
+
+            var sarfasl = await _periodQueryRepository.GetSarfaslByIdAsync(request.SarfaslId);
+            if ((TypeRegister)sarfasl.TypeRegistry == TypeRegister.WithoutSanad)
+            {
+
+                //var inquiryMellatRequest = new HajRegInqueryMellatGrpcRequest
+                //{
+                //    NationalCode = request.NationalCode,
+                //};
+
+                //_logger.Debug("GetSanad paydariMellatRepository HajRegInqueryMellat request :  {@inquiryMellatRequest}  ", inquiryMellatRequest);
+
+                //var inquiryMellatResponse = await _paydariMellatRepository.HajRegInqueryMellat(inquiryMellatRequest);
+                //foreach (var item in inquiryMellatResponse.HajRegResult)
+                //{
+                //    if (item.SettleDate != 0)
+                //    {
+                //        AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_ZaerHasSanad]);
+                //        return Result(0, ApplicationServiceStatus.ValidationError);
+                //    }
+                //}
+
+                //var responseInquiryMelli = await _dispatchMelliRepositry.Inquiry(new()
+                //{
+                //    MeliCode = request.NationalCode,
+                //});
+
+                //_logger.Debug("GetSanad dispatchMelliRepositry Inquiry :  {@responseInquiryMelli}  ", responseInquiryMelli);
+
+                //foreach (var item in responseInquiryMelli.SanadMellies)
+                //{
+                //    if (item.ZaerStatus == "70")
+                //    {
+                //        AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_ZaerHasSanad]);
+                //        return Result(0, ApplicationServiceStatus.ValidationError);
+                //    }
+                //}
+            }
+
+
+
+
+
             SahmieCreateParameter createParameter = new SahmieCreateParameter(request.PeriodId, request.SubPeriodId, request.SarfaslId, request.OrganSarfalId, request.NationalCode, request.FirstName
                 , request.LastName, request.FatherName, request.SanadNumber, request.Mobile, request.BirthDate, request.CityBirthPlaceId, request.CityDispatchId, request.PostalCode, request.Iban, request.Address, request.KargroupId, request.IsRegisteredInKarevan);
 

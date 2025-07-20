@@ -2,6 +2,8 @@
 using Maad.Core.ApplicationServices.Common;
 using Maad.Utilities;
 using Maad.Utilities.Services.Localizations;
+using Microsoft.Extensions.Configuration;
+using Sahmie.Core.ApplicationServices.Users.DomainServices.SSO;
 using Sahmie.Core.Contract.Periods.Commands;
 using Sahmie.Core.Contract.Periods.DomainServices.GetPeriodGraph;
 using Sahmie.Core.Contract.Users.Commands;
@@ -13,7 +15,10 @@ using Sahmie.Core.Domain.Periods.Parameters;
 using Sahmie.Core.Domain.Users.Entities;
 using Sahmie.Core.Domain.Users.Parameters;
 using Sahmie.Core.RequestResponse.Periods.Commands.Sarfasl.CreateSarfasl;
+using Sahmie.Core.RequestResponse.Users.Queries.Users.GetUsers;
 using Serilog;
+using System.Text.Json;
+using static Sahmie.Core.ApplicationServices.Users.DomainServices.SSO.SSO;
 
 namespace Sahmie.Core.ApplicationServices.Periods.Commands.Sarfasl.CreateSarfasl
 {
@@ -21,10 +26,11 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Sarfasl.CreateSarfasl
     {
         #region DI & Ctor
         private static readonly ILogger _logger = Log.ForContext(typeof(CreateSarfaslHandler));
-        private readonly IPeriodCommandRepository _commandRepository;
         private readonly IUserCommandRepository _userCommandRepository;
+        private readonly IPeriodCommandRepository _commandRepository;
         private readonly IUserQueryRepository _userQueryRepository;
         private readonly IGetPeriodGraph _getServiceGraph;
+        private readonly IConfiguration _configuration;
         private readonly IGetUserGraph _getUserGraph;
         private readonly ITranslator translator;
 
@@ -34,7 +40,8 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Sarfasl.CreateSarfasl
 ITranslator translator,
 IUserQueryRepository userQueryRepository,
 IGetUserGraph getUserGraph,
-IUserCommandRepository userCommandRepository) : base(maadServices)
+IUserCommandRepository userCommandRepository,
+IConfiguration configuration) : base(maadServices)
         {
             _commandRepository = commandRepository;
             _getServiceGraph = getServiceGraph;
@@ -42,6 +49,7 @@ IUserCommandRepository userCommandRepository) : base(maadServices)
             _userQueryRepository = userQueryRepository;
             _getUserGraph = getUserGraph;
             _userCommandRepository = userCommandRepository;
+            _configuration = configuration;
         }
 
         #endregion
@@ -56,10 +64,6 @@ IUserCommandRepository userCommandRepository) : base(maadServices)
                 Id = request.PeriodId,
                 IncludeSubPeriodsModel = new Contract.Periods.DomainServices.GetPeriodGraph.Model.IncludeSubPeriodsModel() { Id = request.SubPeriodId }
             };
-
-            //var serviceDupResult = await _getServiceGraph.GetGraph(model);
-
-            //TODO : Check For Duplicate
 
             var periodResult = await _getServiceGraph.GetGraph(model: getPeriodGraphInputModel);
             if (!periodResult.IsSuccess)
@@ -99,26 +103,90 @@ IUserCommandRepository userCommandRepository) : base(maadServices)
             }
             else
             {
-                var getUser_Id = await _userQueryRepository.GetUsersAsync(new RequestResponse.Users.Queries.Users.GetUsers.GetUsersQuery() { Id = request.ManagerUser.Id });
+                //var getUser_Id = await _userQueryRepository.GetUsersAsync(new RequestResponse.Users.Queries.Users.GetUsers.GetUsersQuery() { Id = request.ManagerUser.Id });
                 //getFromSSOByMobile
-                if (getUser_Id.Data.Count() == 0)
+                SSO sso = new SSO(_configuration);
+                var ssoUser = await sso.GetUserAsync(request.ManagerUser.MobileNo);
+                if (Convert.ToBoolean(ssoUser.isError))
                 {
-                    UserCreateParameter createUserParameter = new UserCreateParameter(request.ManagerUser.NationalCode, request.ManagerUser.FirstName, request.ManagerUser.LastName, request.ManagerUser.MobileNo, 0, 0);
-
-                    DomainBusinessResult<User> res = User.Create(createUserParameter);
-
-                    if (!res.IsSuccess)
-                    {
-                        AddMessage(translator[res.FirstError.Message], nameof(res.FirstError));
-                        return Result(0, ApplicationServiceStatus.ValidationError);
-                    }
-                    _userCommandRepository.Insert(res.Result);
+                    return Result(0, Maad.Core.ApplicationServices.Common.ApplicationServiceStatus.NotFound);
                 }
-                else
+
+                resUser result = JsonSerializer.Deserialize<resUser>(ssoUser.errorMessage);
+
+                GetSSOUserByMobileResponse user = new GetSSOUserByMobileResponse
                 {
-                    AddMessage(TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.NationalCode);
+                    userName = result.users.FirstOrDefault().userName,
+                    email = result.users.FirstOrDefault().email,
+                    emailConfirmed = result.users.FirstOrDefault().emailConfirmed,
+                    phoneNumber = result.users.FirstOrDefault().phoneNumber,
+                    phoneNumberConfirmed = result.users.FirstOrDefault().phoneNumberConfirmed,
+                    lockoutEnabled = result.users.FirstOrDefault().lockoutEnabled,
+                    twoFactorEnabled = result.users.FirstOrDefault().twoFactorEnabled,
+                    accessFailedCount = result.users.FirstOrDefault().accessFailedCount,
+                    lockoutEnd = result.users.FirstOrDefault().lockoutEnd,
+                    id = result.users.FirstOrDefault().id,
+                    //name = res.users.FirstOrDefault()
+                    //family = "موذن",
+                    //father = "بابا",
+                    //nationalCode = res.users.FirstOrDefault().
+                };
+
+                var resultClaims = await sso.GetUserClaimsAsync(user.id);
+                if (Convert.ToBoolean(resultClaims.isError))
+                {
+                    AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_REQUEST, nameof(request.ManagerUser.Id)]);
                     return Result(0, ApplicationServiceStatus.ValidationError);
                 }
+                resClaims resClaims = JsonSerializer.Deserialize<resClaims>(resultClaims.errorMessage);
+                //string firstName = "", lastName = "", nationalId = "";
+                foreach (var claim in resClaims.claims)
+                {
+                    switch (claim.claimType.ToLower())
+                    {
+                        case "firstname":
+                            if (request.ManagerUser.FirstName.Trim().Replace(" ","") != claim.claimValue)
+                            {
+                                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_REQUEST, nameof(request.ManagerUser.FirstName)]);
+                                return Result(0, ApplicationServiceStatus.ValidationError);
+                            }
+                            continue;
+                        case "lastname":
+                            if (request.ManagerUser.LastName.Trim().Replace(" ", "") != claim.claimValue)
+                            {
+                                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_REQUEST, nameof(request.ManagerUser.LastName)]);
+                                return Result(0, ApplicationServiceStatus.ValidationError);
+                            }
+                            continue;
+                        case "nationalid":
+                            if (request.ManagerUser.NationalCode.Trim().Replace(" ", "") != claim.claimValue)
+                            {
+                                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_REQUEST, nameof(request.ManagerUser.NationalCode)]);
+                                return Result(0, ApplicationServiceStatus.ValidationError);
+                            }
+                            continue;
+                        default:
+                            break;
+                    }
+                }
+
+
+                UserCreateParameter createUserParameter = new UserCreateParameter(request.ManagerUser.NationalCode, request.ManagerUser.FirstName, request.ManagerUser.LastName, request.ManagerUser.MobileNo, 0, 0);
+
+                DomainBusinessResult<User> res = User.Create(createUserParameter);
+
+                if (!res.IsSuccess)
+                {
+                    AddMessage(translator[res.FirstError.Message], nameof(res.FirstError));
+                    return Result(0, ApplicationServiceStatus.ValidationError);
+                }
+                _userCommandRepository.Insert(res.Result);
+
+                //else
+                //{
+                //    AddMessage(TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.NationalCode);
+                //    return Result(0, ApplicationServiceStatus.ValidationError);
+                //}
 
             }
 

@@ -18,14 +18,14 @@ namespace Sahmie.Core.ApplicationServices.Periods.DomainServices.GetPeriodGraph
         {
             // TODO: Manage User access...
             DomainBusinessResult<Period> result = new();
-            var country = await _commandRepository.GetGraph(model);
-            if (country is null)
+            var period = await _commandRepository.GetGraph(model);
+            if (period is null)
             {
-                result.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_EXIST, nameof(country));
+                result.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_EXIST, nameof(period));
                 return result;
             }
 
-            result.Result = country;
+            result.Result = period;
             return result;
         }
     }

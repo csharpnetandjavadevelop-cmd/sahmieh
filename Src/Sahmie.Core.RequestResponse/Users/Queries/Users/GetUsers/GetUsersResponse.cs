@@ -15,3 +15,21 @@ public class GetUsersResponse
     public required long ProvinceId { get; set; }
     public required long OrganId { get; set; }
 }
+
+public class GetSSOUserByMobileResponse
+{
+    public required string userName { get; set; }
+    public string name { get; set; }
+    public string family { get; set; }
+    public string father { get; set; }
+    public required string email { get; set; }
+    public required bool emailConfirmed { get; set; }
+    public required string phoneNumber { get; set; }
+    public required bool phoneNumberConfirmed { get; set; }
+    public required bool lockoutEnabled { get; set; }
+    public required bool twoFactorEnabled { get; set; }
+    public required int accessFailedCount { get; set; }
+    public required DateTime? lockoutEnd { get; set; }
+    public required string id { get; set; }
+    public string nationalCode { get; set; }
+}

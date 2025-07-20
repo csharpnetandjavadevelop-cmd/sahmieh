@@ -80,8 +80,10 @@ namespace Sahmie.Core.Domain.Periods.Entities
             var sarfasl = _sarfasls.Single(s => s.Id == parameters.Id);
 
             var sarfaslResult = sarfasl.Update(parameters);
-            var res = sarfaslResult.Result ?? throw new ArgumentNullException(nameof(Sarfasl));
-             
+            //var res = sarfaslResult.Result ?? throw new ArgumentNullException(nameof(Sarfasl));
+            if (!sarfaslResult.IsSuccess)
+                return sarfaslResult;
+
             return sarfaslResult;
         }
 

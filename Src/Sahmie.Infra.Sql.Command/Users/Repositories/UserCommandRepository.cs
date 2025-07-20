@@ -1,4 +1,6 @@
 ﻿using Maad.Infra.Data.Sql.Commands;
+using Microsoft.EntityFrameworkCore.Query;
+using Microsoft.EntityFrameworkCore;
 using Sahmie.Core.Contract.Users.Commands;
 using Sahmie.Core.Contract.Users.DomainServices.GetUserGraph;
 using Sahmie.Core.Domain.Users.Entities;
@@ -16,9 +18,19 @@ namespace Sahmie.Infra.Sql.Command.Users.Repositories
             //_cacheKeys = cacheKeys;
         }
 
-        public Task<User?> GetGraph(GetUserGraphInputModel model)
+        public async Task<User?> GetGraph(GetUserGraphInputModel model)
         {
-            throw new NotImplementedException();
+            var query = _dbContext.Users
+                //.Where(s => !s.)
+                .AsQueryable();
+
+            if (model.Id.HasValue)
+                query = query.Where(s => s.Id == model.Id);
+            if (model.BusinessId != null)
+                query = query.Where(s => s.BusinessId == model.BusinessId); 
+             
+
+            return await query.AsSplitQuery().FirstOrDefaultAsync();
         }
     }
 }

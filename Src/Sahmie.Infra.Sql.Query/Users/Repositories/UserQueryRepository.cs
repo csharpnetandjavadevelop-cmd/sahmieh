@@ -22,7 +22,8 @@ public class UserQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, IU
     public async Task<DataResult<List<GetUsersResponse>>> GetUsersAsync(GetUsersQuery query)
     {
         var list = from u in _dbContext.Users
-                   join p in _dbContext.Provinces on u.ProvinceId equals p.Id
+                   join province in _dbContext.Provinces on u.ProvinceId equals province.Id into pr
+                   from p in pr.DefaultIfEmpty() 
                    where //u.Deleted == false &&
                         (query.Id == null || u.Id == query.Id)
                      && (string.IsNullOrEmpty(query.Mobile) || u.MobileNo == query.Mobile)

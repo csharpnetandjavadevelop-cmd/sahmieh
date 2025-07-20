@@ -69,11 +69,11 @@ namespace Sahmie.Infra.Sql.Command.Periods.Repositories
 
                         if (hasSarfaslFilters)
                         {
-                            var needAllActions = sarfaslModel.NeedAll ?? false;
+                            var needAllSarfasls = sarfaslModel.NeedAll ?? false;
                             query = ((IIncludableQueryable<Period, IEnumerable<SubPeriod>>)query)
                                 .ThenInclude(c => c.Sarfasls.Where(a =>
                                     //!a.IsDeleted &&
-                                    (needAllActions ||
+                                    (needAllSarfasls ||
                                      (sarfaslModel.Id.HasValue && a.Id == sarfaslModel.Id) ||
                                      (!string.IsNullOrWhiteSpace(sarfaslModel.Title) && a.Title == sarfaslModel.Title)
                                      || a.OrganId == sarfaslModel.OrganId
@@ -96,23 +96,22 @@ namespace Sahmie.Infra.Sql.Command.Periods.Repositories
                                 || organSarfaslModel.SarfaslId > 0
                                 || organSarfaslModel.SahmiehCount > 0;
 
-                            //if (hasOrganSarfaslFilters)
-                            //{
-                            //    var needAllOrganSarfasl = organSarfaslModel.NeedAll ?? false;
-                            //    query = ((IIncludableQueryable<Period, IEnumerable<SubPeriod>>)query)
-                            //        .ThenInclude(c => c.Sarfasls.Where(a =>
-                            //            //!a.IsDeleted &&
-                            //            (needAllOrganSarfasl ||
-                            //             (organSarfaslModel.Id.HasValue && a.Id == organSarfaslModel.Id) ||
-                            //             (!string.IsNullOrWhiteSpace(organSarfaslModel.Title) && a.Title == organSarfaslModel.Title)
-                            //             || a.OrganId == organSarfaslModel.OrganId
-                            //             || a.KargroupId == organSarfaslModel.KargroupId
-                            //             || a.ManagerUserId == organSarfaslModel.ManagerUserId
-                            //             || a.NotDispatchYears == organSarfaslModel.NotDispatchYears
-                            //             || a.SahmiehCount == organSarfaslModel.SahmiehCount
-
-                            //             )));
-                            //}
+                            if (hasOrganSarfaslFilters)
+                            {
+                                var needAllOrganSarfasl = organSarfaslModel.NeedAll ?? false; 
+                                query = ((IIncludableQueryable<Period, IEnumerable<Sarfasl>>)query)
+                                    .ThenInclude(c => c.OrganSarfasls.Where(a =>
+                                        //!a.IsDeleted &&
+                                        (needAllOrganSarfasl ||
+                                         (organSarfaslModel.Id.HasValue && a.Id == organSarfaslModel.Id)
+                                         || (organSarfaslModel.BusinessId != null && a.BusinessId == organSarfaslModel.BusinessId)
+                                         || a.OrganId == organSarfaslModel.OrganId
+                                         || a.ProvinceId == organSarfaslModel.ProvinceId
+                                         || a.ManagerUserId == organSarfaslModel.ManagerUserId
+                                         || a.SarfaslId == organSarfaslModel.SarfaslId 
+                                         )))
+                                    ;
+                            }
                         }
                     }
 

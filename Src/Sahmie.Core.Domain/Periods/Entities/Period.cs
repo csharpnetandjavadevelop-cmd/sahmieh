@@ -154,8 +154,8 @@ namespace Sahmie.Core.Domain.Periods.Entities
         {
             DomainBusinessResult<OrganSarfasl> businessResult = new();
 
-            if (parameters.SarfaslId != Id)
-                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_VALID, nameof(parameters.SarfaslId));
+            if (parameters.PeriodId != Id)
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_VALID, nameof(parameters.PeriodId));
 
             if (!businessResult.IsSuccess)
                 return businessResult;

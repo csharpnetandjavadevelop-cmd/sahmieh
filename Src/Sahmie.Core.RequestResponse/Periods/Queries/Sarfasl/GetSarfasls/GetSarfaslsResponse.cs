@@ -13,7 +13,7 @@ public class GetSarfaslsResponse
     public required user ManagerUser { get; set; }
     public required int TypeRegistry { get; set; }
     public required int NotDispatchYears { get; set; }
-    public required long? KargroupId { get; set; }
+    //public required long? KargroupId { get; set; }
     public List<OrganSarfaslsResponse> OrganSarfasls { get; set; }
     public required string SubPeriodTitle { get; set; }
     public required string OrganTitle { get; set; }

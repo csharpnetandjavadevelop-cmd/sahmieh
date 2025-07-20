@@ -1208,7 +1208,7 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                                 .IsRequired()
                                 .HasMaxLength(11)
                                 .HasColumnType("nvarchar(11)")
-                                .HasColumnName("Mobile");
+                                .HasColumnName("MobileNo");
 
                             b1.HasKey("UserId");
 

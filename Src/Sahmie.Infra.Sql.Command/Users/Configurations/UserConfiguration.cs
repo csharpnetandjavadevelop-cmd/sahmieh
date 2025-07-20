@@ -25,7 +25,7 @@ namespace Sahmie.Infra.Sql.Command.Users.Configurations
 
             builder.OwnsOne(p => p.MobileNo, buildAction: builderAction =>
             {
-                builderAction.Property(p1 => p1.Value).HasMaxLength(Mobile.MAX_LENGTH).HasColumnName(nameof(Mobile)).IsRequired();
+                builderAction.Property(p1 => p1.Value).HasMaxLength(Mobile.MAX_LENGTH).HasColumnName("MobileNo").IsRequired();
             });
         }
     }

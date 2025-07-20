@@ -37,12 +37,12 @@ namespace Sahmie.Endpoint.Api.Controllers
 
         [HttpGet("GetSahmieById")]
         public async Task<IActionResult> GetSahmieById([FromQuery] GetSahmieByIdQuery query)
-            => await Query<GetSahmieByIdQuery, GetSahmieByIdResponse>(query); 
+            => await Query<GetSahmieByIdQuery, GetSahmieByIdResponse>(query);
 
         [HttpGet("GetSahmies")]
         public async Task<IActionResult> GetSahmies([FromQuery] GetSahmiesQuery query)
             => await Query<GetSahmiesQuery, DataResult<List<GetSahmiesResponse>>>(query);
-         
+
         #endregion
 
         #endregion

@@ -43,11 +43,15 @@ namespace Sahmie.Core.RequestResponse.Periods.Commands.OrganSarfasl.UpdateOrganS
            .GreaterThan(0)
            .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateOrganSarfaslCommand.SahmiehCount)]);
 
-            RuleFor(q => q.ManagerUserId)
+            RuleFor(q => q.ManagerUser.Id)
            .NotEmpty()
-           .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateOrganSarfaslCommand.ManagerUserId)])
+           .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateOrganSarfaslCommand.ManagerUser.Id)])
            .GreaterThan(0)
-           .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateOrganSarfaslCommand.ManagerUserId)]);
+           .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateOrganSarfaslCommand.ManagerUser.Id)]);
+
+            RuleFor(q => q.ManagerUser.MobileNo)
+           .NotEmpty()
+           .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateOrganSarfaslCommand.ManagerUser.MobileNo)]);
 
             RuleFor(q => q.OrganId)
            .NotEmpty()

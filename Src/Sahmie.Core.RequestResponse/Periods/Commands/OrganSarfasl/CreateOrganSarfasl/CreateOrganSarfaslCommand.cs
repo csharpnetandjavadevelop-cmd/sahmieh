@@ -17,7 +17,16 @@ namespace Sahmie.Core.RequestResponse.Periods.Commands.OrganSarfasl.CreateOrganS
         public long OrganId { get; set; }
         public long ProvinceId { get; set; }
         public int SahmiehCount { get; set; }
-        public long ManagerUserId { get; set; }
+        public CreateOrganSarfaslUser ManagerUser { get; set; }
+    }
+
+    public class CreateOrganSarfaslUser
+    {
+        public long Id { get; set; }
+        public string FirstName { get; set; }
+        public string LastName { get; set; }
+        public string NationalCode { get; set; }
+        public string MobileNo { get; set; }
     }
 
 }

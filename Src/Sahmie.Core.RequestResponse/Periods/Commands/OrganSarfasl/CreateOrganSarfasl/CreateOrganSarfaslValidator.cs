@@ -1,5 +1,5 @@
 ﻿using FluentValidation;
-using Maad.Utilities.Services.Localizations; 
+using Maad.Utilities.Services.Localizations;
 
 namespace Sahmie.Core.RequestResponse.Periods.Commands.OrganSarfasl.CreateOrganSarfasl
 {
@@ -37,11 +37,15 @@ namespace Sahmie.Core.RequestResponse.Periods.Commands.OrganSarfasl.CreateOrganS
            .GreaterThan(0)
            .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateOrganSarfaslCommand.SahmiehCount)]);
 
-            RuleFor(q => q.ManagerUserId)
+            RuleFor(q => q.ManagerUser.Id)
            .NotEmpty()
-           .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateOrganSarfaslCommand.ManagerUserId)])
+           .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateOrganSarfaslCommand.ManagerUser.Id)])
            .GreaterThan(0)
-           .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateOrganSarfaslCommand.ManagerUserId)]);
+           .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateOrganSarfaslCommand.ManagerUser.Id)]);
+
+            RuleFor(q => q.ManagerUser.MobileNo)
+           .NotEmpty()
+           .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateOrganSarfaslCommand.ManagerUser.MobileNo)]);
 
             RuleFor(q => q.OrganId)
            .NotEmpty()

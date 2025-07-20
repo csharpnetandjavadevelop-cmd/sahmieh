@@ -25,6 +25,7 @@ using Maad.Core.Domain.Toolkits.ValueObjects;
 using Sahmie.Core.Domain.Common.ValueObjects.PersonNames;
 using Sahmie.Core.Domain.Common.ValueObjects.Phones;
 using Sahmie.Core.RequestResponse.Users.Queries.Users.GetUsers;
+using Sahmie.Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfaslsByOrganIdDropDown;
 
 namespace Sahmie.Infra.Sql.Query.Periods.Repositories;
 
@@ -362,6 +363,21 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     }
     #endregion
 
+    #region GetSarfaslsByOrganIdDropDownAsync
+    public async Task<List<GetSarfaslsByOrganIdDropDownResponse>> GetSarfaslsByOrganIdDropDownAsync(long SubPeriodId)
+    {
+        var list = from s in _dbContext.Sarfasls
+                   join user in _dbContext.Users on s.ManagerUserId equals user.Id
+                   where s.Deleted == false && s.SubPeriodId == SubPeriodId
+                   select new GetSarfaslsByOrganIdDropDownResponse()
+                   {
+                       Value = s.Id,
+                       Label = s.Title, 
+                   };
+        return list.ToList();
+    }
+    #endregion
+
     #region GetSarfaslsAsync
     public async Task<DataResult<List<GetSarfaslsResponse>>> GetSarfaslsAsync(GetSarfaslsQuery query)
     {
@@ -431,13 +447,15 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
         var OrganSarfasl = from os in _dbContext.OrganSarfasls
                            join p in _dbContext.Provinces on os.ProvinceId equals p.Id
                            join o in _dbContext.Organs on os.OrganId equals o.Id
+                           join user in _dbContext.Users on os.ManagerUserId equals user.Id
                            where os.Deleted == false && os.Id == id
                            select new GetOrganSarfaslByIdResponse()
                            {
                                OrganId = os.OrganId,
                                ProvinceId = os.ProvinceId,
                                SahmiehCount = os.SahmiehCount,
-                               ManagerUserId = os.ManagerUserId,
+                               ManagerUser = new getOrganSarfaslUser()
+                               { Id = os.ManagerUserId, FirstName = user.FirstName, LastName = user.LastName, MobileNo = user.MobileNo, NationalCode = user.NationalCode },
                                SarfaslId = os.ManagerUserId,
                                ProvinceTitle = p.Title,
                                OrganTitle = o.Title

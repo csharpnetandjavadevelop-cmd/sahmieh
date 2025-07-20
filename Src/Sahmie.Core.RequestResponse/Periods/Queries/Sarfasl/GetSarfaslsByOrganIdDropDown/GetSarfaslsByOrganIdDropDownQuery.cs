@@ -1,0 +1,7 @@
+﻿using Maad.Core.ApplicationServices.Queries;
+
+namespace Sahmie.Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfaslsByOrganIdDropDown;
+public class GetSarfaslsByOrganIdDropDownQuery : IQuery<List<GetSarfaslsByOrganIdDropDownResponse>>
+{
+    public long OrganId { get; set; } 
+}

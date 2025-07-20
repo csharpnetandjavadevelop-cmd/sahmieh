@@ -19,6 +19,7 @@ using Sahmie.Core.RequestResponse.Periods.Queries.Periods.GetPeriodsDropDown;
 using Sahmie.Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfaslById;
 using Sahmie.Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfaslByTitle;
 using Sahmie.Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfasls;
+using Sahmie.Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfaslsByOrganIdDropDown;
 using Sahmie.Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfaslsBySubPeriodId;
 using Sahmie.Core.RequestResponse.Periods.Queries.SubPeriods.GetSubPeriodById;
 using Sahmie.Core.RequestResponse.Periods.Queries.SubPeriods.GetSubPeriodByTitle;
@@ -150,6 +151,10 @@ namespace Sahmie.Endpoint.Api.Controllers
         [HttpGet("GetSarfasls")]
         public async Task<IActionResult> GetSarfasls([FromQuery] GetSarfaslsQuery query)
             => await Query<GetSarfaslsQuery, DataResult<List<GetSarfaslsResponse>>>(query);
+
+        [HttpGet("GetSarfaslsByOrganIdDropDown")]
+        public async Task<IActionResult> GetSarfaslsByOrganIdDropDown([FromQuery] GetSarfaslsByOrganIdDropDownQuery query)
+            => await Query<GetSarfaslsByOrganIdDropDownQuery, List<GetSarfaslsByOrganIdDropDownResponse>>(query);
 
         #endregion
 

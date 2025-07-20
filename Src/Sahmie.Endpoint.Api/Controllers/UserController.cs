@@ -5,6 +5,9 @@ using System.Security.Claims;
 using Sahmie.Endpoint.Api.Models.User;
 using Maad.EndPoints.Web.Attribute;
 using Sahmie.Shared.Services;
+using Maad.Core.ApplicationServices.Queries;
+using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmies;
+using Sahmie.Core.RequestResponse.Users.Queries.Users.GetUsers;
 
 namespace Sahmie.Endpoint.Api.Controllers
 {
@@ -84,7 +87,14 @@ namespace Sahmie.Endpoint.Api.Controllers
         }
 
         #endregion
-          
+
+        #region GetUsers
+
+        [HttpGet("GetUsers")]
+        public async Task<IActionResult> GetUsers([FromQuery] GetUsersQuery query)
+           => await Query<GetUsersQuery, DataResult<List<GetUsersResponse>>>(query);
+
+        #endregion
 
         #endregion
     }

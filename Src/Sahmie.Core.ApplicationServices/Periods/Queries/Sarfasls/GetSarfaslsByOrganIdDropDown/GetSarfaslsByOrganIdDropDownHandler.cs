@@ -18,7 +18,7 @@ public class GetSarfaslsByOrganIdDropDownHandler : QueryHandler<GetSarfaslsByOrg
 
     public override async Task<QueryResult<List<GetSarfaslsByOrganIdDropDownResponse>>> Handle(GetSarfaslsByOrganIdDropDownQuery request)
     {
-        var list = await _queryRepository.GetSarfaslsBySubPeriodIdAsync(request.SubPeriodId);
+        var list = await _queryRepository.GetSarfaslsByOrganIdDropDownAsync(request.OrganId);
 
         return Result(list);
     }

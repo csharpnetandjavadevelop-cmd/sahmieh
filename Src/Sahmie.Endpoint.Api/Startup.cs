@@ -2,7 +2,8 @@
 using Maad.EndPoints.Web.StartupExtentions;
 using Maad.Infra.Tools.Caching.Microsoft;
 using Maad.Utilities.Configurations;
-using Maad.Utilities.Services.Chaching; 
+using Maad.Utilities.Services.Chaching;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Caching.StackExchangeRedis;
@@ -168,6 +169,13 @@ public class Startup
             });
 
             cfg.OperationFilter<AuthorizationHeaderTokenOperationFilter>();
+        });
+        services.AddAuthentication(options =>
+        {
+            options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+            options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+            options.DefaultForbidScheme = "forbidScheme";
+            options.AddScheme<AuthSchemeHandle>("forbidScheme", "Handle Forbidden");
         });
         #endregion
     }

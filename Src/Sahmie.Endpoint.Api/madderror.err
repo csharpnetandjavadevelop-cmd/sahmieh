@@ -1,7 +1,22 @@
-System.ArgumentNullException: Value cannot be null. (Parameter 'Not found value for below keys:
-SarfaslId')
-   at Sahmie.Infra.Sql.Command.ParrotTranslatorinitializers.ParrotTranslatorInitializer.Initialize(String connectionString, String schemaName, String tableName) in C:\Users\k.safi\Documents\workspace\Sahmie\Src\Sahmie.Infra.Sql.Command\ParrotTranslatorinitializers\ParrotTranslatorInitializer.cs:line 24
-   at Sahmie.Endpoint.Api.Startup.ConfigureServices(IServiceCollection services) in C:\Users\k.safi\Documents\workspace\Sahmie\Src\Sahmie.Endpoint.Api\Startup.cs:line 104
+System.Data.SqlClient.SqlException (0x80131904): Connection Timeout Expired.  The timeout period elapsed during the post-login phase.  The connection could have timed out while waiting for server to complete the login process and respond; Or it could have timed out while attempting to create multiple active connections.  The duration spent while attempting to connect to this server was - [Pre-Login] initialization=12; handshake=17; [Login] initialization=6; authentication=7; [Post-Login] complete=14013; 
+ ---> System.ComponentModel.Win32Exception (258): The wait operation timed out.
+   at System.Data.SqlClient.SqlInternalConnectionTds..ctor(DbConnectionPoolIdentity identity, SqlConnectionString connectionOptions, SqlCredential credential, Object providerInfo, String newPassword, SecureString newSecurePassword, Boolean redirectedUserInstance, SqlConnectionString userConnectionOptions, SessionData reconnectSessionData, Boolean applyTransientFaultHandling, String accessToken)
+   at System.Data.SqlClient.SqlConnectionFactory.CreateConnection(DbConnectionOptions options, DbConnectionPoolKey poolKey, Object poolGroupProviderInfo, DbConnectionPool pool, DbConnection owningConnection, DbConnectionOptions userOptions)
+   at System.Data.ProviderBase.DbConnectionFactory.CreatePooledConnection(DbConnectionPool pool, DbConnection owningObject, DbConnectionOptions options, DbConnectionPoolKey poolKey, DbConnectionOptions userOptions)
+   at System.Data.ProviderBase.DbConnectionPool.CreateObject(DbConnection owningObject, DbConnectionOptions userOptions, DbConnectionInternal oldConnection)
+   at System.Data.ProviderBase.DbConnectionPool.UserCreateRequest(DbConnection owningObject, DbConnectionOptions userOptions, DbConnectionInternal oldConnection)
+   at System.Data.ProviderBase.DbConnectionPool.TryGetConnection(DbConnection owningObject, UInt32 waitForMultipleObjectsTimeout, Boolean allowCreate, Boolean onlyOneCheckConnection, DbConnectionOptions userOptions, DbConnectionInternal& connection)
+   at System.Data.ProviderBase.DbConnectionPool.TryGetConnection(DbConnection owningObject, TaskCompletionSource`1 retry, DbConnectionOptions userOptions, DbConnectionInternal& connection)
+   at System.Data.ProviderBase.DbConnectionFactory.TryGetConnection(DbConnection owningConnection, TaskCompletionSource`1 retry, DbConnectionOptions userOptions, DbConnectionInternal oldConnection, DbConnectionInternal& connection)
+   at System.Data.ProviderBase.DbConnectionInternal.TryOpenConnectionInternal(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at System.Data.ProviderBase.DbConnectionClosed.TryOpenConnection(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at System.Data.SqlClient.SqlConnection.TryOpen(TaskCompletionSource`1 retry)
+   at System.Data.SqlClient.SqlConnection.Open()
+   at Dapper.SqlMapper.ExecuteCommand(IDbConnection cnn, CommandDefinition& command, Action`2 paramReader) in /_/Dapper/SqlMapper.cs:line 2954
+   at Dapper.SqlMapper.ExecuteImpl(IDbConnection cnn, CommandDefinition& command) in /_/Dapper/SqlMapper.cs:line 656
+   at Dapper.SqlMapper.Execute(IDbConnection cnn, String sql, Object param, IDbTransaction transaction, Nullable`1 commandTimeout, Nullable`1 commandType) in /_/Dapper/SqlMapper.cs:line 527
+   at Sahmie.Infra.Sql.Command.ParrotTranslatorinitializers.ParrotTranslatorInitializer.Initialize(String connectionString, String schemaName, String tableName) in E:\Shayan\workspace\SingleWindowN\Sahmieh\Src\Sahmie.Infra.Sql.Command\ParrotTranslatorinitializers\ParrotTranslatorInitializer.cs:line 47
+   at Sahmie.Endpoint.Api.Startup.ConfigureServices(IServiceCollection services) in E:\Shayan\workspace\SingleWindowN\Sahmieh\Src\Sahmie.Endpoint.Api\Startup.cs:line 104
    at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
    at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
    at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
@@ -11,3 +26,5 @@ SarfaslId')
    at Microsoft.Extensions.Hosting.HostBuilder.InitializeServiceProvider()
    at Microsoft.Extensions.Hosting.HostBuilder.Build()
    at Maad.EndPoints.Web.MaadProgram.Main(String[] args, Type startUp, String[] appSettingFiles)
+ClientConnectionId:40174f61-f624-4762-8382-adede0ed4563
+Error Number:-2,State:0,Class:11

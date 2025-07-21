@@ -2,25 +2,19 @@
 using Maad.Core.ApplicationServices.Common;
 using Maad.Utilities;
 using Maad.Utilities.Services.Localizations;
-using Sahmie.Core.Contract.Organs.Commands;
-using Sahmie.Core.Contract.Organs.Queries;
 using Sahmie.Core.Contract.SahmiehCerts.Commands;
 using Sahmie.Core.Contract.SahmiehCerts.Queries;
 using Sahmie.Core.Domain.Common.DomainBusiness;
 using Sahmie.Core.Domain.Common.Translators;
-using Sahmie.Core.Domain.Organs.Entities;
-using Sahmie.Core.Domain.Organs.Parameters;
 using Sahmie.Core.Domain.SahmiehCerts.Entities;
 using Sahmie.Core.Domain.SahmiehCerts.Parameters;
-using Sahmie.Core.RequestResponse.Organs.Commands.Organs.CreateOrgan;
 using Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.CreateSahmie;
 using Serilog;
 //using SingleWindow.ExternalApiGrpcClientService.ExternalApi.BankMelli.Interface;
-//using SingelWindow.ExternalApiGrpcClientService.ExternalApi.BankMellat.Interface;
 //using SingelWindow.GrpcService.protos.ExternalApi;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using Sahmie.Core.Contract.Periods.Queries;
 using Sahmie.Core.Domain.Periods.Enums;
+//using SingelWindow.ExternalApiGrpcClientService.ExternalApi.BankMellat.Interface;
 
 namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.CreateSahmie
 {
@@ -31,7 +25,7 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
         private readonly ISahmieCommandRepository _commandRepository;
         private readonly ISahmieQueryRepository _queryRepository;
         //private readonly IDispatchMelliRepositry _dispatchMelliRepositry;
-        //private readonly IPaydariMellatRepository _paydariMellatRepository;
+        //private readonly IBankingserviserOmereMellatRepository _paydariMellatRepository;
         private readonly ITranslator translator;
 
         public CreateSahmieHandler(MaadServices maadServices, ISahmieCommandRepository commandRepository, ISahmieQueryRepository queryRepository, ITranslator translator, IPeriodQueryRepository periodQueryRepository) : base(maadServices)

@@ -25,6 +25,7 @@ using Sahmie.Core.RequestResponse.Periods.Queries.SubPeriods.GetSubPeriodById;
 using Sahmie.Core.RequestResponse.Periods.Queries.SubPeriods.GetSubPeriodByTitle;
 using Sahmie.Core.RequestResponse.Periods.Queries.SubPeriods.GetSubPeriodsByPeriodId;
 using Sahmie.Core.RequestResponse.Periods.Queries.SubPeriods.GetSubPeriodsDropDown;
+using Sahmie.Endpoint.Api.Attributes;
 
 namespace Sahmie.Endpoint.Api.Controllers
 {
@@ -35,19 +36,18 @@ namespace Sahmie.Endpoint.Api.Controllers
         #region Period
         #region Commands
 
+        [RoleRequirement("ManagementPanel, setad")]
         [HttpPost("CreatePeriod")]
-
-        //[RoleRequirement("Operator, Manager, Supervisor, Security")]
-        //[RoleRequirement("ManagementPanel, setad")]
+        //[RoleRequirement("Operator, Manager, Supervisor, Security")] 
         public async Task<IActionResult> CreatePeriod([FromBody] CreatePeriodCommand request)
     => await Create<CreatePeriodCommand, long>(request);
 
-        //[RoleRequirement("ManagementPanel, setad")]
+        [RoleRequirement("ManagementPanel, setad")]
         [HttpPut("UpdatePeriod")]
         public async Task<IActionResult> UpdatePeriod([FromBody] UpdatePeriodCommand request)
           => await Edit(request);
 
-        //[rolerequirement("managementpanel, setad")]
+        [RoleRequirement("managementpanel, setad")]
         [HttpDelete("Deleteperiod")]
         public async Task<IActionResult> Deleteperiod([FromQuery] DeletePeriodCommand request)
           => await Delete(request);
@@ -55,14 +55,17 @@ namespace Sahmie.Endpoint.Api.Controllers
 
         #region Queries
 
+        [RoleRequirement("ManagementPanel, setad")]
         [HttpGet("GetPeriods")]
         public async Task<IActionResult> GetPeriods([FromQuery] GetPeriodsQuery query)
             => await Query<GetPeriodsQuery, DataResult<List<GetPeriodsResponse>>>(query);
 
+        [RoleRequirement("ManagementPanel, setad")]
         [HttpGet("GetPeriodsDropDown")]
         public async Task<IActionResult> GetPeriodsDropDown([FromQuery] GetPeriodsDropDownQuery query)
            => await Query<GetPeriodsDropDownQuery, List<GetPeriodsDropDownResponse>>(query);
 
+        [RoleRequirement("ManagementPanel, setad")]
         [HttpGet("GetPeriodById")]
         public async Task<IActionResult> GetPeriodById([FromQuery] GetPeriodByIdQuery query)
             => await Query<GetPeriodByIdQuery, GetPeriodByIdResponse>(query);
@@ -73,14 +76,14 @@ namespace Sahmie.Endpoint.Api.Controllers
         #region SubPeriod
         #region Commands
 
+        [RoleRequirement("ManagementPanel, setad")]
         [HttpPost("CreateSubPeriod")]
 
         //[RoleRequirement("Operator, Manager, Supervisor, Security")]
-        //[RoleRequirement("ManagementPanel, setad")]
         public async Task<IActionResult> CreateSubPeriod([FromBody] CreateSubPeriodCommand request)
     => await Create<CreateSubPeriodCommand, long>(request);
 
-        //[RoleRequirement("ManagementPanel, setad")]
+        [RoleRequirement("ManagementPanel, setad")]
         [HttpPut("UpdateSubPeriod")]
         public async Task<IActionResult> UpdateSubPeriod([FromBody] UpdateSubPeriodCommand request)
           => await Edit(request);
@@ -93,18 +96,22 @@ namespace Sahmie.Endpoint.Api.Controllers
 
         #region Queries
 
+        [RoleRequirement("ManagementPanel, setad")]
         [HttpGet("GetSubPeriodById")]
         public async Task<IActionResult> GetSubPeriodById([FromQuery] GetSubPeriodByIdQuery query)
             => await Query<GetSubPeriodByIdQuery, GetSubPeriodByIdResponse>(query);
 
+        [RoleRequirement("ManagementPanel, setad")]
         [HttpGet("GetSubPeriodByTitle")]
         public async Task<IActionResult> GetSubPeriodByTitle([FromQuery] GetSubPeriodByTitleQuery query)
            => await Query<GetSubPeriodByTitleQuery, GetSubPeriodByTitleResponse>(query);
 
+        [RoleRequirement("ManagementPanel, setad")]
         [HttpGet("GetSubPeriodsByPeriodId")]
         public async Task<IActionResult> GetSubPeriodsByPeriodId([FromQuery] GetSubPeriodsByPeriodIdQuery query)
             => await Query<GetSubPeriodsByPeriodIdQuery, List<GetSubPeriodsByPeriodIdResponse>>(query);
 
+        [RoleRequirement("ManagementPanel, setad")]
         [HttpGet("GetSubPeriodsDropDown")]
         public async Task<IActionResult> GetSubPeriodsDropDown([FromQuery] GetSubPeriodsDropDownQuery query)
             => await Query<GetSubPeriodsDropDownQuery, List<GetSubPeriodsDropDownResponse>>(query);
@@ -116,14 +123,14 @@ namespace Sahmie.Endpoint.Api.Controllers
         #region Sarfasl
         #region Commands
 
+        [RoleRequirement("ManagementPanel, setad")]
         [HttpPost("CreateSarfasl")]
 
         //[RoleRequirement("Operator, Manager, Supervisor, Security")]
-        //[RoleRequirement("ManagementPanel, setad")]
         public async Task<IActionResult> CreateSarfasl([FromBody] CreateSarfaslCommand request)
     => await Create<CreateSarfaslCommand, long>(request);
 
-        //[RoleRequirement("ManagementPanel, setad")]
+        [RoleRequirement("ManagementPanel, setad")]
         [HttpPut("UpdateSarfasl")]
         public async Task<IActionResult> UpdateSarfasl([FromBody] UpdateSarfaslCommand request)
           => await Edit(request);
@@ -132,26 +139,31 @@ namespace Sahmie.Endpoint.Api.Controllers
         //[HttpDelete("Deleteperiod")]
         //public async Task<IActionResult> Deleteperiod([FromQuery] DeleteperiodCommand request)
         //  => await Delete(request);
-        #endregion 
+        #endregion
 
         #region Queries
 
+        [RoleRequirement("ManagementPanel, setad")]
         [HttpGet("GetSarfaslById")]
         public async Task<IActionResult> GetSarfaslById([FromQuery] GetSarfaslByIdQuery query)
             => await Query<GetSarfaslByIdQuery, GetSarfaslByIdResponse>(query);
 
+        [RoleRequirement("ManagementPanel, setad")]
         [HttpGet("GetSarfaslByTitle")]
         public async Task<IActionResult> GetSarfaslByTitle([FromQuery] GetSarfaslByTitleQuery query)
            => await Query<GetSarfaslByTitleQuery, GetSarfaslByTitleResponse>(query);
 
+        [RoleRequirement("ManagementPanel, setad")]
         [HttpGet("GetSarfaslsBySubPeriodId")]
         public async Task<IActionResult> GetSarfaslsBySubPeriodId([FromQuery] GetSarfaslsBySubPeriodIdQuery query)
             => await Query<GetSarfaslsBySubPeriodIdQuery, List<GetSarfaslsBySubPeriodIdResponse>>(query);
 
+        [RoleRequirement("ManagementPanel, setad")]
         [HttpGet("GetSarfasls")]
         public async Task<IActionResult> GetSarfasls([FromQuery] GetSarfaslsQuery query)
             => await Query<GetSarfaslsQuery, DataResult<List<GetSarfaslsResponse>>>(query);
 
+        [RoleRequirement("ManagementPanel, setad")]
         [HttpGet("GetSarfaslsByOrganIdDropDown")]
         public async Task<IActionResult> GetSarfaslsByOrganIdDropDown([FromQuery] GetSarfaslsByOrganIdDropDownQuery query)
             => await Query<GetSarfaslsByOrganIdDropDownQuery, List<GetSarfaslsByOrganIdDropDownResponse>>(query);
@@ -163,14 +175,13 @@ namespace Sahmie.Endpoint.Api.Controllers
         #region OrganSarfasl
         #region Commands
 
-        [HttpPost("CreateOrganSarfasl")]
-
+        [RoleRequirement("ManagementPanel, setad")]
+        [HttpPost("CreateOrganSarfasl")] 
         //[RoleRequirement("Operator, Manager, Supervisor, Security")]
-        //[RoleRequirement("ManagementPanel, setad")]
         public async Task<IActionResult> CreateOrganSarfasl([FromBody] CreateOrganSarfaslCommand request)
     => await Create<CreateOrganSarfaslCommand, long>(request);
 
-        //[RoleRequirement("ManagementPanel, setad")]
+        [RoleRequirement("ManagementPanel, setad")]
         [HttpPut("UpdateOrganSarfasl")]
         public async Task<IActionResult> UpdateOrganSarfasl([FromBody] UpdateOrganSarfaslCommand request)
           => await Edit(request);
@@ -179,14 +190,16 @@ namespace Sahmie.Endpoint.Api.Controllers
         //[HttpDelete("Deleteperiod")]
         //public async Task<IActionResult> Deleteperiod([FromQuery] DeleteperiodCommand request)
         //  => await Delete(request);
-        #endregion 
+        #endregion
 
         #region Queries
 
+        [RoleRequirement("ManagementPanel, setad")]
         [HttpGet("GetOrganSarfaslById")]
         public async Task<IActionResult> GetOrganSarfaslById([FromQuery] GetOrganSarfaslByIdQuery query)
             => await Query<GetOrganSarfaslByIdQuery, GetOrganSarfaslByIdResponse>(query);
 
+        [RoleRequirement("ManagementPanel, setad")]
         [HttpGet("GetOrganSarfasls")]
         public async Task<IActionResult> GetOrganSarfasls([FromQuery] GetOrganSarfaslsQuery query)
             => await Query<GetOrganSarfaslsQuery, DataResult<List<GetOrganSarfaslsResponse>>>(query);

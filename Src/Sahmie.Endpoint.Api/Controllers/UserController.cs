@@ -2,12 +2,12 @@
 using Maad.Utilities.Extentions;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
-using Sahmie.Endpoint.Api.Models.User;
-using Maad.EndPoints.Web.Attribute;
+using Sahmie.Endpoint.Api.Models.User; 
 using Sahmie.Shared.Services;
 using Maad.Core.ApplicationServices.Queries;
 using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmies;
 using Sahmie.Core.RequestResponse.Users.Queries.Users.GetUsers;
+using Sahmie.Endpoint.Api.Attributes;
 
 namespace Sahmie.Endpoint.Api.Controllers
 {
@@ -90,6 +90,7 @@ namespace Sahmie.Endpoint.Api.Controllers
 
         #region GetUsers
 
+        [RoleRequirement("ManagementPanel, setad")]
         [HttpGet("GetUsers")]
         public async Task<IActionResult> GetUsers([FromQuery] GetUsersQuery query)
            => await Query<GetUsersQuery, DataResult<List<GetUsersResponse>>>(query);

@@ -1,6 +1,7 @@
 ﻿using Maad.Core.ApplicationServices.Commands;
 using Maad.Core.ApplicationServices.Common;
 using Maad.Utilities;
+using Maad.Utilities.Extentions;
 using Maad.Utilities.Services.Localizations;
 using Microsoft.Extensions.Configuration;
 using Sahmie.Core.ApplicationServices.Users.DomainServices.SSO;
@@ -145,21 +146,21 @@ IConfiguration configuration) : base(maadServices)
                     switch (claim.claimType.ToLower())
                     {
                         case "firstname":
-                            if (request.ManagerUser.FirstName.Trim().Replace(" ","") != claim.claimValue)
+                            if (request.ManagerUser.FirstName.Trim().Replace(" ","").ToYekeArabic() != claim.claimValue.ToYekeArabic())
                             {
                                 AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_REQUEST, nameof(request.ManagerUser.FirstName)]);
                                 return Result(0, ApplicationServiceStatus.ValidationError);
                             }
                             continue;
                         case "lastname":
-                            if (request.ManagerUser.LastName.Trim().Replace(" ", "") != claim.claimValue)
+                            if (request.ManagerUser.LastName.Trim().Replace(" ", "").ToYekeArabic() != claim.claimValue.ToYekeArabic())
                             {
                                 AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_REQUEST, nameof(request.ManagerUser.LastName)]);
                                 return Result(0, ApplicationServiceStatus.ValidationError);
                             }
                             continue;
                         case "nationalid":
-                            if (request.ManagerUser.NationalCode.Trim().Replace(" ", "") != claim.claimValue)
+                            if (request.ManagerUser.NationalCode.Trim().Replace(" ", "").ToYekeArabic() != claim.claimValue.ToYekeArabic())
                             {
                                 AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_REQUEST, nameof(request.ManagerUser.NationalCode)]);
                                 return Result(0, ApplicationServiceStatus.ValidationError);

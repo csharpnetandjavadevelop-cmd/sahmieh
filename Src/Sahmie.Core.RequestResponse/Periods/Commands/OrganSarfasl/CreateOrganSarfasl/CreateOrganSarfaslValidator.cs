@@ -13,17 +13,17 @@ namespace Sahmie.Core.RequestResponse.Periods.Commands.OrganSarfasl.CreateOrganS
            .GreaterThan(0)
            .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateOrganSarfaslCommand.ProvinceId)]);
 
-            RuleFor(q => q.SubPeriodId)
-           .NotEmpty()
-           .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateOrganSarfaslCommand.SubPeriodId)])
-           .GreaterThan(0)
-           .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateOrganSarfaslCommand.SubPeriodId)]);
+           // RuleFor(q => q.SubPeriodId)
+           //.NotEmpty()
+           //.WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateOrganSarfaslCommand.SubPeriodId)])
+           //.GreaterThan(0)
+           //.WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateOrganSarfaslCommand.SubPeriodId)]);
 
-            RuleFor(q => q.PeriodId)
-           .NotEmpty()
-           .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateOrganSarfaslCommand.PeriodId)])
-           .GreaterThan(0)
-           .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateOrganSarfaslCommand.PeriodId)]);
+           // RuleFor(q => q.PeriodId)
+           //.NotEmpty()
+           //.WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateOrganSarfaslCommand.PeriodId)])
+           //.GreaterThan(0)
+           //.WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateOrganSarfaslCommand.PeriodId)]);
 
             RuleFor(q => q.SarfaslId)
            .NotEmpty()
@@ -47,11 +47,11 @@ namespace Sahmie.Core.RequestResponse.Periods.Commands.OrganSarfasl.CreateOrganS
            .NotEmpty()
            .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateOrganSarfaslCommand.ManagerUser.MobileNo)]);
 
-            RuleFor(q => q.OrganId)
-           .NotEmpty()
-           .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateOrganSarfaslCommand.OrganId)])
-           .GreaterThan(0)
-           .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateOrganSarfaslCommand.OrganId)]);
+           // RuleFor(q => q.OrganId)
+           //.NotEmpty()
+           //.WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateOrganSarfaslCommand.OrganId)])
+           //.GreaterThan(0)
+           //.WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateOrganSarfaslCommand.OrganId)]);
 
         }
     }

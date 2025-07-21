@@ -98,6 +98,7 @@
         public const string RoleDescription = "توضیحات دسترسی";
         public const string VALIDATION_ERROR_UserHasThisRole = "کاربر انتخابی این دسترسی را دارد";
 
+        public const string SarfaslId = "شناسه سرفصل";
         public const string SarfaslTitle = "عنوان سرفصل";
 
         public const string OrganSarfaslSahmiehCount = "تعداد سهمیه تخصیصی یافته به استان";

@@ -5,6 +5,7 @@ using Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.CreateSahmi
 using Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.UpdateSahmie;
 using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmieById;
 using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmies;
+using Sahmie.Endpoint.Api.Attributes;
 
 namespace Sahmie.Endpoint.Api.Controllers
 {
@@ -15,14 +16,13 @@ namespace Sahmie.Endpoint.Api.Controllers
         #region SahmiehCertificate
         #region Commands
 
-        [HttpPost("CreateSahmie")]
-
+        [RoleRequirement("ManagementPanel, setad")]
+        [HttpPost("CreateSahmie")] 
         //[RoleRequirement("Operator, Manager, Supervisor, Security")]
-        //[RoleRequirement("ManagementPanel, setad")]
         public async Task<IActionResult> CreateSahmie([FromBody] CreateSahmieCommand request)
     => await Create<CreateSahmieCommand, long>(request);
 
-        //[RoleRequirement("ManagementPanel, setad")]
+        [RoleRequirement("ManagementPanel, setad")]
         [HttpPut("UpdateSahmie")]
         public async Task<IActionResult> UpdateSahmie([FromBody] UpdateSahmieCommand request)
           => await Edit(request);
@@ -31,14 +31,16 @@ namespace Sahmie.Endpoint.Api.Controllers
         //[HttpDelete("Deleteperiod")]
         //public async Task<IActionResult> Deleteperiod([FromQuery] DeleteperiodCommand request)
         //  => await Delete(request);
-        #endregion 
+        #endregion
 
         #region Queries
 
+        [RoleRequirement("ManagementPanel, setad")]
         [HttpGet("GetSahmieById")]
         public async Task<IActionResult> GetSahmieById([FromQuery] GetSahmieByIdQuery query)
             => await Query<GetSahmieByIdQuery, GetSahmieByIdResponse>(query);
 
+        [RoleRequirement("ManagementPanel, setad")]
         [HttpGet("GetSahmies")]
         public async Task<IActionResult> GetSahmies([FromQuery] GetSahmiesQuery query)
             => await Query<GetSahmiesQuery, DataResult<List<GetSahmiesResponse>>>(query);

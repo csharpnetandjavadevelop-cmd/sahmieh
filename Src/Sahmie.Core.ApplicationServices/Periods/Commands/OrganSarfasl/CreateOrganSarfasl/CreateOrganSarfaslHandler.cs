@@ -7,6 +7,7 @@ using Microsoft.Extensions.Configuration;
 using Sahmie.Core.ApplicationServices.Users.DomainServices.SSO;
 using Sahmie.Core.Contract.Periods.Commands;
 using Sahmie.Core.Contract.Periods.DomainServices.GetPeriodGraph;
+using Sahmie.Core.Contract.Periods.Queries;
 using Sahmie.Core.Contract.Users.Commands;
 using Sahmie.Core.Contract.Users.DomainServices.GetUserGraph;
 using Sahmie.Core.Contract.Users.Queries;
@@ -28,6 +29,7 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.OrganSarfasl.CreateOr
         #region DI & Ctor
         private static readonly ILogger _logger = Log.ForContext(typeof(CreateOrganSarfaslHandler));
         private readonly IUserCommandRepository _userCommandRepository;
+        private readonly IPeriodQueryRepository _periodQueryRepository;
         private readonly IPeriodCommandRepository _commandRepository;
         private readonly IUserQueryRepository _userQueryRepository;
         private readonly IGetPeriodGraph _getServiceGraph;
@@ -42,7 +44,8 @@ ITranslator translator,
 IUserQueryRepository userQueryRepository,
 IGetUserGraph getUserGraph,
 IUserCommandRepository userCommandRepository,
-IConfiguration configuration) : base(maadServices)
+IConfiguration configuration,
+IPeriodQueryRepository periodQueryRepository) : base(maadServices)
         {
             _commandRepository = commandRepository;
             _getServiceGraph = getServiceGraph;
@@ -51,6 +54,7 @@ IConfiguration configuration) : base(maadServices)
             _getUserGraph = getUserGraph;
             _userCommandRepository = userCommandRepository;
             _configuration = configuration;
+            _periodQueryRepository = periodQueryRepository;
         }
 
         #endregion
@@ -58,14 +62,20 @@ IConfiguration configuration) : base(maadServices)
         {
             _logger.Information("CreateOrganSarfaslCommand : {@request} ", request);
 
+
+            var sarfasl_ = await _periodQueryRepository.GetSarfaslByIdAsync(request.SarfaslId);
+            var subperiod_ = await _periodQueryRepository.GetSubPeriodByIdAsync(sarfasl_.SubPeriodId);
+            var period_ = await _periodQueryRepository.GetPeriodByIdAsync(subperiod_.PeriodId);
+
             #region Check Is Valid For Create;
 
             GetPeriodGraphInputModel getPeriodGraphInputModel = new()
             {
-                Id = request.PeriodId,
+                Id = period_.Id,
                 IncludeSubPeriodsModel = new Contract.Periods.DomainServices.GetPeriodGraph.Model.IncludeSubPeriodsModel()
                 {
-                    Id = request.SubPeriodId,
+                    Id = subperiod_.Id,
+                    NeedAll = true,
                     IncludeSarfaslModel = new Contract.Periods.DomainServices.GetPeriodGraph.Model.IncludeSarfaslModel()
                     {
                         Id = request.SarfaslId,
@@ -74,10 +84,6 @@ IConfiguration configuration) : base(maadServices)
                     }
                 }
             };
-
-            //var serviceDupResult = await _getServiceGraph.GetGraph(model);
-
-            //TODO : Check For Duplicate
 
             var periodResult = await _getServiceGraph.GetGraph(model: getPeriodGraphInputModel);
             if (!periodResult.IsSuccess)
@@ -93,7 +99,7 @@ IConfiguration configuration) : base(maadServices)
             ArgumentNullException.ThrowIfNull(period);
             ArgumentNullException.ThrowIfNull(period.SubPeriods);
 
-            var subPeriod = period.SubPeriods.Single(sp => sp.Id == request.SubPeriodId);
+            var subPeriod = period.SubPeriods.Single(sp => sp.Id == subperiod_.Id /*request.SubPeriodId*/);
             ArgumentNullException.ThrowIfNull(subPeriod);
             ArgumentNullException.ThrowIfNull(subPeriod.Sarfasls);
 
@@ -210,7 +216,7 @@ IConfiguration configuration) : base(maadServices)
 
             }
 
-            OrganSarfaslCreateParameter createParameter = new OrganSarfaslCreateParameter(request.PeriodId, request.SubPeriodId, request.OrganId, request.ProvinceId, request.SahmiehCount, request.ManagerUser.Id, request.SarfaslId);
+            OrganSarfaslCreateParameter createParameter = new OrganSarfaslCreateParameter(/*request.PeriodId, request.SubPeriodId, request.OrganId*/ period.Id, subPeriod.Id, sarfasl.OrganId, request.ProvinceId, request.SahmiehCount, request.ManagerUser.Id, request.SarfaslId);
 
             var organSarfasl = period.AddOrganSarfasl(createParameter);
             ArgumentNullException.ThrowIfNull(organSarfasl);

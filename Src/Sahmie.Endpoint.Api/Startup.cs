@@ -2,14 +2,21 @@
 using Maad.EndPoints.Web.StartupExtentions;
 using Maad.Infra.Tools.Caching.Microsoft;
 using Maad.Utilities.Configurations;
-using Maad.Utilities.Services.Chaching;
+using Maad.Utilities.Services.Chaching; 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Caching.StackExchangeRedis;
+using Microsoft.OpenApi.Models;
+using Sahmie.Endpoint.Api.Attributes;
 using Sahmie.Infra.Sql.Command.Common;
+using Sahmie.Infra.Sql.Command.ParrotTranslatorinitializers;
 using Sahmie.Infra.Sql.Query.Common;
 using Serilog;
 using Serilog.Sinks.Elasticsearch;
+//using SingelWindow.ExternalApiGrpcClientService.ExternalApi.BankMellat.Interface;
+//using SingelWindow.ExternalApiGrpcClientService.ExternalApi.BankMellat.Repository;
+//using SingleWindow.ExternalApiGrpcClientService.ExternalApi.BankMelli.Interface;
+//using SingleWindow.ExternalApiGrpcClientService.ExternalApi.BankMelli.Repository;
 using System.Security.Claims;
 
 
@@ -64,11 +71,14 @@ public class Startup
     public void ConfigureServices(IServiceCollection services)
     {
         ConfigureLogging();
+        services.AddSwaggerGen();
 
         Log.Logger.Information("Sahmie started...");
 
         services.AddMaadApiServices(Configuration).AddSerilog();
         ThreadPool.SetMinThreads(200, 200);
+
+        //services.AddScoped<ControllersAndActionDetector, ControllersAndActionDetector>();
 
         services.AddHttpContextAccessor();
 
@@ -84,7 +94,17 @@ public class Startup
             options.Cookie.IsEssential = true;
         });
 
+        //services.AddScoped<IDispatchMelliRepositry, DispatchMelliRepositry>();
+        //services.AddScoped<IBankingserviserOmereMellatRepository, BankingserviserOmereMellatRepository>();
+
         services.AddMvc();
+
+        #region ParrotTranslator
+        var parrotTranslatorSection = Configuration.GetSection("MaadConfigurations:Translator:ParrotTranslator");
+        ParrotTranslatorInitializer.Initialize(parrotTranslatorSection.GetValue<string>("ConnectionString"),
+                                          parrotTranslatorSection.GetValue<string>("SchemaName"),
+                                          parrotTranslatorSection.GetValue<string>("TableName"));
+        #endregion
 
         #region DbContext
         services.AddDbContext<SahmieCommandDbContext>(c =>
@@ -135,6 +155,21 @@ public class Startup
               .AddSingleton<ICacheAdapter, DistributedCacheAdapter>();
         }
         #endregion
+
+        #region AddSwaggerGen
+        services.AddSwaggerGen(cfg =>
+        {
+            cfg.AddSecurityDefinition("Authorization", new OpenApiSecurityScheme()
+            {
+                Type = SecuritySchemeType.ApiKey,
+                In = ParameterLocation.Header,
+                Name = "Authorization",
+                Description = "You can get Authorization Token from '/api/Account/token'.",
+            });
+
+            cfg.OperationFilter<AuthorizationHeaderTokenOperationFilter>();
+        });
+        #endregion
     }
     #endregion
 
@@ -150,7 +185,7 @@ public class Startup
                 diagnosticContext.Set("RequestScheme", httpContext.Request.Scheme);
                 diagnosticContext.Set("QueryString", httpContext.Request.QueryString);
                 diagnosticContext.Set("UserName", httpContext.User.Identity != null && httpContext.User.Identity.IsAuthenticated ? httpContext.User.Identity.Name : "unknown");
-                diagnosticContext.Set("UserID", httpContext.User.Identity != null && httpContext.User.Identity.IsAuthenticated ? httpContext.User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier).Value : "noid");
+                diagnosticContext.Set("UserID", httpContext.User.Identity != null && httpContext.User.Identity.IsAuthenticated ? httpContext.User.Claims.FirstOrDefault(x => x.Type == "sub").Value : "noid");
             };
             options.MessageTemplate = "{RequestMethod} {RequestBody}{RequestPath}{QueryString} responded {StatusCode} in {Elapsed:0.0000} ms";
         });

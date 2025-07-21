@@ -11,10 +11,10 @@ namespace Sahmie.Core.RequestResponse.Periods.Commands.OrganSarfasl.CreateOrganS
 {
     public class CreateOrganSarfaslCommand : ICommand<long>
     {
-        public long PeriodId { get; set; }
-        public long SubPeriodId { get; set; }
+        //public long PeriodId { get; set; }
+        //public long SubPeriodId { get; set; }
         public long SarfaslId { get; set; }
-        public long OrganId { get; set; }
+        //public long OrganId { get; set; }
         public long ProvinceId { get; set; }
         public int SahmiehCount { get; set; }
         public CreateOrganSarfaslUser ManagerUser { get; set; }

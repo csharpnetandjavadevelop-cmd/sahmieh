@@ -30,6 +30,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<ProjectReference Include="..\Sahmie.Core.Contract\Sahmie.Core.Contract.csproj" />
 		<ProjectReference Include="..\Sahmie.Core.RequestResponse\Sahmie.Core.RequestResponse.csproj" />
 	</ItemGroup>
 </Project>

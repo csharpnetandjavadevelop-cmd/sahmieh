@@ -203,7 +203,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     public async Task<GetSubPeriodByIdResponse> GetSubPeriodByIdAsync(long id)
     {
         var SubPeriod = from sp in _dbContext.SubPeriods
-                        join p in _dbContext.Provinces on sp.PeriodId equals p.Id
+                        join p in _dbContext.Periods on sp.PeriodId equals p.Id
                         where sp.Deleted == false && sp.Id == id
                         select new GetSubPeriodByIdResponse()
                         {

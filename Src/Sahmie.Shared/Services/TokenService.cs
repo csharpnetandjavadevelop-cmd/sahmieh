@@ -9,16 +9,19 @@ using System.Text;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.DependencyInjection;
 using System.Security.Cryptography.X509Certificates;
+using Sahmie.Core.Contract.Users.Queries;
 
 namespace Sahmie.Shared.Services
 {
     public class TokenService : ITokenService
     {
         private readonly IConfiguration _configuration;
+        private readonly IUserQueryRepository _userQueryRepository;
 
-        public TokenService(IConfiguration configuration)
+        public TokenService(IConfiguration configuration, IUserQueryRepository userQueryRepository)
         {
             _configuration = configuration;
+            _userQueryRepository = userQueryRepository;
         }
 
         public static string Generate(string userId, IList<Claim> claims, IConfiguration configuration)
@@ -78,6 +81,28 @@ namespace Sahmie.Shared.Services
             try
             {
                 principal = new JwtSecurityTokenHandler().ValidateToken(token, validationParameters, out var rawValidatedToken);
+
+                var principals = GetClaims(httpContext, configuration);
+                string nc = "";
+                if (!principal.Claims.Any(x => x.Type.ToLower() == "nationalcode"))
+                {
+                    principal = null;
+                }
+                else
+                {
+                    nc = principal.Claims.Where(x => x.Type.ToLower() == "nationalcode").FirstOrDefault().Value;
+                }
+
+                //var user = _userQueryRepository.GetUsersAsync(new Core.RequestResponse.Users.Queries.Users.GetUsers.GetUsersQuery() { NationalCode = nc }).Result.Data.FirstOrDefault();
+                //if (user != null)
+                //{
+                //    Claim claim_OrganId = new Claim("OrganId", user.OrganId.ToString());
+                //    Claim claim_ProvinceId = new Claim("ProvinceId", user.ProvinceId.ToString());
+
+                //    principals.Claims.ToList().Add(claim_OrganId);
+                //    principals.Claims.ToList().Add(claim_ProvinceId);
+                //}
+
                 return (JwtSecurityToken)rawValidatedToken;
             }
             catch (SecurityTokenValidationException e)
@@ -109,7 +134,7 @@ namespace Sahmie.Shared.Services
 
             return principal;
         }
-         
+
 
         public static bool IsValidToken(HttpContext httpContext, IConfiguration configuration)
         {

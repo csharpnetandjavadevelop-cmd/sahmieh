@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace Sahmie.Infra.Sql.Query.Periods.Entities
 {
-    [LogicallyDeleted(retruninselect: false)]
+    //[LogicallyDeleted(retruninselect: false)]
     public class OrganSarfasl
     {
         public long Id { get; set; }
@@ -21,7 +21,7 @@ namespace Sahmie.Infra.Sql.Query.Periods.Entities
         public int SahmiehCount { get; set; }
         public long ManagerUserId { get; set; }
         public long SarfaslId { get; set; } 
-        public bool Deleted { get; set; }
+        public bool IsDeleted { get; set; }
         public string? CreatedByUserId { get; set; }
         public DateTime? CreatedDateTime { get; set; }
         public string? ModifiedByUserId { get; set; }

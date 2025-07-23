@@ -2,6 +2,7 @@
 using Maad.EndPoints.Web.Controllers;
 using Microsoft.AspNetCore.Mvc;
 using Sahmie.Core.RequestResponse.Organs.Commands.Organs.CreateOrgan;
+using Sahmie.Core.RequestResponse.Organs.Commands.Organs.DeleteOrgan;
 using Sahmie.Core.RequestResponse.Organs.Commands.Organs.UpdateOrgan;
 using Sahmie.Core.RequestResponse.Organs.Queries.Organs.GetOrganById;
 using Sahmie.Core.RequestResponse.Organs.Queries.Organs.GetOrganByTitle;
@@ -30,10 +31,10 @@ namespace Sahmie.Endpoint.Api.Controllers
         public async Task<IActionResult> UpdateOrgan([FromBody] UpdateOrganCommand request)
           => await Edit(request);
 
-        //[RoleRequirement("ManagementPanel, setad")]
-        //[HttpDelete("Deleteperiod")]
-        //public async Task<IActionResult> Deleteperiod([FromQuery] DeleteperiodCommand request)
-        //  => await Delete(request);
+        [RoleRequirement("ManagementPanel, setad")]
+        [HttpDelete("DeleteOrgan")]
+        public async Task<IActionResult> DeleteOrgan([FromQuery] DeleteOrganCommand request)
+          => await Delete(request);
         #endregion 
 
         #region Queries

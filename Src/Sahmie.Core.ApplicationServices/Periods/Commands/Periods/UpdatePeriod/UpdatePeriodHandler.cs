@@ -34,7 +34,7 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Periods.UpdatePeriod
         {
             _logger.Information("UpdatePeriodCommand :   {@request}  ", request);
 
-            #region Get ConfigAction Graph
+            #region Get Period Graph
             GetPeriodGraphInputModel getPeriodGraphInputModel = new()
             {
                 Id = request.Id

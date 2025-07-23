@@ -38,7 +38,7 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.OrganSarfasl.UpdateOr
         private readonly ITranslator translator;
 
         public UpdateOrganSarfaslHandler(MaadServices maadServices, IGetPeriodGraph getServiceGraph
-            , IPeriodCommandRepository commandRepository, IPeriodQueryRepository serviceQueryRepository, IUserCommandRepository userCommandRepository, IGetUserGraph getUserGraph, IUserQueryRepository userQueryRepository, IConfiguration configuration) : base(maadServices)
+            , IPeriodCommandRepository commandRepository, IPeriodQueryRepository serviceQueryRepository, IUserCommandRepository userCommandRepository, IGetUserGraph getUserGraph, IUserQueryRepository userQueryRepository, IConfiguration configuration, ITranslator translator) : base(maadServices)
         {
             _getServiceGraph = getServiceGraph;
             _commandRepository = commandRepository;
@@ -47,7 +47,7 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.OrganSarfasl.UpdateOr
             _getUserGraph = getUserGraph;
             _userQueryRepository = userQueryRepository;
             _configuration = configuration;
-            //this.translator = translator;
+            this.translator = translator;
         }
 
         #endregion
@@ -144,10 +144,6 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.OrganSarfasl.UpdateOr
                     accessFailedCount = result.users.FirstOrDefault().accessFailedCount,
                     lockoutEnd = result.users.FirstOrDefault().lockoutEnd,
                     id = result.users.FirstOrDefault().id,
-                    //name = res.users.FirstOrDefault()
-                    //family = "موذن",
-                    //father = "بابا",
-                    //nationalCode = res.users.FirstOrDefault().
                 };
 
                 var resultClaims = await sso.GetUserClaimsAsync(user.id);
@@ -189,15 +185,15 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.OrganSarfasl.UpdateOr
                 }
                 UserCreateParameter createUserParameter = new UserCreateParameter(request.ManagerUser.NationalCode, request.ManagerUser.FirstName, request.ManagerUser.LastName, request.ManagerUser.MobileNo, 0, 0);
 
-                    DomainBusinessResult<User> res = User.Create(createUserParameter);
+                DomainBusinessResult<User> res = User.Create(createUserParameter);
 
-                    if (!res.IsSuccess)
-                    {
-                        AddMessage(translator[res.FirstError.Message], nameof(res.FirstError));
-                        return Result(ApplicationServiceStatus.ValidationError);
-                    }
-                    _userCommandRepository.Insert(res.Result);
-                 
+                if (!res.IsSuccess)
+                {
+                    AddMessage(translator[res.FirstError.Message], nameof(res.FirstError));
+                    return Result(ApplicationServiceStatus.ValidationError);
+                }
+                _userCommandRepository.Insert(res.Result);
+
                 //else
                 //{
                 //    AddMessage(TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.NationalCode);
@@ -208,7 +204,12 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.OrganSarfasl.UpdateOr
 
             OrganSarfaslUpdateParameter updateParameter = new OrganSarfaslUpdateParameter(request.Id, request.PeriodId, request.SubPeriodId, request.OrganId, request.ProvinceId, request.SahmiehCount, request.ManagerUser.Id, request.SarfaslId);
 
-            period.UpdateOrganSarfasl(updateParameter);
+            var result_ = period.UpdateOrganSarfasl(updateParameter);
+            if (!result_.IsSuccess)
+            {
+                AddMessage(translator[result_.FirstError.Message, nameof(result_.FirstError)]);
+                return Result(ApplicationServiceStatus.ValidationError);
+            }
             _logger.Information($"UpdateOrganSarfaslCommand :  {period}  ");
 
             #region Commit

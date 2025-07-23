@@ -131,6 +131,9 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                     b.Property<DateTime?>("DeletedDateTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsWebService")
                         .HasColumnType("bit");
 
@@ -256,6 +259,9 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                     b.Property<DateTime?>("DeletedDateTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<long>("ManagerUserId")
                         .HasColumnType("bigint");
 
@@ -333,6 +339,9 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                     b.Property<DateTime>("FromDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<string>("ModifiedByUserId")
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
@@ -400,6 +409,9 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsFollowParent")
@@ -484,6 +496,9 @@ namespace Sahmie.Infra.Sql.Command.Migrations
 
                     b.Property<DateTime>("FromDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<string>("ModifiedByUserId")
                         .HasMaxLength(255)

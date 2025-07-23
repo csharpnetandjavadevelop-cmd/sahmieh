@@ -6,26 +6,27 @@ using Maad.Utilities.Services.Localizations;
 using Sahmie.Core.Contract.Periods.DomainServices.GetPeriodGraph;
 using Sahmie.Core.Contract.Periods.Commands;
 using Sahmie.Core.RequestResponse.Periods.Commands.SubPeriods.DeleteSubPeriod;
+using Sahmie.Core.RequestResponse.Periods.Commands.Sarfasl.DeleteSarfasl;
 
 namespace Sahmie.Core.ApplicationServices.Periods.Commands.Sarfasl.DeleteSarfasl;
 
-public class DeleteSarfaslHandler : CommandHandler<DeleteSubPeriodCommand>
+public class DeleteSarfaslHandler : CommandHandler<DeleteSarfaslCommand>
 {
     #region DI & Ctor
     private static readonly ILogger _logger = Log.ForContext(typeof(DeleteSarfaslHandler));
     private readonly IGetPeriodGraph _getSericeGraph;
-    private readonly IPeriodCommandRepository _commandRepository; 
+    private readonly IPeriodCommandRepository _commandRepository;
     private readonly ITranslator translator;
 
     public DeleteSarfaslHandler(MaadServices maadServices,
                                      IGetPeriodGraph getServiceGraph,
                                      IPeriodCommandRepository commandRepository,
-                                     ITranslator translator )
+                                     ITranslator translator)
         : base(maadServices)
     {
         _getSericeGraph = getServiceGraph;
         _commandRepository = commandRepository;
-        this.translator = translator; 
+        this.translator = translator;
     }
 
     public override bool Equals(object? obj)
@@ -36,14 +37,16 @@ public class DeleteSarfaslHandler : CommandHandler<DeleteSubPeriodCommand>
     #endregion
 
     #region Handle
-    public override async Task<CommandResult> Handle(DeleteSubPeriodCommand request)
+    public override async Task<CommandResult> Handle(DeleteSarfaslCommand request)
     {
-        _logger.Information("DeleteSubPeriodCommand :   {@request}  ", request);
+        _logger.Information("DeleteSarfaslCommand :   {@request}  ", request);
 
         #region Get SubPeriod Graph
         GetPeriodGraphInputModel getSubPeriodGraphModle = new()
         {
-            Id = request.PeriodId
+            Id = request.PeriodId,
+            IncludeSubPeriodsModel = new Contract.Periods.DomainServices.GetPeriodGraph.Model.IncludeSubPeriodsModel()
+            { Id = request.SubPeriodId, IncludeSarfaslModel = new Contract.Periods.DomainServices.GetPeriodGraph.Model.IncludeSarfaslModel() { Id = request.Id } }
         };
         var periodResult = await _getSericeGraph.GetGraph(model: getSubPeriodGraphModle);
         if (!periodResult.IsSuccess)
@@ -56,11 +59,14 @@ public class DeleteSarfaslHandler : CommandHandler<DeleteSubPeriodCommand>
         }
         var period = periodResult.Result;
         ArgumentNullException.ThrowIfNull(period);
-        var subPeriod = period.SubPeriods.Where(c => c.Id == request.Id).Single();
-        
-        //subPeriod.Delete();
+        var subPeriod = period.SubPeriods.Where(c => c.Id == request.SubPeriodId).SingleOrDefault();
+        ArgumentNullException.ThrowIfNull(subPeriod);
+        var sarfasl = subPeriod.Sarfasls.Where(sarfasl => sarfasl.Id == request.Id).SingleOrDefault();
+        ArgumentNullException.ThrowIfNull(sarfasl);
+
+        sarfasl.Delete();
         #endregion
-        _logger.Information("DeleteControllerCommand :   {@response}  ", period);
+        _logger.Information("DeleteSarfaslCommand :   {@response}  ", period);
 
         #region Commit
         await _commandRepository.CommitAsync();

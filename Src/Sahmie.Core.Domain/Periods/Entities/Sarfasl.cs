@@ -20,6 +20,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
         public int NotDispatchYears { get; private set; }
         //public long? KargroupId { get; private set; }
         public bool IsFollowParent { get; private set; }
+        public bool IsDeleted { get; private set; }
         private readonly List<OrganSarfasl> _organSarfasls = new();
         public IReadOnlyCollection<OrganSarfasl> OrganSarfasls => _organSarfasls.AsReadOnly();
 
@@ -152,6 +153,11 @@ namespace Sahmie.Core.Domain.Periods.Entities
             var organSarfaslRes = organSarfaslResult ?? throw new ArgumentNullException(nameof(OrganSarfasl));
 
             return organSarfaslResult;
+        }
+
+        public void Delete()
+        {
+            IsDeleted = true;
         }
     }
 }

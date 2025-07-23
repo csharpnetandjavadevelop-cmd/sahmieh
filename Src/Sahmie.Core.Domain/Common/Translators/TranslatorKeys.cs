@@ -90,6 +90,7 @@
         public const string EducationId = nameof(EducationId);
         public const string UmrahSanad = nameof(UmrahSanad);
 
+        public const string OrganId = nameof(OrganId);
         public const string OrganTitle = nameof(OrganTitle);
         public const string OrganDescription = nameof(OrganDescription);
 

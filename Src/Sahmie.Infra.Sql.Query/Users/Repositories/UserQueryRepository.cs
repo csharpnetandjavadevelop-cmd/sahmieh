@@ -23,7 +23,7 @@ public class UserQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, IU
     {
         var list = from u in _dbContext.Users
                    join province in _dbContext.Provinces on u.ProvinceId equals province.Id into pr
-                   from p in pr.DefaultIfEmpty() 
+                   from p in pr.DefaultIfEmpty()
                    where //u.Deleted == false &&
                         (query.Id == null || u.Id == query.Id)
                      && (string.IsNullOrEmpty(query.Mobile) || u.MobileNo == query.Mobile)
@@ -31,11 +31,12 @@ public class UserQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, IU
                    select new GetUsersResponse()
                    {
                        Id = u.Id,
-                       FullName = FullName.FromString(u.FirstName, u.LastName),
+                       FirstName = u.FirstName,
+                       LastName = u.LastName,
                        ProvinceId = u.ProvinceId,
                        ManegmentPanelUserId = u.ManegmentPanelUserId,
-                       MobileNo = Mobile.FromString(u.MobileNo),
-                       NationalCode = NationalCode.FromString(u.NationalCode),
+                       MobileNo = u.MobileNo,
+                       NationalCode = u.NationalCode,
                        OrganId = u.OrganId
                    };
 

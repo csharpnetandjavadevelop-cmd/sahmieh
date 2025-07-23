@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace Sahmie.Infra.Sql.Query.Organs.Entities
 {
-    [LogicallyDeleted(retruninselect: false)]
+    //[LogicallyDeleted(retruninselect: false)]
     public class TypesOrgan
     {
         public long Id { get; set; }

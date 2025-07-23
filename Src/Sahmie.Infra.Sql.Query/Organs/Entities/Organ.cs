@@ -10,12 +10,12 @@ namespace Sahmie.Infra.Sql.Query.Organs.Entities
 {
     public class Organ
     {
-        [LogicallyDeleted(retruninselect: false)]
+        //[LogicallyDeleted(retruninselect: false)]
         public long Id { get; set; }
         public Guid BusinessId { get; set; }
         public string Title { get; set; }
         public string Description { get; set; }
-        public bool Deleted { get; set; }
+        public bool IsDeleted { get; set; }
         public TypesOrgan TypeOrgan { get; set; }
         public bool IsWebService { get; set; }
         public long ProvinceId { get; set; }

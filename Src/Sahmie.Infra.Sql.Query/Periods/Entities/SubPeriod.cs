@@ -3,7 +3,7 @@ using Maad.Infra.Data.MaadAttribute;
 
 namespace Sahmie.Infra.Sql.Query.Periods.Entities
 {
-    [LogicallyDeleted(retruninselect: false)]
+    //[LogicallyDeleted(retruninselect: false)]
     public class SubPeriod
     {
         public long Id { get; set; }
@@ -14,7 +14,7 @@ namespace Sahmie.Infra.Sql.Query.Periods.Entities
         public string Description { get; set; }
         public long PeriodId { get; set; }
         private readonly List<Sarfasl> _sarfasls = new();
-        public bool Deleted { get; set; }
+        public bool IsDeleted { get; set; }
         public string? CreatedByUserId { get; set; }
         public DateTime? CreatedDateTime { get; set; }
         public string? ModifiedByUserId { get; set; }

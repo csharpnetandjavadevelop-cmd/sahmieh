@@ -170,13 +170,13 @@ public class Startup
 
             cfg.OperationFilter<AuthorizationHeaderTokenOperationFilter>();
         });
-        services.AddAuthentication(options =>
-        {
-            options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-            options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-            options.DefaultForbidScheme = "forbidScheme";
-            options.AddScheme<AuthSchemeHandle>("forbidScheme", "Handle Forbidden");
-        });
+        //services.AddAuthentication(options =>
+        //{
+        //    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+        //    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+        //    options.DefaultForbidScheme = "forbidScheme";
+        //    options.AddScheme<AuthSchemeHandle>("forbidScheme", "Handle Forbidden");
+        //});
         #endregion
     }
     #endregion

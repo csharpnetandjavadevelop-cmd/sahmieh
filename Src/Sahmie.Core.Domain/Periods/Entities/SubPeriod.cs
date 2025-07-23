@@ -14,9 +14,10 @@ namespace Sahmie.Core.Domain.Periods.Entities
         public Title Title { get; private set; }
         public Description Description { get; private set; }
         public long PeriodId { get; private set; }
+        public bool IsDeleted { get; private set; }
         private readonly List<Sarfasl> _sarfasls = new();
         public IReadOnlyCollection<Sarfasl> Sarfasls => _sarfasls.AsReadOnly();
-         
+
 
         public SubPeriod(SubPeriodCreateParameter parameter /*DateTime fromDate, DateTime toDate, Title title, Description description, long periodId*/)
         {
@@ -25,6 +26,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
             Title = Title.FromString(parameter.Title.Trim());
             Description = Description.FromString(parameter.Description);
             PeriodId = parameter.PeriodId;
+            IsDeleted = false;
         }
 
         private SubPeriod()
@@ -104,19 +106,24 @@ namespace Sahmie.Core.Domain.Periods.Entities
             if (parameters.SubPeriodId != Id)
                 businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.SubPeriodId);
 
-            if (!_sarfasls.Any(s => s.Id == parameters.Id))
+            if (!_sarfasls.Any(s => s.Id == parameters.SarfaslId))
                 businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.SarfaslId);
 
             if (!businessResult.IsSuccess)
                 return businessResult;
-             
 
-            var sarfasl = _sarfasls.Single(s => s.Id == parameters.Id);
+
+            var sarfasl = _sarfasls.Single(s => s.Id == parameters.SarfaslId);
 
             var sarfaslResult = sarfasl.UpdateOrganSarfasl(parameters);
             var res = sarfaslResult ?? throw new ArgumentNullException(nameof(Sarfasl));
 
             return sarfaslResult;
+        }
+
+         public void Delete()
+        {
+            IsDeleted = true;
         }
     }
 }

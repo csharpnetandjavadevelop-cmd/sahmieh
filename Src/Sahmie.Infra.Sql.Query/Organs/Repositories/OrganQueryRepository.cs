@@ -28,7 +28,7 @@ public class OrganQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, I
     {
         var Organ = await _dbContext.Organs
             .AsNoTracking()
-            .Where(q => q.Deleted == false && q.Title == title)
+            .Where(q => q.IsDeleted == false && q.Title == title)
             .Select(q => new GetOrganByTitleResponse()
             {
                 Id = q.Id,
@@ -50,7 +50,7 @@ public class OrganQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, I
     {
         var list = from o in _dbContext.Organs
                    //join p in _dbContext.Provinces on o.ProvinceId equals p.Id
-                   where o.Deleted == false
+                   where o.IsDeleted == false
                    select new GetOrgansResponse()
                    {
                        Id = o.Id,
@@ -77,7 +77,7 @@ public class OrganQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, I
     {
         var list = from o in _dbContext.Organs
                        //join p in _dbContext.Provinces on o.ProvinceId equals p.Id
-                   where o.Deleted == false
+                   where o.IsDeleted == false
                    select new GetOrgansDropDownResponse()
                    {
                        Value = o.Id,
@@ -108,7 +108,7 @@ public class OrganQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, I
     {
         var Organ = from o in _dbContext.Organs
                     join p in _dbContext.Provinces on o.ProvinceId equals p.Id
-                    where o.Deleted == false && o.Id == id
+                    where o.IsDeleted == false && o.Id == id
                     select new GetOrganByIdResponse
                     {
                         Id = o.Id,

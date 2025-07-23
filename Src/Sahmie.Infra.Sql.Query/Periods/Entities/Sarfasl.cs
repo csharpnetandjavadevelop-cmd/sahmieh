@@ -4,7 +4,7 @@ using Maad.Infra.Data.MaadAttribute;
 
 namespace Sahmie.Infra.Sql.Query.Periods.Entities
 {
-    [LogicallyDeleted(retruninselect: false)]
+    //[LogicallyDeleted(retruninselect: false)]
     public class Sarfasl
     {
         public long Id { get; set; }
@@ -20,7 +20,7 @@ namespace Sahmie.Infra.Sql.Query.Periods.Entities
         public long? KargroupId { get; set; }
         public bool IsFollowParent { get; set; }
         private readonly List<OrganSarfasl> _organSarfasls = new();
-        public bool Deleted { get; set; }
+        public bool IsDeleted { get; set; }
         public string? CreatedByUserId { get; set; }
         public DateTime? CreatedDateTime { get; set; }
         public string? ModifiedByUserId { get; set; }

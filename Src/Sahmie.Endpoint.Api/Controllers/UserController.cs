@@ -2,12 +2,14 @@
 using Maad.Utilities.Extentions;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
-using Sahmie.Endpoint.Api.Models.User; 
+using Sahmie.Endpoint.Api.Models.User;
 using Sahmie.Shared.Services;
 using Maad.Core.ApplicationServices.Queries;
 using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmies;
 using Sahmie.Core.RequestResponse.Users.Queries.Users.GetUsers;
 using Sahmie.Endpoint.Api.Attributes;
+using Sahmie.Core.Contract.Users.Queries;
+using Sahmie.Core.RequestResponse.Users.Queries.Users.GetUser;
 
 namespace Sahmie.Endpoint.Api.Controllers
 {
@@ -17,13 +19,16 @@ namespace Sahmie.Endpoint.Api.Controllers
     {
         private readonly ILogger<UserController> _logger;
         private readonly IConfiguration _configuration;
+        private readonly IUserQueryRepository _userQueryRepository;
         public UserController(ILogger<UserController> logger,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            IUserQueryRepository userQueryRepository)
         {
 
             _logger = logger;
             _configuration = configuration;
-        } 
+            _userQueryRepository = userQueryRepository;
+        }
 
         #region Queries
 
@@ -54,16 +59,49 @@ namespace Sahmie.Endpoint.Api.Controllers
                 return Unauthorized();
             }
 
-
+            string natioalId = "";
 
             Claim nati = new Claim("nationalcode", login.NationalCode);
 
             var ssoClaim = new List<Claim>();
             foreach (var claim in claims.Claims)
             {
+                if (claim.Type.ToLower() == "nationalid")
+                {
+                    natioalId = claim.Value;
+                }
                 ssoClaim.Add(claim);
             }
             ssoClaim.Add(nati);
+
+
+            if (natioalId != "")
+            {
+                var user = _userQueryRepository.GetUsersAsync(new GetUsersQuery() { NationalCode = natioalId }).Result;
+                if (user.Data.Count() > 0)
+                {
+                    var userclaims = new[]
+           {
+                    new Claim("OrganId", user.Data.First().OrganId.ToString()),
+                    new Claim("ProvinceId", user.Data.First().ProvinceId.ToString()),
+
+                };
+                    ssoClaim.AddRange(userclaims);
+                }
+                else
+                {
+                    var newclaims = new[]
+           {
+                    new Claim("OrganId", "0"),
+                    new Claim("ProvinceId", "0"),
+
+                };
+                    ssoClaim.AddRange(newclaims);
+                }
+            }
+
+
+
             var jwtToken = TokenService.Generate(claims.Id == null ? claims.Claims.SingleOrDefault(x => x.Type == "sub").Value : claims.Id, ssoClaim, _configuration);
 
 
@@ -94,6 +132,15 @@ namespace Sahmie.Endpoint.Api.Controllers
         [HttpGet("GetUsers")]
         public async Task<IActionResult> GetUsers([FromQuery] GetUsersQuery query)
            => await Query<GetUsersQuery, DataResult<List<GetUsersResponse>>>(query);
+
+        #endregion
+
+        #region GetUser
+
+        [RoleRequirement("ManagementPanel, setad")]
+        [HttpGet("GetUser")]
+        public async Task<IActionResult> GetUser([FromQuery] GetUserQuery query)
+           => await Query<GetUserQuery, GetUserResponse>(query);
 
         #endregion
 

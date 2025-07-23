@@ -47,7 +47,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     {
         var Period = await _dbContext.Periods
             .AsNoTracking()
-            .Where(q => q.Deleted == false && q.Id == id)
+            .Where(q => !q.IsDeleted && q.Id == id)
             .Select(q => new GetPeriodByIdResponse()
             {
                 Id = q.Id,
@@ -60,17 +60,18 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
             })
             .FirstOrDefaultAsync();
 
-        switch (Period.Type)
-        {
-            case PeriodType.Haj:
-                Period.TypeString = "حج تمتع";
-                break;
-            case PeriodType.Umrah:
-                Period.TypeString = "عمره مفرده";
-                break;
-            default:
-                break;
-        }
+        if (Period != null)
+            switch (Period.Type)
+            {
+                case PeriodType.Haj:
+                    Period.TypeString = "حج تمتع";
+                    break;
+                case PeriodType.Umrah:
+                    Period.TypeString = "عمره مفرده";
+                    break;
+                default:
+                    break;
+            }
 
         return Period;
     }
@@ -83,7 +84,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     {
         var Period = await _dbContext.Periods
             .AsNoTracking()
-            .Where(q => q.Deleted == false && q.Title == title)
+            .Where(q => !q.IsDeleted && q.Title == title)
             .Select(q => new GetPeriodByTitleResponse()
             {
                 Id = q.Id,
@@ -105,7 +106,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     {
         var periods = await _dbContext.Periods
             .AsNoTracking()
-            .Where(q => q.Deleted == false
+            .Where(q => !q.IsDeleted
             && (query.Title == null || q.Title.Contains(query.Title))
             && (query.Type == null || q.Type == (PeriodType)query.Type)
             )
@@ -153,7 +154,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
             //}
             var list = from sp in _dbContext.SubPeriods
                        join p in _dbContext.Periods on sp.PeriodId equals p.Id
-                       where sp.Deleted == false && sp.PeriodId == period.Id
+                       where !sp.IsDeleted && sp.PeriodId == period.Id
                        select new SubPeriodsResponse()
                        {
                            Id = sp.Id,
@@ -183,7 +184,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     {
         var periods = await _dbContext.Periods
             .AsNoTracking()
-            .Where(q => q.Deleted == false)
+            .Where(q => q.IsDeleted == false)
             .Select(q => new GetPeriodsDropDownResponse()
             {
                 Value = q.Id,
@@ -204,7 +205,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     {
         var SubPeriod = from sp in _dbContext.SubPeriods
                         join p in _dbContext.Periods on sp.PeriodId equals p.Id
-                        where sp.Deleted == false && sp.Id == id
+                        where !sp.IsDeleted && sp.Id == id
                         select new GetSubPeriodByIdResponse()
                         {
                             Id = sp.Id,
@@ -227,7 +228,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     {
         var SubPeriod = await _dbContext.SubPeriods
             .AsNoTracking()
-            .Where(q => q.Deleted == false && q.Title == title)
+            .Where(q => !q.IsDeleted && q.Title == title)
             .Select(q => new GetSubPeriodByTitleResponse()
             {
                 Id = q.Id,
@@ -249,7 +250,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     {
         var list = await _dbContext.SubPeriods
             .AsNoTracking()
-            .Where(q => q.Deleted == false && q.PeriodId == periodId)
+            .Where(q => !q.IsDeleted && q.PeriodId == periodId)
             .Select(q => new GetSubPeriodsByPeriodIdResponse()
             {
                 Id = q.Id,
@@ -270,7 +271,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     {
         var list = await _dbContext.SubPeriods
             .AsNoTracking()
-            .Where(q => q.Deleted == false && q.PeriodId == query.PeriodId)
+            .Where(q => !q.IsDeleted && q.PeriodId == query.PeriodId)
             .Select(q => new GetSubPeriodsDropDownResponse()
             {
                 Value = q.Id,
@@ -292,7 +293,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
         var Sarfasl = from s in _dbContext.Sarfasls
                       join o in _dbContext.Organs on s.OrganId equals o.Id
                       join user in _dbContext.Users on s.ManagerUserId equals user.Id
-                      where s.Deleted == false && s.Id == id
+                      where !s.IsDeleted && !o.IsDeleted && s.Id == id
                       select new GetSarfaslByIdResponse()
                       {
                           Id = s.Id,
@@ -321,7 +322,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     {
         var Sarfasl = from s in _dbContext.Sarfasls
                       join user in _dbContext.Users on s.ManagerUserId equals user.Id
-                      where s.Deleted == false && s.Title == title
+                      where !s.IsDeleted && s.Title == title
                       select new GetSarfaslByTitleResponse()
                       {
                           Id = s.Id,
@@ -347,7 +348,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     {
         var list = from s in _dbContext.Sarfasls
                    join user in _dbContext.Users on s.ManagerUserId equals user.Id
-                   where s.Deleted == false && s.SubPeriodId == SubPeriodId
+                   where !s.IsDeleted && s.SubPeriodId == SubPeriodId
                    select new GetSarfaslsBySubPeriodIdResponse()
                    {
                        Id = s.Id,
@@ -371,7 +372,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     {
         var list = from s in _dbContext.Sarfasls
                    join user in _dbContext.Users on s.ManagerUserId equals user.Id
-                   where s.Deleted == false && s.SubPeriodId == SubPeriodId
+                   where !s.IsDeleted && s.SubPeriodId == SubPeriodId
                    select new GetSarfaslsByOrganIdDropDownResponse()
                    {
                        Value = s.Id,
@@ -388,7 +389,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                        join sp in _dbContext.SubPeriods on s.SubPeriodId equals sp.Id
                        join o in _dbContext.Organs on s.OrganId equals o.Id
                        join user in _dbContext.Users on s.ManagerUserId equals user.Id
-                       where s.Deleted == false
+                       where !s.IsDeleted
                         && (query.Title == null || s.Title.Contains(query.Title))
                          && (query.SubPeriodId == null || s.SubPeriodId == query.SubPeriodId)
                           && (query.OrganId == null || s.OrganId == query.OrganId)
@@ -416,7 +417,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
         {
             var list = from os in _dbContext.OrganSarfasls
                        join o in _dbContext.Organs on os.OrganId equals o.Id
-                       where os.Deleted == false && os.SarfaslId == sarfasl.Id
+                       where !os.IsDeleted && os.SarfaslId == sarfasl.Id
                        select new OrganSarfaslsResponse()
                        {
                            OrganId = os.OrganId,
@@ -451,7 +452,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                            join p in _dbContext.Provinces on os.ProvinceId equals p.Id
                            join o in _dbContext.Organs on os.OrganId equals o.Id
                            join user in _dbContext.Users on os.ManagerUserId equals user.Id
-                           where os.Deleted == false && os.Id == id
+                           where !os.IsDeleted && os.Id == id
                            select new GetOrganSarfaslByIdResponse()
                            {
                                OrganId = os.OrganId,
@@ -459,7 +460,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                                SahmiehCount = os.SahmiehCount,
                                ManagerUser = new getOrganSarfaslUser()
                                { Id = os.ManagerUserId, FirstName = user.FirstName, LastName = user.LastName, MobileNo = user.MobileNo, NationalCode = user.NationalCode },
-                               SarfaslId = os.ManagerUserId,
+                               SarfaslId = os.SarfaslId,
                                ProvinceTitle = p.Title,
                                OrganTitle = o.Title
                            };
@@ -474,7 +475,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     {
         var organSarfasls = await _dbContext.OrganSarfasls
             .AsNoTracking()
-            .Where(q => q.Deleted == false && q.OrganId == query.OrganId
+            .Where(q => !q.IsDeleted && q.OrganId == query.OrganId
                     && (query.SarfaslId == null || q.SarfaslId == query.SarfaslId)
                     && (query.ProvinceId == null || q.ProvinceId == query.ProvinceId))
             .Select(q => new GetOrganSarfaslsResponse()

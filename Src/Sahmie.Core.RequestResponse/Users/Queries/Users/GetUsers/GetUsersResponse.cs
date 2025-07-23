@@ -8,9 +8,10 @@ namespace Sahmie.Core.RequestResponse.Users.Queries.Users.GetUsers;
 public class GetUsersResponse
 {
     public required long Id { get; set; }
-    public required NationalCode NationalCode { get; set; }
-    public required FullName FullName { get; set; }
-    public required Mobile MobileNo { get; set; }
+    public required string NationalCode { get; set; }
+    public required string FirstName { get; set; }
+    public required string LastName { get; set; }
+    public required string MobileNo { get; set; }
     public required long ManegmentPanelUserId { get; set; }
     public required long ProvinceId { get; set; }
     public required long OrganId { get; set; }
@@ -19,8 +20,8 @@ public class GetUsersResponse
 public class GetSSOUserByMobileResponse
 {
     public required string userName { get; set; }
-    public string name { get; set; }
-    public string family { get; set; }
+    public string FirstName { get; set; }
+    public string LastName { get; set; }
     public string father { get; set; }
     public required string email { get; set; }
     public required bool emailConfirmed { get; set; }

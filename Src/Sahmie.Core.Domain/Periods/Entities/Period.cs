@@ -11,7 +11,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 using System.Reflection.Metadata;
 namespace Sahmie.Core.Domain.Periods.Entities
 {
-    [LogicallyDeleted(softdelete: true)]
+    //[LogicallyDeleted(softdelete: true)]
     public class Period : AggregateRoot
     {
         public DateTime FromDate { get; private set; }
@@ -19,6 +19,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
         public Title Title { get; private set; }
         public PeriodType Type { get; private set; }
         public int Year { get; private set; }
+        public bool IsDeleted { get; private set; }
         private readonly List<SubPeriod> _subPeriods = new();
         public IReadOnlyCollection<SubPeriod> SubPeriods => _subPeriods.AsReadOnly();
 
@@ -29,6 +30,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
             Title = Title.FromString(parameter.Title);
             Type = parameter.Type;
             Year = parameter.Year;
+            IsDeleted = false;
         }
 
         private Period() { }
@@ -40,6 +42,11 @@ namespace Sahmie.Core.Domain.Periods.Entities
             Title = Title.FromString(parameter.Title);
             Type = (PeriodType)parameter.Type;
             Year = parameter.Year;
+        }
+
+        public void Delete()
+        {
+            IsDeleted = true;
         }
 
         public static DomainBusinessResult<Period> Create(PeriodCreateParameter parameters)
@@ -193,7 +200,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
         {
             DomainBusinessResult businessResult = new();
 
-            if (parameters.SarfaslId != Id)
+            if (parameters.PeriodId != Id)
                 businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_VALID, nameof(parameters.SarfaslId));
 
             if (!businessResult.IsSuccess)

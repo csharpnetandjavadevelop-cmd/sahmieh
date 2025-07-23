@@ -91,6 +91,7 @@
         public const string EducationId = "تحصیلات";
         public const string UmrahSanad = "سند عمره";
 
+        public const string OrganId = "شناسه ارگان";
         public const string OrganTitle = "عنوان ارگان";
         public const string OrganDescription = "توضیحات ارگان";
 

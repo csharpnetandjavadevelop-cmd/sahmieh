@@ -5,7 +5,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Sahmie.Infra.Sql.Query.Periods.Entities
 {
-    [LogicallyDeleted(retruninselect: false)]
+    //[LogicallyDeleted(retruninselect: false)]
     public class Period
     {
         public long Id { get; set; }
@@ -30,7 +30,7 @@ namespace Sahmie.Infra.Sql.Query.Periods.Entities
             set { }
         }
         private readonly List<SubPeriod> _subPeriods = new();
-        public bool Deleted { get; set; }
+        public bool IsDeleted { get; set; }
         public string? CreatedByUserId { get; set; }
         public DateTime? CreatedDateTime { get; set; }
         public string? ModifiedByUserId { get; set; }

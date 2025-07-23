@@ -12,6 +12,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
         public int SahmiehCount { get; private set; }
         public long ManagerUserId { get; private set; }
         public long SarfaslId { get; private set; }
+        public bool IsDeleted { get; private set; }
 
         private OrganSarfasl(long organId,
                               long provinceId,
@@ -24,6 +25,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
             SahmiehCount = sahmiehCount;
             ManagerUserId = managerUserId;
             SarfaslId = sarfaslId;
+            IsDeleted = false;
         }
 
         public static DomainBusinessResult<OrganSarfasl> Create(OrganSarfaslCreateParameter parameters)
@@ -32,11 +34,11 @@ namespace Sahmie.Core.Domain.Periods.Entities
 
             if (parameters.SahmiehCount <= 0)
             {
-                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_FORM_VALUE_GREATER_THAN_TO_VALUE,TranslatorKeys.OrganSarfaslSahmiehCount, "0");
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_FORM_VALUE_GREATER_THAN_TO_VALUE, TranslatorKeys.OrganSarfaslSahmiehCount, "0");
                 return businessResult;
             }
 
-            businessResult.Result=  new OrganSarfasl(parameters.OrganId, parameters.ProvinceId, parameters.SahmiehCount, parameters.ManagerUserId, parameters.SarfaslId);
+            businessResult.Result = new OrganSarfasl(parameters.OrganId, parameters.ProvinceId, parameters.SahmiehCount, parameters.ManagerUserId, parameters.SarfaslId);
             return businessResult;
         }
 
@@ -65,12 +67,17 @@ namespace Sahmie.Core.Domain.Periods.Entities
                 return businessResult;
             }
 
-            OrganId= parameters.OrganId;
-            ProvinceId= parameters.ProvinceId;
-            SahmiehCount= parameters.SahmiehCount;
+            OrganId = parameters.OrganId;
+            ProvinceId = parameters.ProvinceId;
+            SahmiehCount = parameters.SahmiehCount;
             ManagerUserId = parameters.ManagerUserId;
-             
+
             return businessResult;
+        }
+
+        public void Delete()
+        {
+            IsDeleted = true;
         }
     }
 }

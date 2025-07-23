@@ -14,18 +14,18 @@ public class DeleteSubPeriodHandler : CommandHandler<DeleteSubPeriodCommand>
     #region DI & Ctor
     private static readonly ILogger _logger = Log.ForContext(typeof(DeleteSubPeriodHandler));
     private readonly IGetPeriodGraph _getSericeGraph;
-    private readonly IPeriodCommandRepository _commandRepository; 
+    private readonly IPeriodCommandRepository _commandRepository;
     private readonly ITranslator translator;
 
     public DeleteSubPeriodHandler(MaadServices maadServices,
                                      IGetPeriodGraph getServiceGraph,
                                      IPeriodCommandRepository commandRepository,
-                                     ITranslator translator )
+                                     ITranslator translator)
         : base(maadServices)
     {
         _getSericeGraph = getServiceGraph;
         _commandRepository = commandRepository;
-        this.translator = translator; 
+        this.translator = translator;
     }
 
     public override bool Equals(object? obj)
@@ -43,7 +43,8 @@ public class DeleteSubPeriodHandler : CommandHandler<DeleteSubPeriodCommand>
         #region Get SubPeriod Graph
         GetPeriodGraphInputModel getSubPeriodGraphModle = new()
         {
-            Id = request.PeriodId
+            Id = request.PeriodId,
+            IncludeSubPeriodsModel = new Contract.Periods.DomainServices.GetPeriodGraph.Model.IncludeSubPeriodsModel() { Id = request.Id }
         };
         var periodResult = await _getSericeGraph.GetGraph(model: getSubPeriodGraphModle);
         if (!periodResult.IsSuccess)
@@ -56,11 +57,12 @@ public class DeleteSubPeriodHandler : CommandHandler<DeleteSubPeriodCommand>
         }
         var period = periodResult.Result;
         ArgumentNullException.ThrowIfNull(period);
-        var subPeriod = period.SubPeriods.Where(c => c.Id == request.Id).Single();
-        
-        //_commandRepository.Delete(subPeriod);
+        var subPeriod = period.SubPeriods.Where(c => c.Id == request.Id).SingleOrDefault();
+        ArgumentNullException.ThrowIfNull(subPeriod);
+
+        subPeriod.Delete();
         #endregion
-        _logger.Information("DeleteControllerCommand :   {@response}  ", period);
+        _logger.Information("DeleteSubPeriodCommand :   {@response}  ", period);
 
         #region Commit
         await _commandRepository.CommitAsync();

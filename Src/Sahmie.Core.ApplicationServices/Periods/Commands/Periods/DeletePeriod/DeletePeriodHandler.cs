@@ -15,18 +15,18 @@ public class DeletePeriodHandler : CommandHandler<DeletePeriodCommand>
     #region DI & Ctor
     private static readonly ILogger _logger = Log.ForContext(typeof(DeletePeriodHandler));
     private readonly IGetPeriodGraph _getPeriodGraph;
-    private readonly IPeriodCommandRepository _commandRepository; 
+    private readonly IPeriodCommandRepository _commandRepository;
     private readonly ITranslator translator;
 
     public DeletePeriodHandler(MaadServices maadServices,
                                      IGetPeriodGraph getPeriodGraph,
                                      IPeriodCommandRepository commandRepository,
-                                     ITranslator translator )
+                                     ITranslator translator)
         : base(maadServices)
     {
         _getPeriodGraph = getPeriodGraph;
         _commandRepository = commandRepository;
-        this.translator = translator; 
+        this.translator = translator;
     }
 
     public override bool Equals(object? obj)
@@ -56,9 +56,9 @@ public class DeletePeriodHandler : CommandHandler<DeletePeriodCommand>
             return Result(ApplicationServiceStatus.ValidationError);
         }
         var period = periodResult.Result;
-        ArgumentNullException.ThrowIfNull(period); 
-        
-        _commandRepository.Delete(period);
+        ArgumentNullException.ThrowIfNull(period);
+
+        period.Delete();
         #endregion
         _logger.Information("DeletePeriodCommand :   {@response}  ", period);
 

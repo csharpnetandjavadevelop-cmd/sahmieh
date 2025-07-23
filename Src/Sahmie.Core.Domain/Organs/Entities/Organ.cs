@@ -15,6 +15,7 @@ namespace Sahmie.Core.Domain.Organs.Entities
         public TypesOrgan TypeOrgan { get; private set; }
         public bool IsWebService { get; private set; }
         public long ProvinceId { get; private set; }
+        public bool IsDeleted { get; private set; }
 
         private Organ() { }
         public Organ(OrganCreateParamter parameter)
@@ -24,6 +25,7 @@ namespace Sahmie.Core.Domain.Organs.Entities
             Description = Description.FromString(parameter.Description);
             TypeOrgan = parameter.TypesOrgan;
             IsWebService = parameter.IsWebService;
+            IsDeleted = false;
         }
 
         public static DomainBusinessResult<Organ> Create(OrganCreateParamter parameters)
@@ -61,6 +63,11 @@ namespace Sahmie.Core.Domain.Organs.Entities
             Description = parameters.Description;
             TypeOrgan = parameters.TypeOrgan;
             IsWebService = parameters.IsWebService;
+        }
+
+        public void Delete()
+        {
+            IsDeleted = true;
         }
     }
 }

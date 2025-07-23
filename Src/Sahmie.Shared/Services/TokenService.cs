@@ -82,16 +82,16 @@ namespace Sahmie.Shared.Services
             {
                 principal = new JwtSecurityTokenHandler().ValidateToken(token, validationParameters, out var rawValidatedToken);
 
-                var principals = GetClaims(httpContext, configuration);
-                string nc = "";
-                if (!principal.Claims.Any(x => x.Type.ToLower() == "nationalcode"))
-                {
-                    principal = null;
-                }
-                else
-                {
-                    nc = principal.Claims.Where(x => x.Type.ToLower() == "nationalcode").FirstOrDefault().Value;
-                }
+                //var principals = GetClaims(httpContext, configuration);
+                //string nc = "";
+                //if (!principal.Claims.Any(x => x.Type.ToLower() == "nationalcode"))
+                //{
+                //    principal = null;
+                //}
+                //else
+                //{
+                //    nc = principal.Claims.Where(x => x.Type.ToLower() == "nationalcode").FirstOrDefault().Value;
+                //}
 
                 //var user = _userQueryRepository.GetUsersAsync(new Core.RequestResponse.Users.Queries.Users.GetUsers.GetUsersQuery() { NationalCode = nc }).Result.Data.FirstOrDefault();
                 //if (user != null)

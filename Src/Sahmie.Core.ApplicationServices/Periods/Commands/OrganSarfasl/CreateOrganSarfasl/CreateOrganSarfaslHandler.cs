@@ -173,21 +173,21 @@ IPeriodQueryRepository periodQueryRepository) : base(maadServices)
                     switch (claim.claimType.ToLower())
                     {
                         case "firstname":
-                            if (request.ManagerUser.FirstName.Trim().Replace(" ", "").ToYekeArabic() != claim.claimValue.ToYekeArabic())
+                            if (request.ManagerUser.FirstName.Trim().Replace(" ", "").ToYekeArabic() != claim.claimValue.Trim().Replace(" ", "").ToYekeArabic())
                             {
                                 AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_REQUEST, nameof(request.ManagerUser.FirstName)]);
                                 return Result(0, ApplicationServiceStatus.ValidationError);
                             }
                             continue;
                         case "lastname":
-                            if (request.ManagerUser.LastName.Trim().Replace(" ", "").ToYekeArabic() != claim.claimValue.ToYekeArabic())
+                            if (request.ManagerUser.LastName.Trim().Replace(" ", "").ToYekeArabic() != claim.claimValue.Trim().Replace(" ", "").ToYekeArabic())
                             {
                                 AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_REQUEST, nameof(request.ManagerUser.LastName)]);
                                 return Result(0, ApplicationServiceStatus.ValidationError);
                             }
                             continue;
                         case "nationalid":
-                            if (request.ManagerUser.NationalCode.Trim().Replace(" ", "").ToYekeArabic() != claim.claimValue.ToYekeArabic())
+                            if (request.ManagerUser.NationalCode.Trim().Replace(" ", "").ToYekeArabic() != claim.claimValue.Trim().Replace(" ", "").ToYekeArabic())
                             {
                                 AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_REQUEST, nameof(request.ManagerUser.NationalCode)]);
                                 return Result(0, ApplicationServiceStatus.ValidationError);

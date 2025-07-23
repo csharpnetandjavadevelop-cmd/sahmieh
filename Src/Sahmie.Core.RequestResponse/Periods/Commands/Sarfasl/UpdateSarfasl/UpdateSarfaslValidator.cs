@@ -73,11 +73,11 @@ namespace Sahmie.Core.RequestResponse.Periods.Commands.Sarfasl.UpdateSarfasl
            .GreaterThan(0)
            .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateSarfaslCommand.TypeRegistry)]);
 
-            RuleFor(q => q.NotDispatchYears)
-           .NotEmpty()
-           .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateSarfaslCommand.NotDispatchYears)])
-           .GreaterThan(0)
-           .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateSarfaslCommand.NotDispatchYears)]);
+           // RuleFor(q => q.NotDispatchYears)
+           //.NotEmpty()
+           //.WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateSarfaslCommand.NotDispatchYears)])
+           //.GreaterThan(0)
+           //.WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateSarfaslCommand.NotDispatchYears)]);
 
             RuleFor(q => q.IsFollowParent)
            .NotNull()

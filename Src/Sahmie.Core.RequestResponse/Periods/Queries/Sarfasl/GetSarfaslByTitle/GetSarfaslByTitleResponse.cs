@@ -11,7 +11,8 @@ public class GetSarfaslByTitleResponse
     public required bool IsActive { get; set; }
     public required int SahmiehCount { get; set; }
     public required user ManagerUser { get; set; }
-    public required int TypeRegistry { get; set; }
+    public required TypeRegister TypeRegistry { get; set; }
+    public required string TypeRegistryTitle { get; set; }
     public required int NotDispatchYears { get; set; }
     //public required long? KargroupId { get; set; }
 }

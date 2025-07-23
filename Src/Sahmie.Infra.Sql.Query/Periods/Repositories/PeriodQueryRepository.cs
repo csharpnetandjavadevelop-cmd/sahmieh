@@ -292,6 +292,8 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     {
         var Sarfasl = from s in _dbContext.Sarfasls
                       join o in _dbContext.Organs on s.OrganId equals o.Id
+                      join sp in _dbContext.SubPeriods on s.SubPeriodId equals sp.Id
+                      join p in _dbContext.Periods on sp.PeriodId equals p.Id
                       join user in _dbContext.Users on s.ManagerUserId equals user.Id
                       where !s.IsDeleted && !o.IsDeleted && s.Id == id
                       select new GetSarfaslByIdResponse()
@@ -304,9 +306,12 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                           { Id = s.ManagerUserId, FirstName = user.FirstName, LastName = user.LastName, MobileNo = user.MobileNo, NationalCode = user.NationalCode },
                           NotDispatchYears = s.NotDispatchYears,
                           OrganId = s.OrganId,
+                          PeriodId = sp.PeriodId,
+                          PeriodTitle = p.Title,
                           SahmiehCount = s.SahmiehCount,
                           SubPeriodId = s.SubPeriodId,
-                          TypeRegistry = s.TypeRegistry,
+                          TypeRegistry = (TypeRegister)s.TypeRegistry,
+                          TypeRegistryTitle = s.TypeRegistryString,
                           OrganTitle = o.Title,
                           IsFollowParent = s.IsFollowParent
                       };
@@ -335,7 +340,8 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                           OrganId = s.OrganId,
                           SahmiehCount = s.SahmiehCount,
                           SubPeriodId = s.SubPeriodId,
-                          TypeRegistry = s.TypeRegistry
+                          TypeRegistry = (TypeRegister)s.TypeRegistry,
+                          TypeRegistryTitle = s.TypeRegistryString
                       };
 
         return Sarfasl.FirstOrDefault();
@@ -361,7 +367,8 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                        OrganId = s.OrganId,
                        SahmiehCount = s.SahmiehCount,
                        SubPeriodId = s.SubPeriodId,
-                       TypeRegistry = s.TypeRegistry
+                       TypeRegistry = (TypeRegister)s.TypeRegistry,
+                       TypeRegistryTitle = s.TypeRegistryString
                    };
         return list.ToList();
     }
@@ -385,59 +392,202 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     #region GetSarfaslsAsync
     public async Task<DataResult<List<GetSarfaslsResponse>>> GetSarfaslsAsync(GetSarfaslsQuery query)
     {
-        var sarfasls = from s in _dbContext.Sarfasls
-                       join sp in _dbContext.SubPeriods on s.SubPeriodId equals sp.Id
-                       join o in _dbContext.Organs on s.OrganId equals o.Id
-                       join user in _dbContext.Users on s.ManagerUserId equals user.Id
-                       where !s.IsDeleted
-                        && (query.Title == null || s.Title.Contains(query.Title))
-                         && (query.SubPeriodId == null || s.SubPeriodId == query.SubPeriodId)
-                          && (query.OrganId == null || s.OrganId == query.OrganId)
-                          && (query.TypeRegister == null || s.TypeRegistry == query.TypeRegister)
+        #region Old
+        //var sarfasls = (from s in _dbContext.Sarfasls
+        //                join sp in _dbContext.SubPeriods on s.SubPeriodId equals sp.Id
+        //                join p in _dbContext.Periods on sp.PeriodId equals p.Id
+        //                join o in _dbContext.Organs on s.OrganId equals o.Id
+        //                join user in _dbContext.Users on s.ManagerUserId equals user.Id
+        //                where !s.IsDeleted && !sp.IsDeleted && !p.IsDeleted && !o.IsDeleted
+        //                 && (query.Title == null || s.Title.Contains(query.Title))
+        //                  && (query.SubPeriodId == null || s.SubPeriodId == query.SubPeriodId)
+        //                   && (query.OrganId == null || s.OrganId == query.OrganId)
+        //                   && (query.TypeRegister == null || s.TypeRegistry == (TypeRegister)query.TypeRegister)
+        //                   && (query.PeriodId == null || sp.PeriodId == query.PeriodId)
 
-                       select new GetSarfaslsResponse()
-                       {
-                           Id = s.Id,
-                           Title = s.Title,
-                           IsActive = s.IsActive,
-                           //KargroupId = s.KargroupId,
-                           ManagerUser = new Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfasls.user()
-                           { Id = s.ManagerUserId, FirstName = user.FirstName, LastName = user.LastName, MobileNo = user.MobileNo, NationalCode = user.NationalCode },
-                           NotDispatchYears = s.NotDispatchYears,
-                           OrganId = s.OrganId,
-                           SahmiehCount = s.SahmiehCount,
-                           SubPeriodId = s.SubPeriodId,
-                           TypeRegistry = s.TypeRegistry,
-                           OrganTitle = o.Title,
-                           SubPeriodTitle = sp.Title,
-                           IsFollowParent = s.IsFollowParent,
-                       };
+        //                select new GetSarfaslsResponse()
+        //                {
+        //                    Id = s.Id,
+        //                    Title = s.Title,
+        //                    IsActive = s.IsActive,
+        //                    //KargroupId = s.KargroupId,
+        //                    ManagerUser = new Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfasls.user()
+        //                    { Id = s.ManagerUserId, FirstName = user.FirstName, LastName = user.LastName, MobileNo = user.MobileNo, NationalCode = user.NationalCode },
+        //                    NotDispatchYears = s.NotDispatchYears,
+        //                    OrganId = s.OrganId,
+        //                    SahmiehCount = s.SahmiehCount,
+        //                    SubPeriodId = s.SubPeriodId,
+        //                    TypeRegistry = s.TypeRegistry,
+        //                    TypeRegistryTitle = s.TypeRegistryString,
+        //                    OrganTitle = o.Title,
+        //                    SubPeriodTitle = sp.Title,
+        //                    IsFollowParent = s.IsFollowParent,
+        //                    PeriodId = p.Id,
+        //                    PeriodTitle = p.Title
+        //                }).ToList();
 
-        foreach (var sarfasl in sarfasls)
+        //foreach (var sarfasl in sarfasls)
+        //{
+        //    var list = (from os in _dbContext.OrganSarfasls
+        //                join o in _dbContext.Organs on os.OrganId equals o.Id
+        //                where !os.IsDeleted && !o.IsDeleted && os.SarfaslId == sarfasl.Id
+        //                select new OrganSarfaslsResponse()
+        //                {
+        //                    OrganId = os.OrganId,
+        //                    ProvinceId = os.ProvinceId,
+        //                    SahmiehCount = os.SahmiehCount,
+        //                    ManagerUserId = os.ManagerUserId,
+        //                    SarfaslId = os.SarfaslId,
+        //                    OrganTitle = o.Title
+        //                }).ToList();
+        //    sarfasl.OrganSarfasls = list.ToList();
+
+        //    sarfasl.SumSahmiehCountDedicated = list.Sum(s => s.SahmiehCount);
+
+        //    var listSahmies = (from s in _dbContext.Sahmies
+        //                       join sar in _dbContext.Sarfasls on s.SarfaslId equals sar.Id
+        //                       where !sar.IsDeleted && sar.Id == sarfasl.Id
+        //                       select new
+        //                       {
+        //                           sahmieId = s.Id,
+        //                           isRegisretedInkarevan = s.IsRegisteredInKarevan
+        //                       }).ToList();
+        //    sarfasl.SumSahmiehRegistered = listSahmies.Count();
+        //    sarfasl.SumRegisteredInKarevan = listSahmies.Where(s => s.isRegisretedInkarevan).Count();
+
+        //}
+
+
+        //var res = new DataResult<List<GetSarfaslsResponse>>()
+        //{
+        //    TotalCount = sarfasls.Count(),
+        //    Data = sarfasls.ToList().Skip(query.PageSize * (query.PageNumber - 1)).Take(query.PageSize).ToList(),
+        //};
+
+        //return res;
+        #endregion
+
+        #region ReFactored
+        var baseSarfasls = (from s in _dbContext.Sarfasls
+                            join sp in _dbContext.SubPeriods on s.SubPeriodId equals sp.Id
+                            join p in _dbContext.Periods on sp.PeriodId equals p.Id
+                            join o in _dbContext.Organs on s.OrganId equals o.Id
+                            join user in _dbContext.Users on s.ManagerUserId equals user.Id
+                            where !s.IsDeleted && !sp.IsDeleted && !p.IsDeleted && !o.IsDeleted
+                                  && (query.Title == null || s.Title.Contains(query.Title))
+                                  && (query.SubPeriodId == null || s.SubPeriodId == query.SubPeriodId)
+                                  && (query.OrganId == null || s.OrganId == query.OrganId)
+                                  && (query.TypeRegister == null || s.TypeRegistry == (TypeRegister)query.TypeRegister)
+                                  && (query.PeriodId == null || sp.PeriodId == query.PeriodId)
+                            select new GetSarfaslsResponse
+                            {
+                                Id = s.Id,
+                                Title = s.Title,
+                                IsActive = s.IsActive,
+                                ManagerUser = new Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfasls.user
+                                {
+                                    Id = s.ManagerUserId,
+                                    FirstName = user.FirstName,
+                                    LastName = user.LastName,
+                                    MobileNo = user.MobileNo,
+                                    NationalCode = user.NationalCode
+                                },
+                                NotDispatchYears = s.NotDispatchYears,
+                                OrganId = s.OrganId,
+                                SahmiehCount = s.SahmiehCount,
+                                SubPeriodId = s.SubPeriodId,
+                                TypeRegistry = s.TypeRegistry,
+                                TypeRegistryTitle = s.TypeRegistryString,
+                                OrganTitle = o.Title,
+                                SubPeriodTitle = sp.Title,
+                                IsFollowParent = s.IsFollowParent,
+                                PeriodId = p.Id,
+                                PeriodTitle = p.Title
+                            }).ToList(); 
+
+        var sarfaslIds = baseSarfasls.Select(s => s.Id).ToList();
+
+        // --------------------
+        // OrganSarfasls Batch
+        // --------------------
+        var organSarfaslsMap = _dbContext.OrganSarfasls
+            .Where(os => !os.IsDeleted && sarfaslIds.Contains(os.SarfaslId))
+            .Join(_dbContext.Organs.Where(o => !o.IsDeleted),
+                os => os.OrganId,
+                o => o.Id,
+                (os, o) => new
+                {
+                    os.SarfaslId,
+                    Item = new OrganSarfaslsResponse
+                    {
+                        OrganId = os.OrganId,
+                        ProvinceId = os.ProvinceId,
+                        SahmiehCount = os.SahmiehCount,
+                        ManagerUserId = os.ManagerUserId,
+                        SarfaslId = os.SarfaslId,
+                        OrganTitle = o.Title
+                    }
+                })
+            .GroupBy(x => x.SarfaslId)
+            .ToDictionary(g => g.Key, g => g.Select(x => x.Item).ToList());
+
+        // --------------------
+        // Sahmies Batch
+        // --------------------
+        var sahmieGroups = _dbContext.Sahmies
+            .Where(s => sarfaslIds.Contains(s.SarfaslId))
+            .GroupBy(s => s.SarfaslId)
+            .Select(g => new
+            {
+                SarfaslId = g.Key,
+                Total = g.Count(),
+                RegisteredInKarevan = g.Count(s => s.IsRegisteredInKarevan)
+            })
+            .ToList()
+            .ToDictionary(g => g.SarfaslId);
+
+        // --------------------
+        // Final Aggregation
+        // --------------------
+        foreach (var sarfasl in baseSarfasls)
         {
-            var list = from os in _dbContext.OrganSarfasls
-                       join o in _dbContext.Organs on os.OrganId equals o.Id
-                       where !os.IsDeleted && os.SarfaslId == sarfasl.Id
-                       select new OrganSarfaslsResponse()
-                       {
-                           OrganId = os.OrganId,
-                           ProvinceId = os.ProvinceId,
-                           SahmiehCount = os.SahmiehCount,
-                           ManagerUserId = os.ManagerUserId,
-                           SarfaslId = os.ManagerUserId,
-                           OrganTitle = o.Title
-                       };
-            sarfasl.OrganSarfasls = list.ToList();
+            // OrganSarfasls
+            if (organSarfaslsMap.TryGetValue(sarfasl.Id, out var organList))
+            {
+                sarfasl.OrganSarfasls = organList;
+                sarfasl.SumSahmiehCountDedicated = organList.Sum(x => x.SahmiehCount);
+            }
+            else
+            {
+                sarfasl.OrganSarfasls = new List<OrganSarfaslsResponse>();
+                sarfasl.SumSahmiehCountDedicated = 0;
+            }
+
+            // Sahmie stats
+            if (sahmieGroups.TryGetValue(sarfasl.Id, out var sahmieInfo))
+            {
+                sarfasl.SumSahmiehRegistered = sahmieInfo.Total;
+                sarfasl.SumRegisteredInKarevan = sahmieInfo.RegisteredInKarevan;
+            }
+            else
+            {
+                sarfasl.SumSahmiehRegistered = 0;
+                sarfasl.SumRegisteredInKarevan = 0;
+            }
         }
-
-
-        var res = new DataResult<List<GetSarfaslsResponse>>()
+         
+        var result = new DataResult<List<GetSarfaslsResponse>>
         {
-            TotalCount = sarfasls.Count(),
-            Data = sarfasls.Skip(query.PageSize * (query.PageNumber - 1)).Take(query.PageSize).ToList(),
+            TotalCount = baseSarfasls.Count,
+            Data = baseSarfasls
+                .Skip(query.PageSize * (query.PageNumber - 1))
+                .Take(query.PageSize)
+                .ToList()
         };
 
-        return res;
+        return result;
+
+        #endregion
     }
     #endregion
 
@@ -452,7 +602,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                            join p in _dbContext.Provinces on os.ProvinceId equals p.Id
                            join o in _dbContext.Organs on os.OrganId equals o.Id
                            join user in _dbContext.Users on os.ManagerUserId equals user.Id
-                           where !os.IsDeleted && os.Id == id
+                           where !os.IsDeleted && !p.IsDeleted && !o.IsDeleted && os.Id == id
                            select new GetOrganSarfaslByIdResponse()
                            {
                                OrganId = os.OrganId,
@@ -480,6 +630,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                     && (query.ProvinceId == null || q.ProvinceId == query.ProvinceId))
             .Select(q => new GetOrganSarfaslsResponse()
             {
+                Id = q.Id,
                 OrganId = q.OrganId,
                 ProvinceId = q.ProvinceId,
                 SahmiehCount = q.SahmiehCount,
@@ -487,6 +638,21 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                 SarfaslId = q.ManagerUserId
             })
             .ToListAsync();
+
+
+        foreach (var organSarfasl in organSarfasls)
+        {
+            var listSahmies = (from s in _dbContext.Sahmies
+                              join os in _dbContext.OrganSarfasls on s.OrganSarfalId equals os.Id
+                              where !os.IsDeleted && os.Id == organSarfasl.Id
+                              select new
+                              {
+                                  sahmieId = s.Id,
+                                  isRegisretedInkarevan = s.IsRegisteredInKarevan
+                              }).ToList();
+            organSarfasl.SumSahmiehRegistered = listSahmies.Count();
+            organSarfasl.SumRegisteredInKarevan = listSahmies.Where(s => s.isRegisretedInkarevan).Count();
+        }
 
         var cnt = organSarfasls.Count();
 

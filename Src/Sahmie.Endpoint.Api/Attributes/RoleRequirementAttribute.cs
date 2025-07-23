@@ -87,29 +87,27 @@ namespace Sahmie.Endpoint.Api.Attributes
 
         private static JwtSecurityToken ValidateToken(string token, IConfiguration configuration)
         {
-            var jwtSettings = configuration.GetSection(nameof(Jwt)).Get<Jwt>();
+            var jwtSettings = configuration.GetSection(nameof(JwtSettings)).Get<JwtSettings>();
             var validationParameters = new TokenValidationParameters
             {
-                //ValidateIssuer = jwtSettings.ValidateIssuer,
-                //ValidIssuer = jwtSettings.ValidIssuer,
-                ValidIssuer = jwtSettings.Issuer,
+                ValidateIssuer = jwtSettings.ValidateIssuer,
+                ValidIssuer = jwtSettings.ValidIssuer,
 
-                //ValidateAudience = jwtSettings.ValidateAudience,
-                //ValidAudience = jwtSettings.ValidAudience,
-                ValidAudience = jwtSettings.Audience,
+                ValidateAudience = jwtSettings.ValidateAudience,
+                ValidAudience = jwtSettings.ValidAudience,
 
-                //ValidateIssuerSigningKey = jwtSettings.ValidateIssuerSigningKey,
-                //IssuerSigningKey = jwtSettings.ValidateIssuerSigningKey ? new X509SecurityKey(new X509Certificate2(jwtSettings.IssuerSigningKeyAddress, jwtSettings.IssuerSigningKeyPass)) : null,
+                ValidateIssuerSigningKey = jwtSettings.ValidateIssuerSigningKey,
+                IssuerSigningKey = jwtSettings.ValidateIssuerSigningKey ? new X509SecurityKey(new X509Certificate2(jwtSettings.IssuerSigningKeyAddress, jwtSettings.IssuerSigningKeyPass)) : null,
                 SignatureValidator = delegate (string token, TokenValidationParameters parameters)
                 {
                     var jwt = new JwtSecurityToken(token);
                     return jwt;
                 },
 
-                //RequireExpirationTime = jwtSettings.RequireExpirationTime,
-                //ValidateLifetime = jwtSettings.ValidateLifetime
+                RequireExpirationTime = jwtSettings.RequireExpirationTime,
+                ValidateLifetime = jwtSettings.ValidateLifetime
             };
-            //validationParameters.RequireSignedTokens = jwtSettings.ValidateIssuerSigningKey;
+            validationParameters.RequireSignedTokens = jwtSettings.ValidateIssuerSigningKey;
             try
             {
                 var principal = new JwtSecurityTokenHandler().ValidateToken(token, validationParameters, out var rawValidatedToken);

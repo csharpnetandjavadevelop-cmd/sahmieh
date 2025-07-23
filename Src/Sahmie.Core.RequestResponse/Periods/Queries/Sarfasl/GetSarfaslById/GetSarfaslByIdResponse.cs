@@ -9,10 +9,13 @@ public class GetSarfaslByIdResponse
     public required string Title { get; set; }
     public required long SubPeriodId { get; set; } 
     public required long OrganId { get; set; }
+    public required long PeriodId { get; set; }
+    public required string PeriodTitle { get; set; }
     public required bool IsActive { get; set; }
     public required int SahmiehCount { get; set; }
     public required user ManagerUser { get; set; }
-    public required int TypeRegistry { get; set; }
+    public required TypeRegister TypeRegistry { get; set; }
+    public required string TypeRegistryTitle { get; set; }
     public required int NotDispatchYears { get; set; }
     //public required long? KargroupId { get; set; }
     public required string OrganTitle { get; set; }

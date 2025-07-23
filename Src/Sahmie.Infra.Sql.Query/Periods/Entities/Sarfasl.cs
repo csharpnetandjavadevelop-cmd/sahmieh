@@ -1,6 +1,9 @@
 ﻿
 
+using Google.Protobuf.Reflection;
 using Maad.Infra.Data.MaadAttribute;
+using Sahmie.Core.Domain.Periods.Enums;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Sahmie.Infra.Sql.Query.Periods.Entities
 {
@@ -15,9 +18,24 @@ namespace Sahmie.Infra.Sql.Query.Periods.Entities
         public bool IsActive { get; set; }
         public int SahmiehCount { get; set; }
         public long ManagerUserId { get; set; }
-        public int TypeRegistry { get; set; }
+        public TypeRegister TypeRegistry { get; set; }
+        [NotMapped]
+        public string TypeRegistryString
+        {
+            get
+            {
+                return TypeRegistry switch
+                {
+                    TypeRegister.WithSanad => "با سند",
+                    TypeRegister.WithoutSanad => "بدون سند",
+                    TypeRegister.All => "همه",
+                    _ => ""
+                };
+            }
+            set { }
+        }
         public int NotDispatchYears { get; set; }
-        public long? KargroupId { get; set; }
+        //public long? KargroupId { get; set; }
         public bool IsFollowParent { get; set; }
         private readonly List<OrganSarfasl> _organSarfasls = new();
         public bool IsDeleted { get; set; }

@@ -81,7 +81,7 @@ public class OrganQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, I
                    select new GetOrgansDropDownResponse()
                    {
                        Value = o.Id,
-                       Label = o.Title, 
+                       Label = o.Description, 
                    };
         return list.ToList();
     }

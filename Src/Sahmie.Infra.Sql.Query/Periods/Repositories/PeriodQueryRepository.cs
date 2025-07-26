@@ -375,15 +375,16 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     #endregion
 
     #region GetSarfaslsByOrganIdDropDownAsync
-    public async Task<List<GetSarfaslsByOrganIdDropDownResponse>> GetSarfaslsByOrganIdDropDownAsync(long SubPeriodId)
+    public async Task<List<GetSarfaslsByOrganIdDropDownResponse>> GetSarfaslsByOrganIdDropDownAsync(long organId)
     {
         var list = from s in _dbContext.Sarfasls
-                   join user in _dbContext.Users on s.ManagerUserId equals user.Id
-                   where !s.IsDeleted && s.SubPeriodId == SubPeriodId
+                   join o in _dbContext.Organs on s.OrganId equals o.Id
+                   //join user in _dbContext.Users on s.ManagerUserId equals user.Id
+                   where !s.IsDeleted && (organId == 0 || s.OrganId == organId)
                    select new GetSarfaslsByOrganIdDropDownResponse()
                    {
                        Value = s.Id,
-                       Label = s.Title,
+                       Label = organId == 0 ? string.Concat(s.Title, " - ", o.Description) : s.Title,
                    };
         return list.ToList();
     }
@@ -469,10 +470,14 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
 
         #region ReFactored
         var baseSarfasls = (from s in _dbContext.Sarfasls
-                            join sp in _dbContext.SubPeriods on s.SubPeriodId equals sp.Id
-                            join p in _dbContext.Periods on sp.PeriodId equals p.Id
-                            join o in _dbContext.Organs on s.OrganId equals o.Id
-                            join user in _dbContext.Users on s.ManagerUserId equals user.Id
+                            join subperiods in _dbContext.SubPeriods on s.SubPeriodId equals subperiods.Id into subp
+                            from sp in subp.DefaultIfEmpty()
+                            join periods in _dbContext.Periods on sp.PeriodId equals periods.Id into period
+                            from p in period.DefaultIfEmpty()
+                            join organs in _dbContext.Organs on s.OrganId equals organs.Id into organ
+                            from o in organ.DefaultIfEmpty()
+                            join users in _dbContext.Users on s.ManagerUserId equals users.Id into user
+                            from u in user.DefaultIfEmpty()
                             where !s.IsDeleted && !sp.IsDeleted && !p.IsDeleted && !o.IsDeleted
                                   && (query.Title == null || s.Title.Contains(query.Title))
                                   && (query.SubPeriodId == null || s.SubPeriodId == query.SubPeriodId)
@@ -487,10 +492,10 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                                 ManagerUser = new Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfasls.user
                                 {
                                     Id = s.ManagerUserId,
-                                    FirstName = user.FirstName,
-                                    LastName = user.LastName,
-                                    MobileNo = user.MobileNo,
-                                    NationalCode = user.NationalCode
+                                    FirstName = u.FirstName,
+                                    LastName = u.LastName,
+                                    MobileNo = u.MobileNo,
+                                    NationalCode = u.NationalCode
                                 },
                                 NotDispatchYears = s.NotDispatchYears,
                                 OrganId = s.OrganId,
@@ -503,7 +508,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                                 IsFollowParent = s.IsFollowParent,
                                 PeriodId = p.Id,
                                 PeriodTitle = p.Title
-                            }).ToList(); 
+                            }).ToList();
 
         var sarfaslIds = baseSarfasls.Select(s => s.Id).ToList();
 
@@ -575,7 +580,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                 sarfasl.SumRegisteredInKarevan = 0;
             }
         }
-         
+
         var result = new DataResult<List<GetSarfaslsResponse>>
         {
             TotalCount = baseSarfasls.Count,
@@ -643,13 +648,13 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
         foreach (var organSarfasl in organSarfasls)
         {
             var listSahmies = (from s in _dbContext.Sahmies
-                              join os in _dbContext.OrganSarfasls on s.OrganSarfalId equals os.Id
-                              where !os.IsDeleted && os.Id == organSarfasl.Id
-                              select new
-                              {
-                                  sahmieId = s.Id,
-                                  isRegisretedInkarevan = s.IsRegisteredInKarevan
-                              }).ToList();
+                               join os in _dbContext.OrganSarfasls on s.OrganSarfalId equals os.Id
+                               where !os.IsDeleted && os.Id == organSarfasl.Id
+                               select new
+                               {
+                                   sahmieId = s.Id,
+                                   isRegisretedInkarevan = s.IsRegisteredInKarevan
+                               }).ToList();
             organSarfasl.SumSahmiehRegistered = listSahmies.Count();
             organSarfasl.SumRegisteredInKarevan = listSahmies.Where(s => s.isRegisretedInkarevan).Count();
         }

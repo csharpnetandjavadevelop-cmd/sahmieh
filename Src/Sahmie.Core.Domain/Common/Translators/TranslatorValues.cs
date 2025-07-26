@@ -12,6 +12,7 @@
         public const string VALIDATION_ERROR_IS_REQUIRED = "{0} اجباری است.";
         public const string VALIDATION_ERROR_IS_DUPLICATED = "{0} تکراری است.";
         public const string VALIDATION_ERROR_NOT_FOUND = "{0} یافت نشد.";
+        public const string VALIDATION_ERROR_CANNOTDELETE_ENTITYFOUND = "{0} نمیتواند حذف شود. دارای {1} میباشد.";
         public const string VALIDATION_ERROR_MUST_BE_UNIQUE = "{0} باید یکتا باشد";
         public const string VALIDATION_ERROR_NOT_EXIST = "{0} وجود ندارد.";
         public const string VALIDATION_ERROR_MAX_LENGTH = "{0} باید حداکثر {1} کاراکتر باشد";
@@ -66,6 +67,7 @@
         public const string VALIDATION_ERROR_OrderToAllocateSahmieWithSanadApplicantMustCompleteInformationInSingleWindow = "جهت تخصیص سهمیه با سند، متقاضی می بایست در پنجره واحد، تکمیل اطلاعات نماید.";
         public const string VALIDATION_ERROR_InvalidInviteNumber = "شماره دعوت نامه اشتباه میباشد.";
         public const string VALIDATION_ERROR_SahmieHasSanad = "سهمیه دارای سند است.";
+        public const string VALIDATION_ERROR_SahmieIsRegisteredInKarevan = "سهمیه دارای ثبت نام در کاروان میباشد.";
         public const string FirstName = "نام";
         public const string LastName = "نام خانوادگی";
         public const string FatherName = "نام پدر";
@@ -106,6 +108,8 @@
         public const string SarfaslSahmiehCount = "تعداد سهمیه سرفصل";
 
         public const string VALIDATION_ERROR_OrganHasOrganSarfasl = "به این ارگان و استان سهمیه تخصیص داده شده";
+        public const string VALIDATION_ERROR_OrganCanNotDelete = "این ارگان قابل حذف نمیباشد";
+        public const string VALIDATION_ERROR_OrganSarfaslHasSahmie = "به این ارگان سرفصل سهمیه تخصیص داده شده";
 
 
         public const string PeriodId = "شناسه دوره";

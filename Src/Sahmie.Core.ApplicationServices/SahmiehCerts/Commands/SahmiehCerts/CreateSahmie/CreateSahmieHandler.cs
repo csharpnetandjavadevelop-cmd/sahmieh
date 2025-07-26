@@ -55,6 +55,16 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
             #region Check Is Valid For Create;
 
             var sarfasl = await _periodQueryRepository.GetSarfaslByIdAsync(request.SarfaslId);
+            var organSarfasl = await _periodQueryRepository.GetOrganSarfaslsAsync(new RequestResponse.Periods.Queries.OrganSarfasl.GetOrganSarfasls.GetOrganSarfaslsQuery()
+            {
+                OrganId = request.OrganId,
+                ProvinceId = request.ProvinceId,
+            });
+            if (organSarfasl.Data.Count() == 0)
+            {
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND], nameof(organSarfasl));
+                return Result(0, ApplicationServiceStatus.ValidationError);
+            }
             if ((TypeRegister)sarfasl.TypeRegistry == TypeRegister.WithoutSanad)
             {
 
@@ -96,7 +106,7 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
 
 
 
-            SahmieCreateParameter createParameter = new SahmieCreateParameter(request.PeriodId, request.SubPeriodId, request.SarfaslId, request.OrganSarfalId, request.NationalCode, request.FirstName
+            SahmieCreateParameter createParameter = new SahmieCreateParameter(sarfasl.PeriodId, sarfasl.SubPeriodId, request.SarfaslId, organSarfasl.Data.First().Id, request.NationalCode, request.FirstName
                 , request.LastName, request.FatherName, request.SanadNumber, request.Mobile, request.BirthDate, request.CityBirthPlaceId, request.CityDispatchId, request.PostalCode, request.Iban, request.Address, request.KargroupId, request.IsRegisteredInKarevan);
 
             DomainBusinessResult<SahmieCertificate> res = SahmieCertificate.Create(createParameter);

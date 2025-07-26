@@ -42,7 +42,7 @@ namespace Sahmie.Core.RequestResponse.Periods.Commands.Sarfasl.CreateSarfasl
            .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSarfaslCommand.SahmiehCount)]);
 
             RuleFor(q => q.ManagerUser.Id)
-           .NotEmpty()
+           .NotNull()
            .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSarfaslCommand.ManagerUser.Id)]);
 
             RuleFor(q => q.ManagerUser.FirstName)

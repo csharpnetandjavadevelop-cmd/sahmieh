@@ -5,5 +5,6 @@
                                      string LastName,
                                      string MobileNumber,
                                      long ManegmentPanelUserId,
-                                     long ProvinceId);
+                                     long ProvinceId,
+                                     long OrganId);
 }

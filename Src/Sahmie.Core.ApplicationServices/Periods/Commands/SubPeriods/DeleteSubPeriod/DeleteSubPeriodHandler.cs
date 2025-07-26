@@ -6,6 +6,8 @@ using Maad.Utilities.Services.Localizations;
 using Sahmie.Core.Contract.Periods.DomainServices.GetPeriodGraph;
 using Sahmie.Core.Contract.Periods.Commands;
 using Sahmie.Core.RequestResponse.Periods.Commands.SubPeriods.DeleteSubPeriod;
+using Sahmie.Core.Domain.Common.Translators;
+using Sahmie.Core.Domain.Periods.Entities;
 
 namespace Sahmie.Core.ApplicationServices.Periods.Commands.SubPeriods.DeleteSubPeriod;
 
@@ -44,7 +46,8 @@ public class DeleteSubPeriodHandler : CommandHandler<DeleteSubPeriodCommand>
         GetPeriodGraphInputModel getSubPeriodGraphModle = new()
         {
             Id = request.PeriodId,
-            IncludeSubPeriodsModel = new Contract.Periods.DomainServices.GetPeriodGraph.Model.IncludeSubPeriodsModel() { Id = request.Id }
+            IncludeSubPeriodsModel = new Contract.Periods.DomainServices.GetPeriodGraph.Model.IncludeSubPeriodsModel()
+            { Id = request.Id, IncludeSarfaslModel = new Contract.Periods.DomainServices.GetPeriodGraph.Model.IncludeSarfaslModel() { NeedAll = true } }
         };
         var periodResult = await _getSericeGraph.GetGraph(model: getSubPeriodGraphModle);
         if (!periodResult.IsSuccess)
@@ -59,7 +62,11 @@ public class DeleteSubPeriodHandler : CommandHandler<DeleteSubPeriodCommand>
         ArgumentNullException.ThrowIfNull(period);
         var subPeriod = period.SubPeriods.Where(c => c.Id == request.Id).SingleOrDefault();
         ArgumentNullException.ThrowIfNull(subPeriod);
-
+        if (subPeriod.Sarfasls.Count() > 0)
+        {
+            AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_CANNOTDELETE_ENTITYFOUND, nameof(subPeriod), nameof(subPeriod.Sarfasls)]);
+            return Result(ApplicationServiceStatus.ValidationError);
+        }
         subPeriod.Delete();
         #endregion
         _logger.Information("DeleteSubPeriodCommand :   {@response}  ", period);

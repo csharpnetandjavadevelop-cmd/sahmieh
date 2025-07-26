@@ -68,7 +68,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
             }
 
             OrganId = parameters.OrganId;
-            ProvinceId = parameters.ProvinceId;
+            //ProvinceId = parameters.ProvinceId;
             SahmiehCount = parameters.SahmiehCount;
             ManagerUserId = parameters.ManagerUserId;
 

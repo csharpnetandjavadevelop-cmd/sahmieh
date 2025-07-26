@@ -7,6 +7,8 @@ using Sahmie.Core.Contract.Periods.DomainServices.GetPeriodGraph;
 using Sahmie.Core.Contract.Periods.Commands;
 using Sahmie.Core.RequestResponse.Periods.Commands.SubPeriods.DeleteSubPeriod;
 using Sahmie.Core.RequestResponse.Periods.Commands.OrganSarfasl.DeleteOrganSarfasl;
+using Sahmie.Core.Contract.SahmiehCerts.Queries;
+using Sahmie.Core.Domain.Common.Translators;
 
 namespace Sahmie.Core.ApplicationServices.Periods.Commands.OrganSarfasl.DeleteOrganSarfasl;
 
@@ -14,19 +16,22 @@ public class DeleteOrganSarfaslHandler : CommandHandler<DeleteOrganSarfaslComman
 {
     #region DI & Ctor
     private static readonly ILogger _logger = Log.ForContext(typeof(DeleteOrganSarfaslHandler));
-    private readonly IGetPeriodGraph _getSericeGraph;
     private readonly IPeriodCommandRepository _commandRepository;
+    private readonly ISahmieQueryRepository _sahmieQueryRepository;
+    private readonly IGetPeriodGraph _getSericeGraph;
     private readonly ITranslator translator;
 
     public DeleteOrganSarfaslHandler(MaadServices maadServices,
                                      IGetPeriodGraph getServiceGraph,
                                      IPeriodCommandRepository commandRepository,
-                                     ITranslator translator)
+                                     ITranslator translator,
+                                     ISahmieQueryRepository sahmieQueryRepository)
         : base(maadServices)
     {
         _getSericeGraph = getServiceGraph;
         _commandRepository = commandRepository;
         this.translator = translator;
+        _sahmieQueryRepository = sahmieQueryRepository;
     }
 
     public override bool Equals(object? obj)
@@ -70,6 +75,12 @@ public class DeleteOrganSarfaslHandler : CommandHandler<DeleteOrganSarfaslComman
         var organSarfasl = sarfasl.OrganSarfasls.Where(organSarfasl => organSarfasl.Id == request.Id).SingleOrDefault();
         ArgumentNullException.ThrowIfNull(organSarfasl);
 
+        var sahmies = _sahmieQueryRepository.GetSahmiesAsync(new RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmies.GetSahmiesQuery() { OrganSarfaslId = organSarfasl.Id }).Result;
+        if (sahmies.Data.Count() > 0)
+        {
+            AddMessage(TranslatorKeys.VALIDATION_ERROR_OrganSarfaslHasSahmie);
+            return Result(ApplicationServiceStatus.ValidationError);
+        }
         organSarfasl.Delete();
         #endregion
         _logger.Information("DeleteOrganSarfaslCommand :   {@response}  ", period);

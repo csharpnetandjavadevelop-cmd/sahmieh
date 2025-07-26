@@ -33,7 +33,7 @@ public class SahmieQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     {
         var sahmies = await _dbContext.Sahmies
             .AsNoTracking()
-            //.Where(q => q.Deleted == false)
+            .Where(q => /*q.Deleted == false*/ (query.OrganSarfaslId == null || q.OrganSarfalId == query.OrganSarfaslId))
             .Select(q => new GetSahmiesResponse()
             {
                 Id = q.Id,

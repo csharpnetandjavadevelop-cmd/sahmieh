@@ -38,7 +38,7 @@ namespace Sahmie.Core.Contract.Periods.Queries
         Task<GetSarfaslByIdResponse> GetSarfaslByIdAsync(long id);
         Task<GetSarfaslByTitleResponse> GetSarfaslByTitleAsync(string title);
         Task<List<GetSarfaslsBySubPeriodIdResponse>> GetSarfaslsBySubPeriodIdAsync(long subPeriodId);
-        Task<List<GetSarfaslsByOrganIdDropDownResponse>> GetSarfaslsByOrganIdDropDownAsync(long subPeriodId);
+        Task<List<GetSarfaslsByOrganIdDropDownResponse>> GetSarfaslsByOrganIdDropDownAsync(long organId);
         Task<DataResult<List<GetSarfaslsResponse>>> GetSarfaslsAsync(GetSarfaslsQuery request);
         #endregion
 

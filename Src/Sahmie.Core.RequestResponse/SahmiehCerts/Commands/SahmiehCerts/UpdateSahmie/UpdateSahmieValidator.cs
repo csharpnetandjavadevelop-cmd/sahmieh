@@ -18,73 +18,73 @@ namespace Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.UpdateS
               .NotEmpty()
               .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateSahmieCommand.Id)]);
 
-            RuleFor(q => q.PeriodId)
-              .NotEmpty()
-              .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSahmieCommand.PeriodId)]);
+            //RuleFor(q => q.PeriodId)
+            //  .NotEmpty()
+            //  .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateSahmieCommand.PeriodId)]);
 
-            RuleFor(q => q.SubPeriodId)
-             .NotEmpty()
-             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSahmieCommand.SubPeriodId)]);
+            //RuleFor(q => q.SubPeriodId)
+            // .NotEmpty()
+            // .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateSahmieCommand.SubPeriodId)]);
 
             RuleFor(q => q.SarfaslId)
              .NotEmpty()
-             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSahmieCommand.SarfaslId)]);
+             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateSahmieCommand.SarfaslId)]);
 
-            RuleFor(q => q.OrganSarfalId)
-             .NotEmpty()
-             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSahmieCommand.OrganSarfalId)]);
+            //RuleFor(q => q.OrganSarfalId)
+            // .NotEmpty()
+            // .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateSahmieCommand.OrganSarfalId)]);
 
             RuleFor(q => q.Iban)
              .NotEmpty()
-             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSahmieCommand.Iban)]);
+             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateSahmieCommand.Iban)]);
 
             RuleFor(q => q.Address)
              .NotEmpty()
-             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSahmieCommand.Address)]);
+             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateSahmieCommand.Address)]);
 
             RuleFor(q => q.SanadNumber)
              .NotEmpty()
-             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSahmieCommand.SanadNumber)]);
+             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateSahmieCommand.SanadNumber)]);
 
             RuleFor(q => q.FatherName)
              .NotEmpty()
-             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSahmieCommand.FatherName)]);
+             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateSahmieCommand.FatherName)]);
 
             RuleFor(q => q.FirstName)
              .NotEmpty()
-             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSahmieCommand.FirstName)]);
+             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateSahmieCommand.FirstName)]);
 
             RuleFor(q => q.LastName)
              .NotEmpty()
-             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSahmieCommand.LastName)]);
+             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateSahmieCommand.LastName)]);
 
             RuleFor(q => q.PostalCode)
              .NotEmpty()
-             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSahmieCommand.PostalCode)]);
+             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateSahmieCommand.PostalCode)]);
 
             RuleFor(q => q.BirthDate)
              .NotEmpty()
-             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSahmieCommand.BirthDate)]);
+             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateSahmieCommand.BirthDate)]);
 
             RuleFor(q => q.CityDispatchId)
              .NotEmpty()
-             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSahmieCommand.CityDispatchId)]);
+             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateSahmieCommand.CityDispatchId)]);
 
             RuleFor(q => q.CityBirthPlaceId)
              .NotEmpty()
-             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSahmieCommand.CityBirthPlaceId)]);
+             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateSahmieCommand.CityBirthPlaceId)]);
 
             RuleFor(q => q.Mobile)
              .NotEmpty()
-             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSahmieCommand.Mobile)]);
+             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateSahmieCommand.Mobile)]);
 
             RuleFor(q => q.NationalCode)
              .NotEmpty()
-             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSahmieCommand.NationalCode)]);
+             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateSahmieCommand.NationalCode)]);
 
             RuleFor(q => q.IsRegisteredInKarevan)
              .NotNull()
-             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSahmieCommand.IsRegisteredInKarevan)]);
+             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateSahmieCommand.IsRegisteredInKarevan)]);
 
         }
     }

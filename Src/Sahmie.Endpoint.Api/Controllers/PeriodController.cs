@@ -61,7 +61,7 @@ namespace Sahmie.Endpoint.Api.Controllers
 
         [RoleRequirement("managementpanel, setad")]
         [HttpDelete("Deleteperiod")]
-        public async Task<IActionResult> Deleteperiod([FromQuery] DeletePeriodCommand request)
+        public async Task<IActionResult> Deleteperiod([FromBody] DeletePeriodCommand request)
           => await Delete(request);
         #endregion 
 
@@ -101,7 +101,7 @@ namespace Sahmie.Endpoint.Api.Controllers
 
         [RoleRequirement("ManagementPanel, setad")]
         [HttpDelete("DeleteSubPeriod")]
-        public async Task<IActionResult> DeleteSubPeriod([FromQuery] DeleteSubPeriodCommand request)
+        public async Task<IActionResult> DeleteSubPeriod([FromBody] DeleteSubPeriodCommand request)
           => await Delete(request);
         #endregion 
 
@@ -147,7 +147,7 @@ namespace Sahmie.Endpoint.Api.Controllers
 
         [RoleRequirement("ManagementPanel, setad")]
         [HttpDelete("DeleteSarfasl")]
-        public async Task<IActionResult> DeleteSarfasl([FromQuery] DeleteSarfaslCommand request)
+        public async Task<IActionResult> DeleteSarfasl([FromBody] DeleteSarfaslCommand request)
           => await Delete(request);
         #endregion
 
@@ -225,7 +225,7 @@ namespace Sahmie.Endpoint.Api.Controllers
 
         [RoleRequirement("ManagementPanel, setad")]
         [HttpDelete("DeleteOrganSarfasl")]
-        public async Task<IActionResult> DeleteOrganSarfasl([FromQuery] DeleteOrganSarfaslCommand request)
+        public async Task<IActionResult> DeleteOrganSarfasl([FromBody] DeleteOrganSarfaslCommand request)
           => await Delete(request);
         #endregion
 

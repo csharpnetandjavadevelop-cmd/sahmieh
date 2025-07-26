@@ -13,11 +13,11 @@ namespace Sahmie.Core.RequestResponse.Periods.Commands.OrganSarfasl.UpdateOrganS
            .GreaterThan(0)
            .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateOrganSarfaslCommand.Id)]);
 
-            RuleFor(q => q.ProvinceId)
-           .NotEmpty()
-           .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateOrganSarfaslCommand.ProvinceId)])
-           .GreaterThan(0)
-           .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateOrganSarfaslCommand.ProvinceId)]);
+           // RuleFor(q => q.ProvinceId)
+           //.NotEmpty()
+           //.WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateOrganSarfaslCommand.ProvinceId)])
+           //.GreaterThan(0)
+           //.WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateOrganSarfaslCommand.ProvinceId)]);
 
             RuleFor(q => q.SubPeriodId)
            .NotEmpty()
@@ -44,18 +44,18 @@ namespace Sahmie.Core.RequestResponse.Periods.Commands.OrganSarfasl.UpdateOrganS
            .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateOrganSarfaslCommand.SahmiehCount)]);
 
             RuleFor(q => q.ManagerUser.Id)
-           .NotEmpty()
+           .NotNull()
            .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateOrganSarfaslCommand.ManagerUser.Id)]);
 
             RuleFor(q => q.ManagerUser.MobileNo)
            .NotEmpty()
            .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateOrganSarfaslCommand.ManagerUser.MobileNo)]);
 
-            RuleFor(q => q.OrganId)
-           .NotEmpty()
-           .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateOrganSarfaslCommand.OrganId)])
-           .GreaterThan(0)
-           .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateOrganSarfaslCommand.OrganId)]);
+           // RuleFor(q => q.OrganId)
+           //.NotEmpty()
+           //.WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateOrganSarfaslCommand.OrganId)])
+           //.GreaterThan(0)
+           //.WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateOrganSarfaslCommand.OrganId)]);
 
         }
 

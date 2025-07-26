@@ -13,8 +13,8 @@ namespace Sahmie.Core.RequestResponse.Periods.Commands.OrganSarfasl.UpdateOrganS
         public long PeriodId { get; set; }
         public long SubPeriodId { get; set; }
         public long SarfaslId { get; set; }
-        public long OrganId { get; set; }
-        public long ProvinceId { get; set; }
+        //public long OrganId { get; set; }
+        //public long ProvinceId { get; set; }
         public int SahmiehCount { get; set; }
         public UpdateOrganSarfaslUser ManagerUser { get; set; }
     }

@@ -33,7 +33,7 @@ namespace Sahmie.Endpoint.Api.Controllers
 
         [RoleRequirement("ManagementPanel, setad")]
         [HttpDelete("DeleteOrgan")]
-        public async Task<IActionResult> DeleteOrgan([FromQuery] DeleteOrganCommand request)
+        public async Task<IActionResult> DeleteOrgan([FromBody] DeleteOrganCommand request)
           => await Delete(request);
         #endregion 
 

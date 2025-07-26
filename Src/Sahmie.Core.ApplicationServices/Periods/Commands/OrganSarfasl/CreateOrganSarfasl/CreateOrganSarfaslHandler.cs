@@ -153,11 +153,7 @@ IPeriodQueryRepository periodQueryRepository) : base(maadServices)
                     twoFactorEnabled = result.users.FirstOrDefault().twoFactorEnabled,
                     accessFailedCount = result.users.FirstOrDefault().accessFailedCount,
                     lockoutEnd = result.users.FirstOrDefault().lockoutEnd,
-                    id = result.users.FirstOrDefault().id,
-                    //name = res.users.FirstOrDefault()
-                    //family = "موذن",
-                    //father = "بابا",
-                    //nationalCode = res.users.FirstOrDefault().
+                    id = result.users.FirstOrDefault().id, 
                 };
 
                 var resultClaims = await sso.GetUserClaimsAsync(user.id);
@@ -197,7 +193,7 @@ IPeriodQueryRepository periodQueryRepository) : base(maadServices)
                             break;
                     }
                 }
-                UserCreateParameter createUserParameter = new UserCreateParameter(request.ManagerUser.NationalCode, request.ManagerUser.FirstName, request.ManagerUser.LastName, request.ManagerUser.MobileNo, 0, 0);
+                UserCreateParameter createUserParameter = new UserCreateParameter(request.ManagerUser.NationalCode, request.ManagerUser.FirstName, request.ManagerUser.LastName, request.ManagerUser.MobileNo, 0, request.ProvinceId, sarfasl_.OrganId);
 
                 DomainBusinessResult<User> res = User.Create(createUserParameter);
 
@@ -206,6 +202,9 @@ IPeriodQueryRepository periodQueryRepository) : base(maadServices)
                     AddMessage(translator[res.FirstError.Message], nameof(res.FirstError));
                     return Result(0, ApplicationServiceStatus.ValidationError);
                 }
+
+                res.Result.AssignRole(3);
+
                 _userCommandRepository.Insert(res.Result);
 
                 //else

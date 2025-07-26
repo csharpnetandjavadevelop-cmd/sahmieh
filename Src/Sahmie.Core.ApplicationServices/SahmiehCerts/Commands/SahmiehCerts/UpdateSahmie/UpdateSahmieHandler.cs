@@ -5,6 +5,7 @@ using Maad.Utilities.Services.Localizations;
 using Sahmie.Core.Contract.Organs.Commands;
 using Sahmie.Core.Contract.Organs.DomainServices.GetOrganGraph;
 using Sahmie.Core.Contract.Organs.Queries;
+using Sahmie.Core.Contract.Periods.Queries;
 using Sahmie.Core.Contract.SahmiehCerts.Commands;
 using Sahmie.Core.Contract.SahmiehCerts.DomainServices.GetSahmieGraph;
 using Sahmie.Core.Contract.SahmiehCerts.Queries;
@@ -21,17 +22,19 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Upd
     {
         #region DI & Ctor
         private static readonly ILogger _logger = Log.ForContext(typeof(UpdateSahmieHandler));
-        private readonly IGetSahmieGraph _getSahmieGraph;
+        private readonly IPeriodQueryRepository _periodQueryRepository;
         private readonly ISahmieCommandRepository _commandRepository;
         private readonly ISahmieQueryRepository _queryRepository;
+        private readonly IGetSahmieGraph _getSahmieGraph;
         private readonly ITranslator translator;
 
-        public UpdateSahmieHandler(MaadServices maadServices, IGetSahmieGraph getSahmieGraph, ISahmieCommandRepository commandRepository, ISahmieQueryRepository queryRepository, ITranslator translator) : base(maadServices)
+        public UpdateSahmieHandler(MaadServices maadServices, IGetSahmieGraph getSahmieGraph, ISahmieCommandRepository commandRepository, ISahmieQueryRepository queryRepository, ITranslator translator, IPeriodQueryRepository periodQueryRepository) : base(maadServices)
         {
             _getSahmieGraph = getSahmieGraph;
             _commandRepository = commandRepository;
             _queryRepository = queryRepository;
             this.translator = translator;
+            _periodQueryRepository = periodQueryRepository;
         }
 
         #endregion
@@ -74,7 +77,19 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Upd
 
             #endregion
 
-            SahmieUpdateParameter updateParameter = new SahmieUpdateParameter(request.Id, request.PeriodId, request.SubPeriodId, request.SarfaslId, request.OrganSarfalId, request.NationalCode, request.FirstName
+            var sarfasl = await _periodQueryRepository.GetSarfaslByIdAsync(request.SarfaslId);
+            var organSarfasl = await _periodQueryRepository.GetOrganSarfaslsAsync(new RequestResponse.Periods.Queries.OrganSarfasl.GetOrganSarfasls.GetOrganSarfaslsQuery()
+            {
+                OrganId = request.OrganId,
+                ProvinceId = request.ProvinceId,
+            });
+            if (organSarfasl.Data.Count() == 0)
+            {
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND], nameof(organSarfasl));
+                return Result(ApplicationServiceStatus.ValidationError);
+            }
+
+            SahmieUpdateParameter updateParameter = new SahmieUpdateParameter(request.Id, sarfasl.PeriodId, sarfasl.SubPeriodId, request.SarfaslId, organSarfasl.Data.First().Id, request.NationalCode, request.FirstName
                 , request.LastName, request.FatherName, request.SanadNumber, request.Mobile, request.BirthDate, request.CityBirthPlaceId, request.CityDispatchId, request.PostalCode, request.Iban, request.Address, request.KargroupId, request.IsRegisteredInKarevan);
             //Validate validate = new Validate();
 

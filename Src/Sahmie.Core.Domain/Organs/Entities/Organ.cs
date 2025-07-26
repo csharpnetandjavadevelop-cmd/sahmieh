@@ -16,6 +16,7 @@ namespace Sahmie.Core.Domain.Organs.Entities
         public bool IsWebService { get; private set; }
         public long ProvinceId { get; private set; }
         public bool IsDeleted { get; private set; }
+        public long TypeOrganId { get; private set; }
 
         private Organ() { }
         public Organ(OrganCreateParamter parameter)

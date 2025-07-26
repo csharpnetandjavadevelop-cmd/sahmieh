@@ -183,7 +183,7 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.OrganSarfasl.UpdateOr
                             break;
                     }
                 }
-                UserCreateParameter createUserParameter = new UserCreateParameter(request.ManagerUser.NationalCode, request.ManagerUser.FirstName, request.ManagerUser.LastName, request.ManagerUser.MobileNo, 0, 0);
+                UserCreateParameter createUserParameter = new UserCreateParameter(request.ManagerUser.NationalCode, request.ManagerUser.FirstName, request.ManagerUser.LastName, request.ManagerUser.MobileNo, 0, organSarfasl.ProvinceId, sarfasl.OrganId);
 
                 DomainBusinessResult<User> res = User.Create(createUserParameter);
 
@@ -192,6 +192,9 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.OrganSarfasl.UpdateOr
                     AddMessage(translator[res.FirstError.Message], nameof(res.FirstError));
                     return Result(ApplicationServiceStatus.ValidationError);
                 }
+
+                res.Result.AssignRole(3);
+
                 _userCommandRepository.Insert(res.Result);
 
                 //else
@@ -202,7 +205,7 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.OrganSarfasl.UpdateOr
 
             }
 
-            OrganSarfaslUpdateParameter updateParameter = new OrganSarfaslUpdateParameter(request.Id, request.PeriodId, request.SubPeriodId, request.OrganId, request.ProvinceId, request.SahmiehCount, request.ManagerUser.Id, request.SarfaslId);
+            OrganSarfaslUpdateParameter updateParameter = new OrganSarfaslUpdateParameter(request.Id, request.PeriodId, request.SubPeriodId, sarfasl.OrganId/*, request.ProvinceId*/, request.SahmiehCount, request.ManagerUser.Id, request.SarfaslId);
 
             var result_ = period.UpdateOrganSarfasl(updateParameter);
             if (!result_.IsSuccess)

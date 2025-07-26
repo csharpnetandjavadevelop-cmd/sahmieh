@@ -13,5 +13,8 @@
         public string ValidAudience { get; set; }
         public bool RequireExpirationTime { get; set; }
         public bool ValidateLifetime { get; set; }
+        public string Key { get; set; }
+        public int TokenTimeInMintue { get; set; }
+
     }
 }

@@ -134,7 +134,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
                 organSarfaslResult.AddError(TranslatorKeys.VALIDATION_ERROR_Not_MAX_VALUE, TranslatorKeys.OrganSarfaslSahmiehCount, TranslatorKeys.SarfaslSahmiehCount);
 
 
-            if (_organSarfasls.Any(a => a.OrganId == parameters.OrganId && a.ProvinceId == parameters.ProvinceId && a.Id != parameters.Id))
+            if (_organSarfasls.Any(a => a.OrganId == parameters.OrganId /*&& a.ProvinceId == parameters.ProvinceId*/ && a.Id != parameters.Id))
                 organSarfaslResult.AddError(TranslatorKeys.VALIDATION_ERROR_OrganHasOrganSarfasl);
 
 

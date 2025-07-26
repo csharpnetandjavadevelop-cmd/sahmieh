@@ -642,7 +642,11 @@ namespace Sahmie.Infra.Sql.Command.Migrations
 
                     b.Property<string>("Iban")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(26)
+                        .HasColumnType("nvarchar(26)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("IsRegisteredInKarevan")
                         .HasColumnType("bit");
@@ -787,6 +791,9 @@ namespace Sahmie.Infra.Sql.Command.Migrations
 
                     b.Property<DateTime?>("DeletedDateTime")
                         .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<string>("ModifiedByUserId")
                         .HasMaxLength(255)

@@ -7,6 +7,8 @@ using Sahmie.Core.Contract.Periods.DomainServices.GetPeriodGraph;
 using Sahmie.Core.Contract.Periods.Commands;
 using Sahmie.Core.RequestResponse.Periods.Commands.SubPeriods.DeleteSubPeriod;
 using Sahmie.Core.RequestResponse.Periods.Commands.Sarfasl.DeleteSarfasl;
+using Sahmie.Core.Domain.Common.Translators;
+using Sahmie.Core.Domain.Periods.Entities;
 
 namespace Sahmie.Core.ApplicationServices.Periods.Commands.Sarfasl.DeleteSarfasl;
 
@@ -46,7 +48,11 @@ public class DeleteSarfaslHandler : CommandHandler<DeleteSarfaslCommand>
         {
             Id = request.PeriodId,
             IncludeSubPeriodsModel = new Contract.Periods.DomainServices.GetPeriodGraph.Model.IncludeSubPeriodsModel()
-            { Id = request.SubPeriodId, IncludeSarfaslModel = new Contract.Periods.DomainServices.GetPeriodGraph.Model.IncludeSarfaslModel() { Id = request.Id } }
+            {
+                Id = request.SubPeriodId,
+                IncludeSarfaslModel = new Contract.Periods.DomainServices.GetPeriodGraph.Model.IncludeSarfaslModel()
+                { Id = request.Id, IncludeOrganSarfaslModel = new Contract.Periods.DomainServices.GetPeriodGraph.Model.IncludeOrganSarfaslModel() { NeedAll = true } }
+            }
         };
         var periodResult = await _getSericeGraph.GetGraph(model: getSubPeriodGraphModle);
         if (!periodResult.IsSuccess)
@@ -63,7 +69,11 @@ public class DeleteSarfaslHandler : CommandHandler<DeleteSarfaslCommand>
         ArgumentNullException.ThrowIfNull(subPeriod);
         var sarfasl = subPeriod.Sarfasls.Where(sarfasl => sarfasl.Id == request.Id).SingleOrDefault();
         ArgumentNullException.ThrowIfNull(sarfasl);
-
+        if (sarfasl.OrganSarfasls.Count() > 0)
+        {
+            AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_CANNOTDELETE_ENTITYFOUND, nameof(sarfasl), nameof(sarfasl.OrganSarfasls)]);
+            return Result(ApplicationServiceStatus.ValidationError);
+        }
         sarfasl.Delete();
         #endregion
         _logger.Information("DeleteSarfaslCommand :   {@response}  ", period);

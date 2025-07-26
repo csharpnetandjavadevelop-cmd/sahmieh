@@ -48,7 +48,7 @@ namespace Sahmie.Core.RequestResponse.Periods.Commands.Sarfasl.UpdateSarfasl
            .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateSarfaslCommand.SahmiehCount)]);
 
             RuleFor(q => q.ManagerUser.Id)
-           .NotEmpty()
+           .NotNull()
            .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateSarfaslCommand.ManagerUser.Id)]);
 
             RuleFor(q => q.ManagerUser.FirstName)

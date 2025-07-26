@@ -176,7 +176,7 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Sarfasl.UpdateSarfasl
                     }
                 }
 
-                UserCreateParameter createUserParameter = new UserCreateParameter(request.ManagerUser.NationalCode, request.ManagerUser.FirstName, request.ManagerUser.LastName, request.ManagerUser.MobileNo, 0, 0);
+                UserCreateParameter createUserParameter = new UserCreateParameter(request.ManagerUser.NationalCode, request.ManagerUser.FirstName, request.ManagerUser.LastName, request.ManagerUser.MobileNo, 0, 0, 0);
 
                 DomainBusinessResult<User> res = User.Create(createUserParameter);
 
@@ -185,6 +185,9 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Sarfasl.UpdateSarfasl
                     AddMessage(translator[res.FirstError.Message], nameof(res.FirstError));
                     return Result(ApplicationServiceStatus.ValidationError);
                 }
+
+                res.Result.AssignRole(2);
+
                 _userCommandRepository.Insert(res.Result);
 
                 //else

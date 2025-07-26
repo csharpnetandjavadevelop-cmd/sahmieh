@@ -30,6 +30,7 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Entities
         public string Address { get; private set; }
         public bool IsRegisteredInKarevan { get; private set; }
         public long? KargroupId { get; private set; }
+        public bool IsDeleted { get; private set; }
 
         public SahmieCertificate(SahmieCreateParameter parameters)
         {
@@ -51,6 +52,7 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Entities
             Address = parameters.Address;
             IsRegisteredInKarevan = parameters.IsRegisteredInKarevan;
             KargroupId = parameters.KargroupId;
+            IsDeleted = false;
         }
         private SahmieCertificate() { }
 
@@ -152,6 +154,11 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Entities
             Address = parameters.Address;
             IsRegisteredInKarevan = parameters.IsRegisteredInKarevan;
             KargroupId = parameters.KargroupId;
+        }
+
+        public void Delete()
+        {
+            IsDeleted = true;
         }
     }
 }

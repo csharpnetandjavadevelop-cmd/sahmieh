@@ -77,7 +77,7 @@ namespace Sahmie.Core.ApplicationServices.Users.Commands.Users.CreateUser
             #endregion
 
             #region Check Is Valid For Create;
-            UserCreateParameter createParameter = new UserCreateParameter(request.NationalCode, request.FullName.FirstName, request.FullName.LastName, request.MobileNo.Value, request.ManegmentPanelUserId, request.ProvinceId);
+            UserCreateParameter createParameter = new UserCreateParameter(request.NationalCode, request.FullName.FirstName, request.FullName.LastName, request.MobileNo.Value, request.ManegmentPanelUserId, request.ProvinceId,0);
 
             DomainBusinessResult<User> res = User.Create(createParameter);
 

@@ -146,7 +146,7 @@ IConfiguration configuration) : base(maadServices)
                     switch (claim.claimType.ToLower())
                     {
                         case "firstname":
-                            if (request.ManagerUser.FirstName.Trim().Replace(" ","").ToYekeArabic() != claim.claimValue.ToYekeArabic())
+                            if (request.ManagerUser.FirstName.Trim().Replace(" ", "").ToYekeArabic() != claim.claimValue.ToYekeArabic())
                             {
                                 AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_REQUEST, nameof(request.ManagerUser.FirstName)]);
                                 return Result(0, ApplicationServiceStatus.ValidationError);
@@ -172,7 +172,7 @@ IConfiguration configuration) : base(maadServices)
                 }
 
 
-                UserCreateParameter createUserParameter = new UserCreateParameter(request.ManagerUser.NationalCode, request.ManagerUser.FirstName, request.ManagerUser.LastName, request.ManagerUser.MobileNo, 0, 0);
+                UserCreateParameter createUserParameter = new UserCreateParameter(request.ManagerUser.NationalCode, request.ManagerUser.FirstName, request.ManagerUser.LastName, request.ManagerUser.MobileNo, 0, 0, 0);
 
                 DomainBusinessResult<User> res = User.Create(createUserParameter);
 
@@ -181,6 +181,9 @@ IConfiguration configuration) : base(maadServices)
                     AddMessage(translator[res.FirstError.Message], nameof(res.FirstError));
                     return Result(0, ApplicationServiceStatus.ValidationError);
                 }
+
+                res.Result.AssignRole(2);
+
                 _userCommandRepository.Insert(res.Result);
 
                 //else

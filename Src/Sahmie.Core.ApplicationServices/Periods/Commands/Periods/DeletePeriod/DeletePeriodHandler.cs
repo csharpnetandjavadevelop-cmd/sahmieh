@@ -7,6 +7,8 @@ using Sahmie.Core.Contract.Periods.DomainServices.GetPeriodGraph;
 using Sahmie.Core.Contract.Periods.Commands;
 using Sahmie.Core.RequestResponse.Periods.Commands.SubPeriods.DeleteSubPeriod;
 using Sahmie.Core.RequestResponse.Periods.Commands.Periods.DeletePeriod;
+using Sahmie.Core.Domain.Common.Translators;
+using Sahmie.Core.Domain.Periods.Entities;
 
 namespace Sahmie.Core.ApplicationServices.Periods.Commands.Periods.DeletePeriod;
 
@@ -44,7 +46,8 @@ public class DeletePeriodHandler : CommandHandler<DeletePeriodCommand>
         #region Get SubPeriod Graph
         GetPeriodGraphInputModel getPeriodGraphModle = new()
         {
-            Id = request.Id
+            Id = request.Id,
+            IncludeSubPeriodsModel = new Contract.Periods.DomainServices.GetPeriodGraph.Model.IncludeSubPeriodsModel() { NeedAll = true }
         };
         var periodResult = await _getPeriodGraph.GetGraph(model: getPeriodGraphModle);
         if (!periodResult.IsSuccess)
@@ -57,6 +60,11 @@ public class DeletePeriodHandler : CommandHandler<DeletePeriodCommand>
         }
         var period = periodResult.Result;
         ArgumentNullException.ThrowIfNull(period);
+        if (period.SubPeriods.Count() > 0)
+        {
+            AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_CANNOTDELETE_ENTITYFOUND, nameof(Period), nameof(period.SubPeriods)]);
+            return Result(ApplicationServiceStatus.ValidationError);
+        }
 
         period.Delete();
         #endregion

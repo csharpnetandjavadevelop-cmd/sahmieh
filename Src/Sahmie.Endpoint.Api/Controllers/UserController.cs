@@ -74,6 +74,7 @@ namespace Sahmie.Endpoint.Api.Controllers
             }
             ssoClaim.Add(nati);
 
+            var jwtToken = TokenService.GenerateJWT(claims.Id == null ? claims.Claims.SingleOrDefault(x => x.Type == "sub").Value : claims.Id, ssoClaim, _configuration);
 
             if (natioalId != "")
             {
@@ -100,9 +101,7 @@ namespace Sahmie.Endpoint.Api.Controllers
                 }
             }
 
-
-
-            var jwtToken = TokenService.Generate(claims.Id == null ? claims.Claims.SingleOrDefault(x => x.Type == "sub").Value : claims.Id, ssoClaim, _configuration);
+            var newToken = TokenService.GenerateJWTSettings(claims.Id == null ? claims.Claims.SingleOrDefault(x => x.Type == "sub").Value : claims.Id, ssoClaim, _configuration);
 
 
             var tokenRoles = claims.Claims.Where(claim => claim.Type.Equals("role")).Select(x => x.Value.Trim().ToLower()).ToList();
@@ -117,7 +116,7 @@ namespace Sahmie.Endpoint.Api.Controllers
 
             var Result = new LoginResult
             {
-                tokenMangement = token,
+                tokenMangement = newToken,
                 tokenBasic = jwtToken
 
             };

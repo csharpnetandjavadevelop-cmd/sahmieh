@@ -24,7 +24,7 @@ namespace Sahmie.Shared.Services
             _userQueryRepository = userQueryRepository;
         }
 
-        public static string Generate(string userId, IList<Claim> claims, IConfiguration configuration)
+        public static string GenerateJWT(string userId, IList<Claim> claims, IConfiguration configuration)
         {
             var jwt = configuration.GetSection(nameof(Jwt)).Get<Jwt>();
             var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key));
@@ -33,6 +33,22 @@ namespace Sahmie.Shared.Services
             //Create Security Token object by giving required parameters    
             var token = new JwtSecurityToken(jwt.Issuer,
                 jwt.Audience,
+                claims,
+                expires: DateTime.Now.AddMinutes(jwt.TokenTimeInMintue),
+                signingCredentials: credentials);
+
+            return new JwtSecurityTokenHandler().WriteToken(token);
+        }
+
+        public static string GenerateJWTSettings(string userId, IList<Claim> claims, IConfiguration configuration)
+        {
+            var jwt = configuration.GetSection(nameof(JwtSettings)).Get<JwtSettings>();
+            var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key));
+            var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
+            claims.Add(new Claim("UserId", userId));
+            //Create Security Token object by giving required parameters    
+            var token = new JwtSecurityToken(jwt.ValidIssuer,
+                jwt.ValidAudience,
                 claims,
                 expires: DateTime.Now.AddMinutes(jwt.TokenTimeInMintue),
                 signingCredentials: credentials);

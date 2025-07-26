@@ -38,7 +38,7 @@ namespace Sahmie.Core.RequestResponse.Periods.Commands.OrganSarfasl.CreateOrganS
            .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateOrganSarfaslCommand.SahmiehCount)]);
 
             RuleFor(q => q.ManagerUser.Id)
-           .NotEmpty()
+           .NotNull()
            .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateOrganSarfaslCommand.ManagerUser.Id)]);
 
             RuleFor(q => q.ManagerUser.MobileNo)

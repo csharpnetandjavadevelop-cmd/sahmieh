@@ -25,13 +25,15 @@ namespace Sahmie.Core.Domain.Users.Entities
                      FullName fullName,
                      Mobile mobileNo,
                      long manegmentPanelUserId,
-                     long provinceId)
+                     long provinceId,
+                     long organId)
         {
             NationalCode = nationalCode;
             FullName = fullName;
             MobileNo = mobileNo;
             ManegmentPanelUserId = manegmentPanelUserId;
             ProvinceId = provinceId;
+            OrganId = organId;
         }
 
         private User()
@@ -60,18 +62,20 @@ namespace Sahmie.Core.Domain.Users.Entities
 
             var mobile = new Mobile(parameters.MobileNumber);
 
-            businessResult.Result = new User(NationalCode.FromString(parameters.NationalCode), FullName.FromString(parameters.FirstName, parameters.LastName), mobile, parameters.ManegmentPanelUserId, parameters.ProvinceId);
+            businessResult.Result = new User(NationalCode.FromString(parameters.NationalCode), FullName.FromString(parameters.FirstName, parameters.LastName), mobile, parameters.ManegmentPanelUserId, parameters.ProvinceId, parameters.OrganId);
             return businessResult;
         }
 
         public DomainBusinessResult<UsersInRole> AssignRole(long roleId)
         {
             DomainBusinessResult<UsersInRole> businessResult = new();
-            if (_roles.Any(r => r.RoleId == roleId))
+            if (_roles.Any(r => r.RoleId == roleId && !r.IsDeleted))
             {
                 businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_UserHasThisRole);
                 return businessResult;
             }
+
+            foreach (var role in _roles.Where(r => !r.IsDeleted)) { role.Delete(); }
 
             var userRole = UsersInRole.Create(Id, roleId);
 

@@ -12,6 +12,7 @@
         public const string VALIDATION_ERROR_IS_REQUIRED = nameof(VALIDATION_ERROR_IS_REQUIRED);
         public const string VALIDATION_ERROR_IS_DUPLICATED = nameof(VALIDATION_ERROR_IS_DUPLICATED);
         public const string VALIDATION_ERROR_NOT_FOUND = nameof(VALIDATION_ERROR_NOT_FOUND);
+        public const string VALIDATION_ERROR_CANNOTDELETE_ENTITYFOUND = nameof(VALIDATION_ERROR_CANNOTDELETE_ENTITYFOUND);
         public const string VALIDATION_ERROR_MUST_BE_UNIQUE = nameof(VALIDATION_ERROR_MUST_BE_UNIQUE);
         public const string VALIDATION_ERROR_NOT_EXIST = nameof(VALIDATION_ERROR_NOT_EXIST);
         public const string VALIDATION_ERROR_MAX_LENGTH = nameof(VALIDATION_ERROR_MAX_LENGTH);
@@ -65,6 +66,7 @@
         public const string VALIDATION_ERROR_OrderToAllocateSahmieWithSanadApplicantMustCompleteInformationInSingleWindow = nameof(VALIDATION_ERROR_OrderToAllocateSahmieWithSanadApplicantMustCompleteInformationInSingleWindow);
         public const string VALIDATION_ERROR_InvalidInviteNumber = nameof(VALIDATION_ERROR_InvalidInviteNumber);
         public const string VALIDATION_ERROR_SahmieHasSanad = nameof(VALIDATION_ERROR_SahmieHasSanad);
+        public const string VALIDATION_ERROR_SahmieIsRegisteredInKarevan = nameof(VALIDATION_ERROR_SahmieIsRegisteredInKarevan);
         public const string FirstName = nameof(FirstName);
         public const string LastName = nameof(LastName);
         public const string FatherName = nameof(FatherName);
@@ -106,6 +108,8 @@
         public const string SarfaslSahmiehCount = nameof(SarfaslSahmiehCount);
 
         public const string VALIDATION_ERROR_OrganHasOrganSarfasl = nameof(VALIDATION_ERROR_OrganHasOrganSarfasl);
+        public const string VALIDATION_ERROR_OrganCanNotDelete = nameof(VALIDATION_ERROR_OrganCanNotDelete);
+        public const string VALIDATION_ERROR_OrganSarfaslHasSahmie = nameof(VALIDATION_ERROR_OrganSarfaslHasSahmie);
 
         public const string PeriodId = nameof(PeriodId);
         public const string PeriodFromDate = nameof(PeriodFromDate);

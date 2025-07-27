@@ -13,9 +13,10 @@ namespace Sahmie.Core.RequestResponse.Users.Commands.Users.CreateUser
 {
     public class CreateUserCommand : ICommand<long>
     {
-        public NationalCode NationalCode { get; set; }
-        public FullName FullName { get; set; }
-        public Mobile MobileNo { get; set; }
+        public string NationalCode { get; set; }
+        public string FirstName { get; set; }
+        public string LastName { get; set; }
+        public string MobileNo { get; set; }
         public long ManegmentPanelUserId { get; set; }
         public long ProvinceId { get; set; }
         public long OrganId { get; set; }

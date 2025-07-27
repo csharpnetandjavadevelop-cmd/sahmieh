@@ -5,6 +5,7 @@ using Maad.Utilities.Services.Localizations;
 using Sahmie.Core.Contract.Periods.Commands;
 using Sahmie.Core.Contract.Periods.DomainServices.GetPeriodGraph;
 using Sahmie.Core.Contract.Periods.Queries;
+using Sahmie.Core.Domain.Common.Translators;
 using Sahmie.Core.Domain.Periods.Entities;
 using Sahmie.Core.Domain.Periods.Parameters;
 using Sahmie.Core.RequestResponse.Periods.Commands.SubPeriods.UpdateSubPeriod;
@@ -19,15 +20,15 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.SubPeriods.UpdateSubP
         private readonly IGetPeriodGraph _getServiceGraph;
         private readonly IPeriodCommandRepository _commandRepository;
         private readonly IPeriodQueryRepository _serviceQueryRepository;
-        //private readonly ITranslator translator;
+        private readonly ITranslator translator;
 
         public UpdateSubPeriodHandler(MaadServices maadServices, IGetPeriodGraph getServiceGraph
-            , IPeriodCommandRepository commandRepository, IPeriodQueryRepository serviceQueryRepository) : base(maadServices)
+            , IPeriodCommandRepository commandRepository, IPeriodQueryRepository serviceQueryRepository, ITranslator translator) : base(maadServices)
         {
             _getServiceGraph = getServiceGraph;
             _commandRepository = commandRepository;
             _serviceQueryRepository = serviceQueryRepository;
-            //this.translator = translator;
+            this.translator = translator;
         }
 
         #endregion
@@ -54,7 +55,11 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.SubPeriods.UpdateSubP
             }
 
             var period = periodResult.Result;
-            ArgumentNullException.ThrowIfNull(period);
+            if (period == null)
+            {
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.Period]);
+                return Result(ApplicationServiceStatus.ValidationError);
+            }
 
             #endregion
 

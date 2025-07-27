@@ -64,11 +64,23 @@ public class DeleteSarfaslHandler : CommandHandler<DeleteSarfaslCommand>
             return Result(ApplicationServiceStatus.ValidationError);
         }
         var period = periodResult.Result;
-        ArgumentNullException.ThrowIfNull(period);
+        if (period == null)
+        {
+            AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.Period]);
+            return Result(ApplicationServiceStatus.ValidationError);
+        }
         var subPeriod = period.SubPeriods.Where(c => c.Id == request.SubPeriodId).SingleOrDefault();
-        ArgumentNullException.ThrowIfNull(subPeriod);
+        if (subPeriod == null)
+        {
+            AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.SubPeriod]);
+            return Result(ApplicationServiceStatus.ValidationError);
+        }
         var sarfasl = subPeriod.Sarfasls.Where(sarfasl => sarfasl.Id == request.Id).SingleOrDefault();
-        ArgumentNullException.ThrowIfNull(sarfasl);
+        if (sarfasl == null)
+        {
+            AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.Sarfasl]);
+            return Result(ApplicationServiceStatus.ValidationError);
+        }
         if (sarfasl.OrganSarfasls.Count() > 0)
         {
             AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_CANNOTDELETE_ENTITYFOUND, nameof(sarfasl), nameof(sarfasl.OrganSarfasls)]);

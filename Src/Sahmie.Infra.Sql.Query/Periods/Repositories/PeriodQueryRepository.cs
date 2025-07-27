@@ -375,16 +375,16 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     #endregion
 
     #region GetSarfaslsByOrganIdDropDownAsync
-    public async Task<List<GetSarfaslsByOrganIdDropDownResponse>> GetSarfaslsByOrganIdDropDownAsync(long organId)
+    public async Task<List<GetSarfaslsByOrganIdDropDownResponse>> GetSarfaslsByOrganIdDropDownAsync(GetSarfaslsByOrganIdDropDownQuery query)
     {
         var list = from s in _dbContext.Sarfasls
                    join o in _dbContext.Organs on s.OrganId equals o.Id
                    //join user in _dbContext.Users on s.ManagerUserId equals user.Id
-                   where !s.IsDeleted && (organId == 0 || s.OrganId == organId)
+                   where !s.IsDeleted && (query.OrganId == 0 || s.OrganId == query.OrganId) && (query.ProvinceId == 0 || o.ProvinceId == query.ProvinceId)
                    select new GetSarfaslsByOrganIdDropDownResponse()
                    {
                        Value = s.Id,
-                       Label = organId == 0 ? string.Concat(s.Title, " - ", o.Description) : s.Title,
+                       Label = query.OrganId == 0 ? string.Concat(s.Title, " - ", o.Description) : s.Title,
                    };
         return list.ToList();
     }
@@ -604,6 +604,8 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     public async Task<GetOrganSarfaslByIdResponse> GetOrganSarfaslByIdAsync(long id)
     {
         var OrganSarfasl = from os in _dbContext.OrganSarfasls
+                           join s in _dbContext.Sarfasls on os.SarfaslId equals s.Id
+                           join sp in _dbContext.SubPeriods on s.SubPeriodId equals sp.Id
                            join p in _dbContext.Provinces on os.ProvinceId equals p.Id
                            join o in _dbContext.Organs on os.OrganId equals o.Id
                            join user in _dbContext.Users on os.ManagerUserId equals user.Id
@@ -611,6 +613,8 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                            select new GetOrganSarfaslByIdResponse()
                            {
                                OrganId = os.OrganId,
+                               PeriodId = sp.PeriodId,
+                               SubPeriodId = sp.Id,
                                ProvinceId = os.ProvinceId,
                                SahmiehCount = os.SahmiehCount,
                                ManagerUser = new getOrganSarfaslUser()
@@ -628,27 +632,32 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     #region GetOrganSarfaslsAsync
     public async Task<DataResult<List<GetOrganSarfaslsResponse>>> GetOrganSarfaslsAsync(GetOrganSarfaslsQuery query)
     {
-        var organSarfasls = await _dbContext.OrganSarfasls
-            .AsNoTracking()
-            .Where(q => !q.IsDeleted && q.OrganId == query.OrganId
-                    && (query.SarfaslId == null || q.SarfaslId == query.SarfaslId)
-                    && (query.ProvinceId == null || q.ProvinceId == query.ProvinceId))
-            .Select(q => new GetOrganSarfaslsResponse()
-            {
-                Id = q.Id,
-                OrganId = q.OrganId,
-                ProvinceId = q.ProvinceId,
-                SahmiehCount = q.SahmiehCount,
-                ManagerUserId = q.ManagerUserId,
-                SarfaslId = q.ManagerUserId
-            })
+        var organSarfasls = await (from os in _dbContext.OrganSarfasls
+                                   join o in _dbContext.Organs on os.OrganId equals o.Id
+                                   join p in _dbContext.Provinces on os.ProvinceId equals p.Id
+                                   join s in _dbContext.Sarfasls on os.SarfaslId equals s.Id
+                                   where (!os.IsDeleted && os.OrganId == query.OrganId
+                                          && (query.SarfaslId == null || os.SarfaslId == query.SarfaslId)
+                                          && (query.ProvinceId == null || os.ProvinceId == query.ProvinceId))
+                                   select new GetOrganSarfaslsResponse()
+                                   {
+                                       Id = os.Id,
+                                       OrganId = os.OrganId,
+                                       OrganTitle = o.Title,
+                                       ProvinceId = os.ProvinceId,
+                                       ProvinceTitle = p.Title,
+                                       SahmiehCount = os.SahmiehCount,
+                                       ManagerUserId = os.ManagerUserId,
+                                       SarfaslId = os.SarfaslId,
+                                       SarfaslTitle = s.Title,
+                                   })
             .ToListAsync();
 
 
         foreach (var organSarfasl in organSarfasls)
         {
             var listSahmies = (from s in _dbContext.Sahmies
-                               join os in _dbContext.OrganSarfasls on s.OrganSarfalId equals os.Id
+                               join os in _dbContext.OrganSarfasls on s.OrganSarfaslId equals os.Id
                                where !os.IsDeleted && os.Id == organSarfasl.Id
                                select new
                                {

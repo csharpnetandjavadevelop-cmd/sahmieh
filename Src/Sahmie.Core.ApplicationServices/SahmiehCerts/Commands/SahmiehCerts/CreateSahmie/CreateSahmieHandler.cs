@@ -14,6 +14,12 @@ using Serilog;
 //using SingelWindow.GrpcService.protos.ExternalApi;
 using Sahmie.Core.Contract.Periods.Queries;
 using Sahmie.Core.Domain.Periods.Enums;
+using SingleWindow.ExternalApiGrpcClientService.ExternalApi.BankMelli.Interface;
+using SingelWindow.ExternalApiGrpcClientService.ExternalApi.BankMellat.Interface;
+using SingelWindow.GrpcService.protos.ExternalApi;
+using Grpc.Core;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
+using SingelWindow.ExternalApiGrpcClientService.ExternalApi.Interface;
 //using SingelWindow.ExternalApiGrpcClientService.ExternalApi.BankMellat.Interface;
 
 namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.CreateSahmie
@@ -24,16 +30,20 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
         private readonly IPeriodQueryRepository _periodQueryRepository;
         private readonly ISahmieCommandRepository _commandRepository;
         private readonly ISahmieQueryRepository _queryRepository;
-        //private readonly IDispatchMelliRepositry _dispatchMelliRepositry;
-        //private readonly IBankingserviserOmereMellatRepository _paydariMellatRepository;
+        private readonly IDispatchMelliRepositry _dispatchMelliRepositry;
+        private readonly IBankingserviserOmereMellatRepository _paydariMellatRepository;
+        private readonly IServiceExternalRepository _serviceExternalRepository;
         private readonly ITranslator translator;
 
-        public CreateSahmieHandler(MaadServices maadServices, ISahmieCommandRepository commandRepository, ISahmieQueryRepository queryRepository, ITranslator translator, IPeriodQueryRepository periodQueryRepository) : base(maadServices)
+        public CreateSahmieHandler(MaadServices maadServices, ISahmieCommandRepository commandRepository, ISahmieQueryRepository queryRepository, ITranslator translator, IPeriodQueryRepository periodQueryRepository, IBankingserviserOmereMellatRepository paydariMellatRepository, IDispatchMelliRepositry dispatchMelliRepositry, IServiceExternalRepository serviceExternalRepository) : base(maadServices)
         {
             _commandRepository = commandRepository;
             _queryRepository = queryRepository;
             this.translator = translator;
             _periodQueryRepository = periodQueryRepository;
+            _paydariMellatRepository = paydariMellatRepository;
+            _dispatchMelliRepositry = dispatchMelliRepositry;
+            _serviceExternalRepository = serviceExternalRepository;
         }
 
         public override async Task<CommandResult<long>> Handle(CreateSahmieCommand request)
@@ -49,6 +59,30 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
             //    AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_MUST_BE_UNIQUE, nameof(request.Title)]);
             //    return Result(0, ApplicationServiceStatus.ValidationError);
             //}
+
+            #endregion
+
+            #region Check PostalCode in ExternalApi
+
+            GetPostalCodeResponse postalCodeResponse = new();
+            try
+            {
+                _logger.Information("CreateSahmieCommand serviceExternalRepository GetPostalCode postalcode : {@command.PostalCode}  ", request.PostalCode);
+                postalCodeResponse = await _serviceExternalRepository.GetPostalCode(new() { PostalCode = request.PostalCode });
+                _logger.Information("CreateSahmieCommand serviceExternalRepository GetPostalCode Response : {@postalCodeResponse}  ", postalCodeResponse);
+            }
+            catch (RpcException rpcEx)
+            {
+                _logger.Error("CreateSahmieCommand serviceExternalRepository GetPostalCode RpcException : {@rpcEx}  ", rpcEx);
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.PostalCode], rpcEx.Message);
+                return result;
+            }
+            if (string.IsNullOrWhiteSpace(postalCodeResponse.Address))
+            {
+                _logger.Error("CreateSahmieCommand serviceExternalRepository GetPostalCode Invalid Result : {@postalCodeResponse}  ", postalCodeResponse);
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.PostalCode]);
+                return result;
+            }
 
             #endregion
 
@@ -68,38 +102,45 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
             if ((TypeRegister)sarfasl.TypeRegistry == TypeRegister.WithoutSanad)
             {
 
-                //var inquiryMellatRequest = new HajRegInqueryMellatGrpcRequest
-                //{
-                //    NationalCode = request.NationalCode,
-                //};
+                var inquiryMellatRequest = new HajRegInqueryMellatGrpcRequest
+                {
+                    NationalCode = request.NationalCode,
+                };
 
-                //_logger.Debug("GetSanad paydariMellatRepository HajRegInqueryMellat request :  {@inquiryMellatRequest}  ", inquiryMellatRequest);
+                _logger.Debug("GetSanad paydariMellatRepository HajRegInqueryMellat request :  {@inquiryMellatRequest}  ", inquiryMellatRequest);
 
-                //var inquiryMellatResponse = await _paydariMellatRepository.HajRegInqueryMellat(inquiryMellatRequest);
-                //foreach (var item in inquiryMellatResponse.HajRegResult)
-                //{
-                //    if (item.SettleDate != 0)
-                //    {
-                //        AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_ZaerHasSanad]);
-                //        return Result(0, ApplicationServiceStatus.ValidationError);
-                //    }
-                //}
+                var inquiryMellatResponse = await _paydariMellatRepository.HajRegInqueryMellat(inquiryMellatRequest);
+                foreach (var item in inquiryMellatResponse.HajRegResult)
+                {
+                    if (item.SettleDate != 0)
+                    {
+                        AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_ZaerHasSanad]);
+                        return Result(0, ApplicationServiceStatus.ValidationError);
+                    }
+                }
 
-                //var responseInquiryMelli = await _dispatchMelliRepositry.Inquiry(new()
-                //{
-                //    MeliCode = request.NationalCode,
-                //});
+                var responseInquiryMelli = await _dispatchMelliRepositry.Inquiry(new()
+                {
+                    MeliCode = request.NationalCode,
+                });
 
-                //_logger.Debug("GetSanad dispatchMelliRepositry Inquiry :  {@responseInquiryMelli}  ", responseInquiryMelli);
+                _logger.Debug("GetSanad dispatchMelliRepositry Inquiry :  {@responseInquiryMelli}  ", responseInquiryMelli);
 
-                //foreach (var item in responseInquiryMelli.SanadMellies)
-                //{
-                //    if (item.ZaerStatus == "70")
-                //    {
-                //        AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_ZaerHasSanad]);
-                //        return Result(0, ApplicationServiceStatus.ValidationError);
-                //    }
-                //}
+                foreach (var item in responseInquiryMelli.SanadMellies)
+                {
+                    if (item.ZaerStatus == "70")
+                    {
+                        AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_ZaerHasSanad]);
+                        return Result(0, ApplicationServiceStatus.ValidationError);
+                    }
+                }
+            }
+            else
+            {
+                if (request.SanadNumber > 0)
+                {
+
+                }
             }
 
 
@@ -107,7 +148,7 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
 
 
             SahmieCreateParameter createParameter = new SahmieCreateParameter(sarfasl.PeriodId, sarfasl.SubPeriodId, request.SarfaslId, organSarfasl.Data.First().Id, request.NationalCode, request.FirstName
-                , request.LastName, request.FatherName, request.SanadNumber, request.Mobile, request.BirthDate, request.CityBirthPlaceId, request.CityDispatchId, request.PostalCode, request.Iban, request.Address, request.KargroupId, request.IsRegisteredInKarevan);
+                , request.LastName, request.FatherName, request.SanadNumber, request.Mobile, request.BirthDate, request.CityBirthPlaceId, request.CityDispatchId, request.PostalCode, request.Iban, postalCodeResponse.Address, request.KargroupId);
 
             DomainBusinessResult<SahmieCertificate> res = SahmieCertificate.Create(createParameter);
 

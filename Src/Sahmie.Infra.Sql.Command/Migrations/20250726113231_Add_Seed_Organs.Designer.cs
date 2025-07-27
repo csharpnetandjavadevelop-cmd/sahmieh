@@ -12,8 +12,8 @@ using Sahmie.Infra.Sql.Command.Common;
 namespace Sahmie.Infra.Sql.Command.Migrations
 {
     [DbContext(typeof(SahmieCommandDbContext))]
-    [Migration("20250715144311_Add_Seed")]
-    partial class Add_Seed
+    [Migration("20250726113231_Add_Seed_Organs")]
+    partial class Add_Seed_Organs
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -133,6 +133,9 @@ namespace Sahmie.Infra.Sql.Command.Migrations
 
                     b.Property<DateTime?>("DeletedDateTime")
                         .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("IsWebService")
                         .HasColumnType("bit");
@@ -259,6 +262,9 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                     b.Property<DateTime?>("DeletedDateTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<long>("ManagerUserId")
                         .HasColumnType("bigint");
 
@@ -336,6 +342,9 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                     b.Property<DateTime>("FromDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<string>("ModifiedByUserId")
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
@@ -351,6 +360,9 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Year")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -402,9 +414,11 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
-                    b.Property<long?>("KargroupId")
-                        .IsRequired()
-                        .HasColumnType("bigint");
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsFollowParent")
+                        .HasColumnType("bit");
 
                     b.Property<long>("ManagerUserId")
                         .HasColumnType("bigint");
@@ -485,6 +499,9 @@ namespace Sahmie.Infra.Sql.Command.Migrations
 
                     b.Property<DateTime>("FromDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<string>("ModifiedByUserId")
                         .HasMaxLength(255)
@@ -628,7 +645,17 @@ namespace Sahmie.Infra.Sql.Command.Migrations
 
                     b.Property<string>("Iban")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(26)
+                        .HasColumnType("nvarchar(26)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsRegisteredInKarevan")
+                        .HasColumnType("bit");
+
+                    b.Property<long?>("KargroupId")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("ModifiedByUserId")
                         .HasMaxLength(255)
@@ -767,6 +794,9 @@ namespace Sahmie.Infra.Sql.Command.Migrations
 
                     b.Property<DateTime?>("DeletedDateTime")
                         .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<string>("ModifiedByUserId")
                         .HasMaxLength(255)
@@ -1206,7 +1236,7 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                                 .IsRequired()
                                 .HasMaxLength(11)
                                 .HasColumnType("nvarchar(11)")
-                                .HasColumnName("Mobile");
+                                .HasColumnName("MobileNo");
 
                             b1.HasKey("UserId");
 

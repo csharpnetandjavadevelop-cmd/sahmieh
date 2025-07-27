@@ -45,6 +45,7 @@
         public const string VALIDATION_ERROR_CAN_NOT_CONNECT_TO_MICROSERVICE = nameof(VALIDATION_ERROR_CAN_NOT_CONNECT_TO_MICROSERVICE);
         public const string VALIDATION_ERROR_AccordingToOrderOfOrganizationRegistrationOfCompletingInformationIsInactive = nameof(VALIDATION_ERROR_AccordingToOrderOfOrganizationRegistrationOfCompletingInformationIsInactive);
         public const string VALIDATION_ERROR_ZaerHasSanad = nameof(VALIDATION_ERROR_ZaerHasSanad);
+        public const string VALIDATION_ERROR_OrganWithOrganTypeCannotBeDeletedOrUpdated = nameof(VALIDATION_ERROR_ZaerHasSanad);
         #endregion
 
         #region Person
@@ -92,16 +93,22 @@
         public const string EducationId = nameof(EducationId);
         public const string UmrahSanad = nameof(UmrahSanad);
 
+        public const string Organ = nameof(Organ);
         public const string OrganId = nameof(OrganId);
         public const string OrganTitle = nameof(OrganTitle);
         public const string OrganDescription = nameof(OrganDescription);
+        
+        public const string OrganType = nameof(OrganType);
 
         public const string RoleTitle = nameof(RoleTitle);
         public const string RoleDescription = nameof(RoleDescription);
 
         public const string VALIDATION_ERROR_UserHasThisRole = nameof(VALIDATION_ERROR_UserHasThisRole);
 
+        public const string OrganSarfasl = nameof(OrganSarfasl);
         public const string OrganSarfaslSahmiehCount = nameof(OrganSarfaslSahmiehCount);
+        
+        public const string Sahmie = nameof(Sahmie);
 
         public const string SarfaslTitle = nameof(SarfaslTitle);
 
@@ -111,6 +118,7 @@
         public const string VALIDATION_ERROR_OrganCanNotDelete = nameof(VALIDATION_ERROR_OrganCanNotDelete);
         public const string VALIDATION_ERROR_OrganSarfaslHasSahmie = nameof(VALIDATION_ERROR_OrganSarfaslHasSahmie);
 
+        public const string Period = nameof(Period);
         public const string PeriodId = nameof(PeriodId);
         public const string PeriodFromDate = nameof(PeriodFromDate);
         public const string PeriodToDate = nameof(PeriodToDate);
@@ -118,6 +126,7 @@
         public const string PeriodDescription = nameof(PeriodDescription);
         public const string PeriodDuration = nameof(PeriodDuration);
 
+        public const string SubPeriod = nameof(SubPeriod);
         public const string SubPeriodId = nameof(SubPeriodId);
         public const string SubPeriodFromDate = nameof(SubPeriodFromDate);
         public const string SubPeriodToDate = nameof(SubPeriodToDate);
@@ -127,6 +136,7 @@
         public const string VALIDATION_ERROR_Overlaps_WithAnotherSubPeriod = nameof(VALIDATION_ERROR_Overlaps_WithAnotherSubPeriod);
 
         public const string SarfaslId = nameof(SarfaslId);
+        public const string Sarfasl = nameof(Sarfasl);
 
 
 

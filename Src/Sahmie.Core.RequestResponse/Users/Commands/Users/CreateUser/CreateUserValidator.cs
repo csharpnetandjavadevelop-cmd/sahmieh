@@ -12,9 +12,13 @@ namespace Sahmie.Core.RequestResponse.Users.Commands.Users.CreateUser
     {
         public CreateUserValidator(ITranslator translator)
         {
-            RuleFor(q => q.FullName)
+            RuleFor(q => q.FirstName)
               .NotEmpty()
-              .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateUserCommand.FullName)]);
+              .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateUserCommand.FirstName)]);
+            
+            RuleFor(q => q.LastName)
+              .NotEmpty()
+              .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateUserCommand.LastName)]);
 
             RuleFor(q => q.OrganId)
              .NotEmpty()

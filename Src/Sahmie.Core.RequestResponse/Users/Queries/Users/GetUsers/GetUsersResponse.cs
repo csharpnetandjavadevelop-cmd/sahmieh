@@ -14,7 +14,9 @@ public class GetUsersResponse
     public required string MobileNo { get; set; }
     public required long ManegmentPanelUserId { get; set; }
     public required long ProvinceId { get; set; }
+    public required string ProvinceTitle { get; set; }
     public required long OrganId { get; set; }
+    public required string OrganTitle { get; set; }
 }
 
 public class GetSSOUserByMobileResponse

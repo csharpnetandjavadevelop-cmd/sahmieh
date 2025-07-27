@@ -1,5 +1,6 @@
 ﻿using Maad.Core.ApplicationServices.Commands;
 using Maad.Core.ApplicationServices.Common;
+using Maad.Core.Domain.Toolkits.ValueObjects;
 using Maad.Utilities;
 using Maad.Utilities.Services.Localizations;
 using Sahmie.Core.Contract.Organs.Commands;
@@ -9,6 +10,7 @@ using Sahmie.Core.Contract.Users.Commands;
 using Sahmie.Core.Contract.Users.DomainServices.GetUserGraph;
 using Sahmie.Core.Contract.Users.Queries;
 using Sahmie.Core.Domain.Common.Translators;
+using Sahmie.Core.Domain.Common.ValueObjects.Phones;
 using Sahmie.Core.Domain.Organs.Parameters;
 using Sahmie.Core.Domain.Users.Parameters;
 using Sahmie.Core.RequestResponse.Organs.Commands.Organs.UpdateOrgan;
@@ -39,6 +41,16 @@ namespace Sahmie.Core.ApplicationServices.Users.Commands.Users.UpdateUser
         {
             _logger.Information("UpdateUserCommand :   {@request}  ", request);
 
+            try
+            {
+                Mobile mobile = Mobile.FromString(request.MobileNo);
+            }
+            catch (Exception)
+            {
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.MobileNo]);
+                return Result(ApplicationServiceStatus.ValidationError);
+            }
+
             #region Get User Graph
             GetUserGraphInputModel getUserGraphInputModel = new()
             {
@@ -60,7 +72,8 @@ namespace Sahmie.Core.ApplicationServices.Users.Commands.Users.UpdateUser
             //ArgumentNullException.ThrowIfNull(service, translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, nameof(service)]);
 
 
-            var userResultDup = await _userQueryRepository.GetUsersAsync(new RequestResponse.Users.Queries.Users.GetUsers.GetUsersQuery() { Mobile = request.MobileNo.Value });
+
+            var userResultDup = await _userQueryRepository.GetUsersAsync(new RequestResponse.Users.Queries.Users.GetUsers.GetUsersQuery() { Mobile = request.MobileNo });
 
             if (userResultDup != null)
             {
@@ -70,11 +83,11 @@ namespace Sahmie.Core.ApplicationServices.Users.Commands.Users.UpdateUser
                 }
             }
 
-
+            
 
             #endregion
 
-            UserUpdateParameter updateParameter = new UserUpdateParameter(request.MobileNo.Value);
+            UserUpdateParameter updateParameter = new UserUpdateParameter(request.MobileNo, request.OrganId, request.ProvinceId);
             //Validate validate = new Validate();
 
             user.update(updateParameter);

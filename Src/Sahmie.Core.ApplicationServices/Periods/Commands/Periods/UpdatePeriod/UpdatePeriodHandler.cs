@@ -6,6 +6,7 @@ using Sahmie.Core.Contract.Periods.Commands;
 using Sahmie.Core.Contract.Periods.DomainServices.GetPeriodGraph;
 using Sahmie.Core.Contract.Periods.Queries;
 using Sahmie.Core.Domain.Common.Translators;
+using Sahmie.Core.Domain.Periods.Entities;
 using Sahmie.Core.Domain.Periods.Parameters;
 using Sahmie.Core.RequestResponse.Periods.Commands.Periods.UpdatePeriod;
 using Serilog;
@@ -52,7 +53,11 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Periods.UpdatePeriod
 
             var period = periodResult.Result;
 
-            ArgumentNullException.ThrowIfNull(period, translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, nameof(period)]);
+            if (period == null)
+            {
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.Period]);
+                return Result(ApplicationServiceStatus.ValidationError);
+            }
 
 
             var serviceResultDup = await _queryRepository.GetPeriodByTitleAsync(request.Title);

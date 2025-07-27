@@ -116,13 +116,21 @@ namespace Sahmie.Core.Domain.Periods.Entities
                 throw new InvalidEntityStateException(TranslatorKeys.VALIDATION_ERROR_MUST_BE_UNIQUE, nameof(title));
         }
 
-        public void updateSubPeriod(SubPeriodUpdateParameter parameter)
+        public DomainBusinessResult<SubPeriod> updateSubPeriod(SubPeriodUpdateParameter parameter)
         {
+            DomainBusinessResult<SubPeriod> businessResult = new();
             titleExists(parameter.Title, parameter.id);
             var subPeriod = _subPeriods.Single(x => x.Id == parameter.id);
 
-            ArgumentNullException.ThrowIfNull(subPeriod);
+            if (subPeriod == null)
+            {
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.SubPeriod);
+                return businessResult;
+            }
+
             subPeriod.update(parameter);
+            businessResult.Result = subPeriod;
+            return businessResult;
 
         }
 
@@ -139,25 +147,34 @@ namespace Sahmie.Core.Domain.Periods.Entities
             if (!_subPeriods.Any(sp => sp.Id == parameters.SubPeriodId))
 
             {
-                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_VALID, nameof(parameters.SubPeriodId));
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.SubPeriodId);
                 return businessResult;
             }
 
             SubPeriod subPeriod = _subPeriods.Single(sp => sp.Id == parameters.SubPeriodId);
-            ArgumentNullException.ThrowIfNull(subPeriod);
+            if (subPeriod == null)
+            {
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.SubPeriod);
+                return businessResult;
+            }
 
             businessResult = subPeriod.AddSarfasl(parameters);
 
             return businessResult;
         }
 
-        public void updateSarfasl(SarfaslUpdateParameter parameter)
+        public DomainBusinessResult<Sarfasl> updateSarfasl(SarfaslUpdateParameter parameter)
         {
+            DomainBusinessResult<Sarfasl> businessResult = new();
             var subPeriod = _subPeriods.Single(x => x.Id == parameter.SubPeriodId);
-            ArgumentNullException.ThrowIfNull(subPeriod);
+            if (subPeriod == null)
+            {
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.SubPeriod);
+                return businessResult;
+            }
 
-            subPeriod.UpdateSarfasl(parameter);
-
+            businessResult = subPeriod.UpdateSarfasl(parameter);
+            return businessResult; 
         }
 
         public DomainBusinessResult<OrganSarfasl> AddOrganSarfasl(OrganSarfaslCreateParameter parameters)
@@ -178,7 +195,11 @@ namespace Sahmie.Core.Domain.Periods.Entities
             }
 
             SubPeriod subPeriod = _subPeriods.Single(sp => sp.Id == parameters.SubPeriodId);
-            ArgumentNullException.ThrowIfNull(subPeriod);
+            if (subPeriod == null)
+            {
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.SubPeriod);
+                return businessResult;
+            }
 
             if (!subPeriod.Sarfasls.Any(sp => sp.Id == parameters.SarfaslId))
 
@@ -188,7 +209,11 @@ namespace Sahmie.Core.Domain.Periods.Entities
             }
 
             Sarfasl sarfasl = subPeriod.Sarfasls.Single(s => s.Id == parameters.SarfaslId);
-            ArgumentNullException.ThrowIfNull(sarfasl);
+            if (sarfasl == null)
+            {
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.Sarfasl);
+                return businessResult;
+            }
 
 
             businessResult = sarfasl.AddOrganSarfasl(parameters);
@@ -214,7 +239,11 @@ namespace Sahmie.Core.Domain.Periods.Entities
             }
 
             SubPeriod subPeriod = _subPeriods.Single(sp => sp.Id == parameters.SubPeriodId);
-            ArgumentNullException.ThrowIfNull(subPeriod);
+            if (subPeriod == null)
+            {
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.SubPeriod);
+                return businessResult;
+            }
 
             if (!subPeriod.Sarfasls.Any(sp => sp.Id == parameters.SarfaslId))
 

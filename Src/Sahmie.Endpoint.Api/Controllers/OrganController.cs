@@ -20,45 +20,45 @@ namespace Sahmie.Endpoint.Api.Controllers
         #region OrganSarfasl
         #region Commands
 
-        [RoleRequirement("ManagementPanel, setad")]
+        [RoleRequirement("Admin")]
         [HttpPost("CreateOrgan")] 
         //[RoleRequirement("Operator, Manager, Supervisor, Security")] 
         public async Task<IActionResult> CreateOrgan([FromBody] CreateOrganCommand request)
     => await Create<CreateOrganCommand, long>(request);
 
-        [RoleRequirement("ManagementPanel, setad")]
+        [RoleRequirement("Admin")]
         [HttpPut("UpdateOrgan")]
         public async Task<IActionResult> UpdateOrgan([FromBody] UpdateOrganCommand request)
           => await Edit(request);
 
-        [RoleRequirement("ManagementPanel, setad")]
+        [RoleRequirement("Admin")]
         [HttpDelete("DeleteOrgan")]
         public async Task<IActionResult> DeleteOrgan([FromBody] DeleteOrganCommand request)
           => await Delete(request);
         #endregion 
 
         #region Queries
-        [RoleRequirement("ManagementPanel, setad")]
+        [RoleRequirement("Admin")]
         [HttpGet("GetOrganById")]
         public async Task<IActionResult> GetOrganById([FromQuery] GetOrganByIdQuery query)
             => await Query<GetOrganByIdQuery, GetOrganByIdResponse>(query);
 
-        [RoleRequirement("ManagementPanel, setad")]
+        [RoleRequirement("Admin")]
         [HttpGet("GetOrganByTitle")]
         public async Task<IActionResult> GetOrganByTitle([FromQuery] GetOrganByTitleQuery query)
            => await Query<GetOrganByTitleQuery, GetOrganByTitleResponse>(query);
 
-        [RoleRequirement("ManagementPanel, setad")]
+        [RoleRequirement("Admin")]
         [HttpGet("GetOrgans")]
         public async Task<IActionResult> GetOrgans([FromQuery] GetOrgansQuery query)
             => await Query<GetOrgansQuery, DataResult<List<GetOrgansResponse>>>(query);
 
-        [RoleRequirement("ManagementPanel, setad")]
+        [RoleRequirement("Admin")]
         [HttpGet("GetOrgansDropDown")]
         public async Task<IActionResult> GetOrgansDropDown([FromQuery] GetOrgansDropDownQuery query)
             => await Query<GetOrgansDropDownQuery, List<GetOrgansDropDownResponse>>(query);
 
-        [RoleRequirement("ManagementPanel, setad")]
+        [RoleRequirement("Admin")]
         [HttpGet("GetTypesOrgans")]
         public async Task<IActionResult> GetTypesOrgans([FromQuery] GetTypesOrgansQuery query)
             => await Query<GetTypesOrgansQuery, List<GetTypesOrgansResponse>>(query);

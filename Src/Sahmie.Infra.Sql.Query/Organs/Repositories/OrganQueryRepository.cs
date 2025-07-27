@@ -49,7 +49,7 @@ public class OrganQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, I
     public async Task<DataResult<List<GetOrgansResponse>>> GetOrgansAsync(GetOrgansQuery query)
     {
         var list = from o in _dbContext.Organs
-                   //join p in _dbContext.Provinces on o.ProvinceId equals p.Id
+                       //join p in _dbContext.Provinces on o.ProvinceId equals p.Id
                    where o.IsDeleted == false
                    select new GetOrgansResponse()
                    {
@@ -58,7 +58,7 @@ public class OrganQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, I
                        Description = o.Description,
                        IsWebService = o.IsWebService,
                        ProvinceId = o.ProvinceId,
-                       TypeOrgan = o.TypeOrgan.Title,
+                       TypeOrgan = o.TypeOrgan.Description,
                        TypeOrganId = o.TypeOrgan.Id,
                        //ProvinceTitle = p.Title
                    };
@@ -81,7 +81,7 @@ public class OrganQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, I
                    select new GetOrgansDropDownResponse()
                    {
                        Value = o.Id,
-                       Label = o.Description, 
+                       Label = o.Title,
                    };
         return list.ToList();
     }
@@ -116,7 +116,9 @@ public class OrganQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, I
                         Description = o.Description,
                         IsWebService = o.IsWebService,
                         ProvinceId = o.ProvinceId,
-                        TypeOrganTitle = o.TypeOrgan.Title,
+                        TypeOrganId = o.TypeOrgan.Id,
+                        TypeOrganTitle = o.TypeOrgan.Description,
+                        TypeOrganEngTitle = o.TypeOrgan.Title,
                         ProvinceTitle = p.Title
                     };
 

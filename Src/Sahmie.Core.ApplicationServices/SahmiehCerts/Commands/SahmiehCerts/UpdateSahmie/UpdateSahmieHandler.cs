@@ -1,4 +1,5 @@
-﻿using Maad.Core.ApplicationServices.Commands;
+﻿using Grpc.Core;
+using Maad.Core.ApplicationServices.Commands;
 using Maad.Core.ApplicationServices.Common;
 using Maad.Utilities;
 using Maad.Utilities.Services.Localizations;
@@ -15,6 +16,9 @@ using Sahmie.Core.Domain.SahmiehCerts.Parameters;
 using Sahmie.Core.RequestResponse.Organs.Commands.Organs.UpdateOrgan;
 using Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.UpdateSahmie;
 using Serilog;
+using SingelWindow.ExternalApiGrpcClientService.ExternalApi.Interface;
+using SingelWindow.GrpcService.protos.ExternalApi;
+using System.Text.RegularExpressions;
 
 namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.UpdateSahmie
 {
@@ -22,19 +26,21 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Upd
     {
         #region DI & Ctor
         private static readonly ILogger _logger = Log.ForContext(typeof(UpdateSahmieHandler));
+        private readonly IServiceExternalRepository _serviceExternalRepository;
         private readonly IPeriodQueryRepository _periodQueryRepository;
         private readonly ISahmieCommandRepository _commandRepository;
         private readonly ISahmieQueryRepository _queryRepository;
         private readonly IGetSahmieGraph _getSahmieGraph;
         private readonly ITranslator translator;
 
-        public UpdateSahmieHandler(MaadServices maadServices, IGetSahmieGraph getSahmieGraph, ISahmieCommandRepository commandRepository, ISahmieQueryRepository queryRepository, ITranslator translator, IPeriodQueryRepository periodQueryRepository) : base(maadServices)
+        public UpdateSahmieHandler(MaadServices maadServices, IGetSahmieGraph getSahmieGraph, ISahmieCommandRepository commandRepository, ISahmieQueryRepository queryRepository, ITranslator translator, IPeriodQueryRepository periodQueryRepository, IServiceExternalRepository serviceExternalRepository) : base(maadServices)
         {
             _getSahmieGraph = getSahmieGraph;
             _commandRepository = commandRepository;
             _queryRepository = queryRepository;
             this.translator = translator;
             _periodQueryRepository = periodQueryRepository;
+            _serviceExternalRepository = serviceExternalRepository;
         }
 
         #endregion
@@ -60,20 +66,40 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Upd
 
             var sahmie = sahmieResult.Result;
 
-            //ArgumentNullException.ThrowIfNull(service, translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, nameof(service)]);
+            if (sahmie == null)
+            {
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, nameof(sahmie)]);
+                return result;
+            }
+            #endregion
 
+            if (sahmie.IsRegisteredInKarevan)
+            {
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_SahmieIsRegisteredInKarevan]);
+                return Result(ApplicationServiceStatus.ValidationError);
+            }
 
-            //var serviceResultDup = await _queryRepository.GetSahmieByTitleAsync(request.Title);
+            #region Check PostalCode in ExternalApi
 
-            //if (serviceResultDup != null)
-            //{
-            //    if (serviceResultDup.Id != organ.Id)
-            //    {
-            //        throw new InvalidDataException(translator[TranslatorKeys.VALIDATION_ERROR_MUST_BE_UNIQUE, nameof(request.Title)]);
-            //    }
-            //}
-
-
+            GetPostalCodeResponse postalCodeResponse = new();
+            try
+            {
+                _logger.Information("CreateSahmieCommand serviceExternalRepository GetPostalCode postalcode : {@command.PostalCode}  ", request.PostalCode);
+                postalCodeResponse = await _serviceExternalRepository.GetPostalCode(new() { PostalCode = request.PostalCode });
+                _logger.Information("CreateSahmieCommand serviceExternalRepository GetPostalCode Response : {@postalCodeResponse}  ", postalCodeResponse);
+            }
+            catch (RpcException rpcEx)
+            {
+                _logger.Error("CreateSahmieCommand serviceExternalRepository GetPostalCode RpcException : {@rpcEx}  ", rpcEx);
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.PostalCode], rpcEx.Message);
+                return result;
+            }
+            if (string.IsNullOrWhiteSpace(postalCodeResponse.Address))
+            {
+                _logger.Error("UpdatePostalCodeAsync serviceExternalRepository GetPostalCode Invalid Result : {@postalCodeResponse}  ", postalCodeResponse);
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.PostalCode]);
+                return result;
+            }
 
             #endregion
 
@@ -89,8 +115,7 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Upd
                 return Result(ApplicationServiceStatus.ValidationError);
             }
 
-            SahmieUpdateParameter updateParameter = new SahmieUpdateParameter(request.Id, sarfasl.PeriodId, sarfasl.SubPeriodId, request.SarfaslId, organSarfasl.Data.First().Id, request.NationalCode, request.FirstName
-                , request.LastName, request.FatherName, request.SanadNumber, request.Mobile, request.BirthDate, request.CityBirthPlaceId, request.CityDispatchId, request.PostalCode, request.Iban, request.Address, request.KargroupId, request.IsRegisteredInKarevan);
+            SahmieUpdateParameter updateParameter = new SahmieUpdateParameter(request.CityBirthPlaceId, request.CityDispatchId, request.PostalCode, request.Iban, postalCodeResponse.Address, request.KargroupId);
             //Validate validate = new Validate();
 
             sahmie.Update(updateParameter);

@@ -31,31 +31,40 @@ public class SahmieQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     #region GetSahmiesAsync
     public async Task<DataResult<List<GetSahmiesResponse>>> GetSahmiesAsync(GetSahmiesQuery query)
     {
-        var sahmies = await _dbContext.Sahmies
-            .AsNoTracking()
-            .Where(q => /*q.Deleted == false*/ (query.OrganSarfaslId == null || q.OrganSarfalId == query.OrganSarfaslId))
-            .Select(q => new GetSahmiesResponse()
-            {
-                Id = q.Id,
-                PeriodId = q.PeriodId,
-                SarfaslId = q.SarfaslId,
-                SubPeriodId = q.SubPeriodId,
-                OrganSarfalId = q.OrganSarfalId,
-                SanadNumber = q.SanadNumber,
-                PostalCode = q.PostalCode,
-                NationalCode = q.NationalCode,
-                FirstName = q.FirstName,
-                LastName = q.LastName,
-                Address = q.Address,
-                BirthDate = q.BirthDate,
-                CityBirthPlaceId = q.CityBirthPlaceId,
-                CityDispatchId = q.CityDispatchId,
-                FatherName = q.FatherName,
-                Iban = q.Iban,
-                Mobile = q.Mobile,
-                IsRegisteredInKarevan = q.IsRegisteredInKarevan,
-                KargroupId = q.KargroupId,
-            })
+        var sahmies = await (from s in _dbContext.Sahmies
+                             join period in _dbContext.Periods on s.PeriodId equals period.Id into per
+                             from p in per.DefaultIfEmpty()
+                             join subPeriod in _dbContext.SubPeriods on s.SubPeriodId equals subPeriod.Id into subPer
+                             from sp in subPer.DefaultIfEmpty()
+                             join sarfasl in _dbContext.Sarfasls on s.SarfaslId equals sarfasl.Id into sar
+                             from sarf in sar.DefaultIfEmpty() 
+                             where (/*q.Deleted == false*/ (query.SarfaslId == null || s.SarfaslId == query.SarfaslId)
+                                     && (string.IsNullOrEmpty(query.NationalCode) || s.NationalCode == query.NationalCode))
+                             select new GetSahmiesResponse()
+                             {
+                                 Id = s.Id,
+                                 PeriodId = s.PeriodId,
+                                 PeriodTitle = p.Title,
+                                 SarfaslId = s.SarfaslId,
+                                 SarfaslTitle = sarf.Title,
+                                 SubPeriodId = s.SubPeriodId,
+                                 SubPeriodTitle = sp.Title,
+                                 OrganSarfaslId = s.OrganSarfaslId,
+                                 SanadNumber = s.SanadNumber,
+                                 PostalCode = s.PostalCode,
+                                 NationalCode = s.NationalCode,
+                                 FirstName = s.FirstName,
+                                 LastName = s.LastName,
+                                 Address = s.Address,
+                                 BirthDate = s.BirthDate,
+                                 CityBirthPlaceId = s.CityBirthPlaceId,
+                                 CityDispatchId = s.CityDispatchId,
+                                 FatherName = s.FatherName,
+                                 Iban = s.Iban,
+                                 Mobile = s.Mobile,
+                                 IsRegisteredInKarevan = s.IsRegisteredInKarevan,
+                                 KargroupId = s.KargroupId,
+                             })
         .ToListAsync();
 
         var cnt = sahmies.Count();
@@ -82,7 +91,7 @@ public class SahmieQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                 PeriodId = q.PeriodId,
                 SarfaslId = q.SarfaslId,
                 SubPeriodId = q.SubPeriodId,
-                OrganSarfalId = q.OrganSarfalId,
+                OrganSarfalId = q.OrganSarfaslId,
                 SanadNumber = q.SanadNumber,
                 PostalCode = q.PostalCode,
                 NationalCode = q.NationalCode,

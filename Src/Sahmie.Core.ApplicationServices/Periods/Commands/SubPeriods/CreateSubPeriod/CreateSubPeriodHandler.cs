@@ -4,6 +4,7 @@ using Maad.Utilities;
 using Maad.Utilities.Services.Localizations;
 using Sahmie.Core.Contract.Periods.Commands;
 using Sahmie.Core.Contract.Periods.DomainServices.GetPeriodGraph;
+using Sahmie.Core.Domain.Common.Translators;
 using Sahmie.Core.Domain.Periods.Entities;
 using Sahmie.Core.Domain.Periods.Parameters;
 using Sahmie.Core.RequestResponse.Periods.Commands.SubPeriods.CreateSubPeriod;
@@ -56,7 +57,11 @@ ITranslator translator) : base(maadServices)
             }
             var period = periodResult.Result;
 
-            ArgumentNullException.ThrowIfNull(period);
+            if (period == null)
+            {
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.Period]);
+                return Result(0, ApplicationServiceStatus.ValidationError);
+            }
 
             SubPeriodCreateParameter createParameter = new SubPeriodCreateParameter(request.FromDate, request.ToDate, request.Title, request.Description, request.PeriodId);
 
@@ -75,8 +80,11 @@ ITranslator translator) : base(maadServices)
                 return Result(0, ApplicationServiceStatus.ValidationError);
             }
 
-            ArgumentNullException.ThrowIfNull(subPeriod);
-            ArgumentNullException.ThrowIfNull(subPeriod.Result);
+            if (subPeriod == null)
+            {
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.SubPeriod]);
+                return Result(0, ApplicationServiceStatus.ValidationError);
+            }
 
             _logger.Information($"CreateSubPeriodCommand : {createParameter} ");
             #endregion

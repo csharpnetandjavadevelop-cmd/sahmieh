@@ -12,6 +12,7 @@
 	  <PackageReference Include="Maad.Utilities" Version="8.6.6" />
 	  <PackageReference Include="Maad.Core.Domain" Version="8.6.6" />
     <PackageReference Include="Maad.Utilities" Version="8.7.0.5" />
+    <PackageReference Include="SingleWindow.ExternalApiGrpcClientService" Version="2.0.24.4" />
   </ItemGroup>
 	<ItemGroup>
 		<Folder Include="PassengerGroups\ValueObjects\" />

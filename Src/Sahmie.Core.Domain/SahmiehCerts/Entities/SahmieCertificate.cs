@@ -16,7 +16,7 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Entities
         public long PeriodId { get; private set; }
         public long SubPeriodId { get; private set; }
         public long SarfaslId { get; private set; }
-        public long OrganSarfalId { get; private set; }
+        public long OrganSarfaslId { get; private set; }
         public NationalCode NationalCode { get; private set; }
         public FullName FullName { get; private set; }
         public Title FatherName { get; private set; }
@@ -38,7 +38,7 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Entities
             PeriodId = parameters.PeriodId;
             SubPeriodId = parameters.SubPeriodId;
             SarfaslId = parameters.SarfaslId;
-            OrganSarfalId = parameters.OrganSarfalId;
+            OrganSarfaslId = parameters.OrganSarfalId;
             NationalCode = NationalCode.FromString(parameters.NationalCode);
             FullName = FullName.FromString(parameters.FirstName, parameters.LastName);
             FatherName = parameters.FatherName;
@@ -49,8 +49,7 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Entities
             CityDispatchId = parameters.CityDispatchId;
             PostalCode = PostalCode.FromString(parameters.PostalCode);
             Iban = parameters.Iban;
-            Address = parameters.Address;
-            IsRegisteredInKarevan = parameters.IsRegisteredInKarevan;
+            Address = parameters.Address; 
             KargroupId = parameters.KargroupId;
             IsDeleted = false;
         }
@@ -112,17 +111,17 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Entities
         {
             DomainBusinessResult<SahmieCertificate> businessResult = new();
 
-            if (string.IsNullOrWhiteSpace(parameters.NationalCode))
-                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, TranslatorKeys.NationalCode);
+            //if (string.IsNullOrWhiteSpace(parameters.NationalCode))
+            //    businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, TranslatorKeys.NationalCode);
 
-            if (string.IsNullOrWhiteSpace(parameters.FirstName))
-                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, TranslatorKeys.FirstName);
+            //if (string.IsNullOrWhiteSpace(parameters.FirstName))
+            //    businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, TranslatorKeys.FirstName);
 
-            if (string.IsNullOrWhiteSpace(parameters.LastName))
-                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, TranslatorKeys.LastName);
+            //if (string.IsNullOrWhiteSpace(parameters.LastName))
+            //    businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, TranslatorKeys.LastName);
 
-            if (!Mobile.IsMobileNumber(parameters.MobileNumber))
-                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.MobileNo);
+            //if (!Mobile.IsMobileNumber(parameters.MobileNumber))
+            //    businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.MobileNo);
 
 
             if (!businessResult.IsSuccess)
@@ -135,24 +134,11 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Entities
 
         public void doUpdate(SahmieUpdateParameter parameters)
         {
-            var mobile = new Mobile(parameters.MobileNumber);
-
-            PeriodId = parameters.PeriodId;
-            SubPeriodId = parameters.SubPeriodId;
-            SarfaslId = parameters.SarfaslId;
-            OrganSarfalId = parameters.OrganSarfaslId;
-            NationalCode = parameters.NationalCode;
-            FullName = new FullName(parameters.FirstName, parameters.LastName);
-            FatherName = parameters.FatherName;
-            SanadNumber = parameters.SanadNumber;
-            Mobile = mobile;
-            BirthDate = parameters.BirthDate;
+            Iban = parameters.Iban;
+            PostalCode = new PostalCode(parameters.PostalCode);
             CityBirthPlaceId = parameters.CityBirthPlaceId;
             CityDispatchId = parameters.CityDispatchId;
-            PostalCode = new PostalCode(parameters.PostalCode);
-            Iban = parameters.Iban;
             Address = parameters.Address;
-            IsRegisteredInKarevan = parameters.IsRegisteredInKarevan;
             KargroupId = parameters.KargroupId;
         }
 

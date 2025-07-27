@@ -96,15 +96,36 @@ IPeriodQueryRepository periodQueryRepository) : base(maadServices)
             }
             var period = periodResult.Result;
 
-            ArgumentNullException.ThrowIfNull(period);
-            ArgumentNullException.ThrowIfNull(period.SubPeriods);
+            if (period == null)
+            {
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.Period]);
+                return Result(0, ApplicationServiceStatus.ValidationError);
+            }
+            if (period.SubPeriods == null || period.SubPeriods.Count() == 0)
+            {
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.OrganSarfasl]);
+                return Result(0, ApplicationServiceStatus.ValidationError);
+            }
 
             var subPeriod = period.SubPeriods.Single(sp => sp.Id == subperiod_.Id /*request.SubPeriodId*/);
-            ArgumentNullException.ThrowIfNull(subPeriod);
-            ArgumentNullException.ThrowIfNull(subPeriod.Sarfasls);
+            if (subPeriod == null)
+            {
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.SubPeriod]);
+                return Result(0, ApplicationServiceStatus.ValidationError);
+            }
+
+            if (subPeriod.Sarfasls == null || subPeriod.Sarfasls.Count() == 0)
+            {
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.OrganSarfasl]);
+                return Result(0, ApplicationServiceStatus.ValidationError);
+            }
 
             var sarfasl = subPeriod.Sarfasls.Single(s => s.Id == request.SarfaslId);
-            ArgumentNullException.ThrowIfNull(sarfasl);
+            if (sarfasl == null)
+            {
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.Sarfasl]);
+                return Result(0, ApplicationServiceStatus.ValidationError);
+            }
 
             var getUser_ssn = await _userQueryRepository.GetUsersAsync(new RequestResponse.Users.Queries.Users.GetUsers.GetUsersQuery() { NationalCode = request.ManagerUser.NationalCode });
             //ArgumentNullException.ThrowIfNull(user);
@@ -119,7 +140,7 @@ IPeriodQueryRepository periodQueryRepository) : base(maadServices)
                     };
                     var userResult = await _getUserGraph.GetGraph(model: getUserGraphInputModel);
                     var user = userResult.Result;
-                    user.update(new Domain.Users.Parameters.UserUpdateParameter(request.ManagerUser.MobileNo));
+                    user.update(new Domain.Users.Parameters.UserUpdateParameter(request.ManagerUser.MobileNo, sarfasl_.OrganId, request.ProvinceId));
                 }
                 else
                 {
@@ -153,7 +174,7 @@ IPeriodQueryRepository periodQueryRepository) : base(maadServices)
                     twoFactorEnabled = result.users.FirstOrDefault().twoFactorEnabled,
                     accessFailedCount = result.users.FirstOrDefault().accessFailedCount,
                     lockoutEnd = result.users.FirstOrDefault().lockoutEnd,
-                    id = result.users.FirstOrDefault().id, 
+                    id = result.users.FirstOrDefault().id,
                 };
 
                 var resultClaims = await sso.GetUserClaimsAsync(user.id);
@@ -218,7 +239,11 @@ IPeriodQueryRepository periodQueryRepository) : base(maadServices)
             OrganSarfaslCreateParameter createParameter = new OrganSarfaslCreateParameter(/*request.PeriodId, request.SubPeriodId, request.OrganId*/ period.Id, subPeriod.Id, sarfasl.OrganId, request.ProvinceId, request.SahmiehCount, request.ManagerUser.Id, request.SarfaslId);
 
             var organSarfasl = period.AddOrganSarfasl(createParameter);
-            ArgumentNullException.ThrowIfNull(organSarfasl);
+            if (organSarfasl == null)
+            {
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.OrganSarfasl]);
+                return Result(0, ApplicationServiceStatus.ValidationError);
+            }
 
             if (!organSarfasl.IsSuccess)
             {
@@ -228,8 +253,6 @@ IPeriodQueryRepository periodQueryRepository) : base(maadServices)
                 }
                 return Result(0, ApplicationServiceStatus.ValidationError);
             }
-
-            ArgumentNullException.ThrowIfNull(organSarfasl.Result);
 
             _logger.Information($"CreateOrganSarfaslCommand : {createParameter} ");
             #endregion

@@ -9,9 +9,12 @@ public class GetSahmiesResponse
 {
     public required long Id { get; set; }
     public long PeriodId { get; set; }
+    public string PeriodTitle { get; set; }
     public long SubPeriodId { get; set; }
+    public string SubPeriodTitle { get; set; }
     public long SarfaslId { get; set; }
-    public long OrganSarfalId { get; set; }
+    public string SarfaslTitle { get; set; }
+    public long OrganSarfaslId { get; set; } 
     public string NationalCode { get; set; }
     public string FirstName { get; set; }
     public string LastName { get; set; }

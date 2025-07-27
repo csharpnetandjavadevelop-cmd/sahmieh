@@ -44,6 +44,7 @@
         public const string VALIDATION_ERROR_CAN_NOT_CONNECT_TO_MICROSERVICE = "خطا در برقراری ارتباط با سرویس {0} رخ داد";
         public const string VALIDATION_ERROR_AccordingToOrderOfOrganizationRegistrationOfCompletingInformationIsInactive = "بنا به اعلام سازمان حج و زیارت، تکمیل اطلاعات تا اطلاع ثانوی غیر فعال می باشد";
         public const string VALIDATION_ERROR_ZaerHasSanad = "این زایر دارای سند میباشد. امکان استفاده از این سرفصل ندارد.";
+        public const string VALIDATION_ERROR_OrganWithOrganTypeCannotBeDeletedOrUpdated = "ارگان با این نوع، قابل حذف و ویرایش نمیباشد.";
         public const string VALIDATION_ERROR_INVALID_STATE = "وضعیت {0} نا معتبر است.";
 
         #endregion Commom
@@ -93,18 +94,25 @@
         public const string EducationId = "تحصیلات";
         public const string UmrahSanad = "سند عمره";
 
+        public const string Organ = "ارگان";
         public const string OrganId = "شناسه ارگان";
         public const string OrganTitle = "عنوان ارگان";
         public const string OrganDescription = "توضیحات ارگان";
+        
+        public const string OrganType = "نوع ارگان";
 
         public const string RoleTitle = "عنوان دسترسی";
         public const string RoleDescription = "توضیحات دسترسی";
         public const string VALIDATION_ERROR_UserHasThisRole = "کاربر انتخابی این دسترسی را دارد";
 
+        public const string Sarfasl = "سرفصل";
         public const string SarfaslId = "شناسه سرفصل";
         public const string SarfaslTitle = "عنوان سرفصل";
 
+        public const string Sahmie = " سهمیه ";
+        
         public const string OrganSarfaslSahmiehCount = "تعداد سهمیه تخصیصی یافته به استان";
+        public const string OrganSarfasl = "ارگان سرفصل";
         public const string SarfaslSahmiehCount = "تعداد سهمیه سرفصل";
 
         public const string VALIDATION_ERROR_OrganHasOrganSarfasl = "به این ارگان و استان سهمیه تخصیص داده شده";
@@ -112,6 +120,7 @@
         public const string VALIDATION_ERROR_OrganSarfaslHasSahmie = "به این ارگان سرفصل سهمیه تخصیص داده شده";
 
 
+        public const string Period = "دوره";
         public const string PeriodId = "شناسه دوره";
         public const string PeriodFromDate = "تاریخ شروع دوره";
         public const string PeriodToDate = "تاریخ پایان دوره";
@@ -119,15 +128,15 @@
         public const string PeriodDescription = "توضیحات دوره";
         public const string PeriodDuration = "محدوده تاریخ  دوره";
 
+        public const string SubPeriod = "زیر دوره";
         public const string SubPeriodId = "شناسه زیردوره";
-
         public const string SubPeriodFromDate = "تاریخ زیر شروع دوره";
         public const string SubPeriodToDate = "تاریخ زیر پایان دوره";
         public const string SubPeriodTitle = "نام زیر دوره";
         public const string SubPeriodDescription = "توضیحات زیر دوره";
         public const string SubPeriodDuration = "محدوده تاریخ زیر دوره";
         public const string VALIDATION_ERROR_Overlaps_WithAnotherSubPeriod = "در این بازه زمانی زیر دوره وجود دارد";
-
+       
 
         #endregion Person
 

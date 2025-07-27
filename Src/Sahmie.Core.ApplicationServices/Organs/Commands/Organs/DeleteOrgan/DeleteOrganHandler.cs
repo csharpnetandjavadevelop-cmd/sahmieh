@@ -12,6 +12,7 @@ using Sahmie.Core.Contract.Organs.DomainServices.GetOrganGraph;
 using Sahmie.Core.Contract.Organs.Commands;
 using Sahmie.Core.ApplicationServices.Periods.Commands.OrganSarfasl.DeleteOrganSarfasl;
 using Sahmie.Core.Domain.Common.Translators;
+using Sahmie.Core.Domain.Periods.Entities;
 
 namespace Sahmie.Core.ApplicationServices.Organs.Commands.Organs.DeleteOrgan;
 
@@ -61,7 +62,11 @@ public class DeleteOrganHandler : CommandHandler<DeleteOrganCommand>
             return Result(ApplicationServiceStatus.ValidationError);
         }
         var organ = organResult.Result;
-        ArgumentNullException.ThrowIfNull(organ);
+        if (organ == null)
+        {
+            AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.OrganId]);
+            return Result(ApplicationServiceStatus.ValidationError);
+        }
 
         long[] typeOrgans = [3, 4, 5, 6];
         if (typeOrgans.ToList().Contains(organ.TypeOrganId))

@@ -34,7 +34,7 @@ namespace Sahmie.Infra.Sql.Command.SahmiehCerts.Repositories
             if (model.SarfaslId != null)
                 query = query.Where(s => s.SarfaslId == model.SarfaslId);
             if (model.OrganSarfalId != null)
-                query = query.Where(s => s.OrganSarfalId == model.OrganSarfalId);
+                query = query.Where(s => s.OrganSarfaslId == model.OrganSarfalId);
 
             if (model.SubPeriodId != null)
                 query = query.Where(s => s.SubPeriodId == model.SubPeriodId);

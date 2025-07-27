@@ -7,6 +7,8 @@ public class GetOrganSarfaslByIdResponse
 {
     public required long OrganId { get; set; }
     public required long ProvinceId { get; set; }
+    public required long PeriodId { get; set; }
+    public required long SubPeriodId { get; set; }
     public required int SahmiehCount { get; set; }
     public required getOrganSarfaslUser ManagerUser { get; set; }
     public required long SarfaslId { get; set; }

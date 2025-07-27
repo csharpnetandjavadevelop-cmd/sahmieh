@@ -81,7 +81,11 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Sarfasl.UpdateSarfasl
             var period = periodResult.Result;
             #endregion
 
-            ArgumentNullException.ThrowIfNull(period);
+            if (period == null)
+            {
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.Period]);
+                return Result(ApplicationServiceStatus.ValidationError);
+            }
 
 
             var getUser_ssn = await _userQueryRepository.GetUsersAsync(new RequestResponse.Users.Queries.Users.GetUsers.GetUsersQuery() { NationalCode = request.ManagerUser.NationalCode });
@@ -97,7 +101,7 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Sarfasl.UpdateSarfasl
                     };
                     var userResult = await _getUserGraph.GetGraph(model: getUserGraphInputModel);
                     var user = userResult.Result;
-                    user.update(new Domain.Users.Parameters.UserUpdateParameter(request.ManagerUser.MobileNo));
+                    user.update(new Domain.Users.Parameters.UserUpdateParameter(request.ManagerUser.MobileNo, request.OrganId, 0));
                 }
                 else
                 {

@@ -1,11 +1,14 @@
 ﻿using Maad.Core.ApplicationServices.Queries;
 using Maad.EndPoints.Web.Controllers;
 using Microsoft.AspNetCore.Mvc;
+using Sahmie.Core.Domain.Common.DomainBusiness;
 using Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.CreateSahmie;
 using Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.DeleteSahmie;
 using Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.UpdateSahmie;
+using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmieBankStatus;
 using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmieById;
 using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmies;
+using Sahmie.Core.RequestResponse.Users.Queries.Users.GetSabteAhval;
 using Sahmie.Endpoint.Api.Attributes;
 using Sahmie.Shared.Services;
 using System.Security.Claims;
@@ -25,7 +28,7 @@ namespace Sahmie.Endpoint.Api.Controllers
         #region SahmiehCertificate
         #region Commands
 
-        [RoleRequirement("ManagementPanel, setad")]
+        [RoleRequirement("Operator")]
         [HttpPost("CreateSahmie")]
         //[RoleRequirement("Operator, Manager, Supervisor, Security")]
         public async Task<IActionResult> CreateSahmie([FromBody] CreateSahmieWithNoClaimsCommand request)
@@ -66,7 +69,7 @@ namespace Sahmie.Endpoint.Api.Controllers
 
             return await Create<CreateSahmieCommand, long>(new CreateSahmieCommand()
             {
-                Address = request.Address,
+                //Address = request.Address,
                 BirthDate = request.BirthDate,
                 CityBirthPlaceId = request.CityBirthPlaceId,
                 CityDispatchId = request.CityDispatchId,
@@ -74,7 +77,6 @@ namespace Sahmie.Endpoint.Api.Controllers
                 FirstName = request.FirstName,
                 LastName = request.LastName,
                 Iban = request.Iban,
-                IsRegisteredInKarevan = request.IsRegisteredInKarevan,
                 KargroupId = request.KargroupId,
                 Mobile = request.Mobile,
                 NationalCode = request.NationalCode,
@@ -86,7 +88,7 @@ namespace Sahmie.Endpoint.Api.Controllers
             });
         }
 
-        [RoleRequirement("ManagementPanel, setad")]
+        [RoleRequirement("Operator")]
         [HttpPut("UpdateSahmie")]
         public async Task<IActionResult> UpdateSahmie([FromBody] UpdateSahmieWithNoClaimsCommand request)
         {
@@ -126,27 +128,26 @@ namespace Sahmie.Endpoint.Api.Controllers
 
             return await Edit(new UpdateSahmieCommand()
             {
-                Address = request.Address,
-                BirthDate = request.BirthDate,
+                //Address = request.Address,
+                //BirthDate = request.BirthDate,
                 CityBirthPlaceId = request.CityBirthPlaceId,
                 CityDispatchId = request.CityDispatchId,
-                FatherName = request.FatherName,
-                FirstName = request.FirstName,
-                LastName = request.LastName,
+                //FatherName = request.FatherName,
+                //FirstName = request.FirstName,
+                //LastName = request.LastName,
                 Iban = request.Iban,
-                IsRegisteredInKarevan = request.IsRegisteredInKarevan,
                 KargroupId = request.KargroupId,
-                Mobile = request.Mobile,
-                NationalCode = request.NationalCode,
+                //Mobile = request.Mobile,
+                //NationalCode = request.NationalCode,
                 OrganId = long.Parse(organId),
                 ProvinceId = long.Parse(provinceId),
                 PostalCode = request.PostalCode,
-                SanadNumber = request.SanadNumber,
+                //SanadNumber = request.SanadNumber,
                 SarfaslId = request.SarfaslId
             });
         }
 
-        [RoleRequirement("ManagementPanel, setad")]
+        [RoleRequirement("Operator")]
         [HttpDelete("DeleteSahmie")]
         public async Task<IActionResult> DeleteSahmie([FromQuery] DeleteSahmieCommand request)
           => await Delete(request);
@@ -154,16 +155,29 @@ namespace Sahmie.Endpoint.Api.Controllers
 
         #region Queries
 
-        [RoleRequirement("ManagementPanel, setad")]
+        [RoleRequirement("Operator")]
         [HttpGet("GetSahmieById")]
         public async Task<IActionResult> GetSahmieById([FromQuery] GetSahmieByIdQuery query)
-            => await Query<GetSahmieByIdQuery, GetSahmieByIdResponse>(query);
+            => await Query<GetSahmieByIdQuery, DomainBusinessResult<GetSahmieByIdResponse>>(query);
 
-        [RoleRequirement("ManagementPanel, setad")]
+        [RoleRequirement("Operator")]
+        [HttpGet("GetSahmieBankStatus")]
+        public async Task<IActionResult> GetSahmieBankStatus([FromQuery] GetSahmieBankStatusQuery query)
+            => await Query<GetSahmieBankStatusQuery, GetSahmieBankStatusResponse>(query);
+
+        [RoleRequirement("Operator")]
         [HttpGet("GetSahmies")]
         public async Task<IActionResult> GetSahmies([FromQuery] GetSahmiesQuery query)
-            => await Query<GetSahmiesQuery, DataResult<List<GetSahmiesResponse>>>(query);
+            => await Query<GetSahmiesQuery, DomainBusinessResult<DataResult<List<GetSahmiesResponse>>>>(query);
 
+        #region GetSabteAhval
+
+        [RoleRequirement("Operator")]
+        [HttpGet("GetSabteAhval")]
+        public async Task<IActionResult> GetSabteAhval([FromQuery] GetSabteAhvalQuery query)
+           => await Query<GetSabteAhvalQuery, GetSabteAhvalResponse>(query);
+
+        #endregion
         #endregion
 
         #endregion

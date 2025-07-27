@@ -83,18 +83,43 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.OrganSarfasl.UpdateOr
             }
             var period = periodResult.Result;
 
-            ArgumentNullException.ThrowIfNull(period);
-            ArgumentNullException.ThrowIfNull(period.SubPeriods);
+            if (period == null)
+            {
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.Period]);
+                return Result(ApplicationServiceStatus.ValidationError);
+            }
+            if (period.SubPeriods == null || period.SubPeriods.Count() == 0)
+            {
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.OrganSarfasl]);
+                return Result(ApplicationServiceStatus.ValidationError);
+            }
 
             var subPeriod = period.SubPeriods.Single(sp => sp.Id == request.SubPeriodId);
-            ArgumentNullException.ThrowIfNull(subPeriod);
-            ArgumentNullException.ThrowIfNull(subPeriod.Sarfasls);
+            if (subPeriod == null)
+            {
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.SubPeriod]);
+                return Result(ApplicationServiceStatus.ValidationError);
+            }
+
+            if (subPeriod.Sarfasls == null || subPeriod.Sarfasls.Count() == 0)
+            {
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.OrganSarfasl]);
+                return Result(ApplicationServiceStatus.ValidationError);
+            }
 
             var sarfasl = subPeriod.Sarfasls.Single(s => s.Id == request.SarfaslId);
-            ArgumentNullException.ThrowIfNull(sarfasl);
+            if (sarfasl == null)
+            {
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.Sarfasl]);
+                return Result(ApplicationServiceStatus.ValidationError);
+            }
 
             var organSarfasl = sarfasl.OrganSarfasls.Single(os => os.Id == request.Id);
-            ArgumentNullException.ThrowIfNull(organSarfasl);
+            if (organSarfasl == null)
+            {
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.OrganSarfasl]);
+                return Result(ApplicationServiceStatus.ValidationError);
+            }
 
             var getUser_ssn = await _userQueryRepository.GetUsersAsync(new RequestResponse.Users.Queries.Users.GetUsers.GetUsersQuery() { NationalCode = request.ManagerUser.NationalCode });
             //ArgumentNullException.ThrowIfNull(user);
@@ -109,7 +134,7 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.OrganSarfasl.UpdateOr
                     };
                     var userResult = await _getUserGraph.GetGraph(model: getUserGraphInputModel);
                     var user = userResult.Result;
-                    user.update(new Domain.Users.Parameters.UserUpdateParameter(request.ManagerUser.MobileNo));
+                    user.update(new Domain.Users.Parameters.UserUpdateParameter(request.ManagerUser.MobileNo, sarfasl.OrganId, organSarfasl.ProvinceId));
                 }
                 else
                 {

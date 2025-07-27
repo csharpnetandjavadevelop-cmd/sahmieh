@@ -59,7 +59,12 @@ public class DeletePeriodHandler : CommandHandler<DeletePeriodCommand>
             return Result(ApplicationServiceStatus.ValidationError);
         }
         var period = periodResult.Result;
-        ArgumentNullException.ThrowIfNull(period);
+        if (period == null)
+        {
+            AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.Period]);
+            return Result(ApplicationServiceStatus.ValidationError);
+        }
+
         if (period.SubPeriods.Count() > 0)
         {
             AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_CANNOTDELETE_ENTITYFOUND, nameof(Period), nameof(period.SubPeriods)]);

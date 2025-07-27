@@ -1,5 +1,6 @@
 ﻿using Maad.Core.ApplicationServices.Commands;
 using Maad.Core.Domain.Toolkits.ValueObjects;
+using Sahmie.Core.Domain.Common.Enums.Sex;
 using Sahmie.Core.Domain.Common.ValueObjects.Addresses;
 using Sahmie.Core.Domain.Common.ValueObjects.PersonNames;
 using Sahmie.Core.Domain.Common.ValueObjects.Phones;
@@ -29,9 +30,9 @@ namespace Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.CreateS
         public long CityDispatchId { get; set; }
         public string PostalCode { get; set; }
         public string Iban { get; set; }
-        public string Address { get; set; }
-        public bool IsRegisteredInKarevan { get; set; }
+        //public string Address { get; set; } 
         public long? KargroupId { get; set; }
+        public Sex Sex { get; set; }
     }
 
     public class CreateSahmieCommand : ICommand<long>
@@ -51,8 +52,7 @@ namespace Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.CreateS
         public long CityDispatchId { get; set; }
         public string PostalCode { get; set; }
         public string Iban { get; set; }
-        public string Address { get; set; }
-        public bool IsRegisteredInKarevan { get; set; }
+        //public string Address { get; set; } 
         public long? KargroupId { get; set; }
     }
 }

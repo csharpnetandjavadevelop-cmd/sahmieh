@@ -4,4 +4,5 @@ namespace Sahmie.Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfaslsByOrgan
 public class GetSarfaslsByOrganIdDropDownQuery : IQuery<List<GetSarfaslsByOrganIdDropDownResponse>>
 {
     public long OrganId { get; set; } 
+    public long ProvinceId { get; set; } 
 }

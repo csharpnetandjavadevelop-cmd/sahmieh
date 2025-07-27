@@ -37,7 +37,7 @@ namespace Sahmie.Core.ApplicationServices.Organs.Commands.Organs.UpdateOrgan
         {
             _logger.Information("UpdateOrganCommand :   {@request}  ", request);
 
-            #region Get ConfigAction Graph
+            #region Get Organ Graph
             GetOrganGraphInputModel getOrganGraphInputModel = new()
             {
                 Id = request.Id
@@ -54,6 +54,17 @@ namespace Sahmie.Core.ApplicationServices.Organs.Commands.Organs.UpdateOrgan
             }
 
             var organ = serviceResult.Result;
+            var organ_ = _organQueryRepository.GetOrganByIdAsync(organ.Id);
+
+            if (organ != null)
+            {
+                string[] typeOrgans = ["HajoZiarat", "BonyadShahid", "SetadeDaneshjuyi", "SetadeDaneshamouzi"];
+                if (typeOrgans.Contains(organ_.Result.TypeOrganEngTitle))
+                {
+                    AddMessage(TranslatorKeys.VALIDATION_ERROR_OrganWithOrganTypeCannotBeDeletedOrUpdated);
+                    return Result(ApplicationServiceStatus.ValidationError);
+                }
+            }
 
             //ArgumentNullException.ThrowIfNull(service, translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, nameof(service)]);
 

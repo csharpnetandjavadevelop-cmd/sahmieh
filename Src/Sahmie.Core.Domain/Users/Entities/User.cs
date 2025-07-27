@@ -87,6 +87,8 @@ namespace Sahmie.Core.Domain.Users.Entities
         public void update(UserUpdateParameter parameters)
         {
             MobileNo = Mobile.FromString(parameters.MobileNumber);
+            OrganId = parameters.OrganId;
+            ProvinceId = parameters.ProvinceId;
         }
 
         public void updateUserInRoles(long roleId)

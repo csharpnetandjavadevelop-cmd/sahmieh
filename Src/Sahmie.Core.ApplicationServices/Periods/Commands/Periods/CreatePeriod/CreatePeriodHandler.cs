@@ -53,8 +53,8 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Periods.CreatePeriod
             PeriodCreateParameter createParameter = new PeriodCreateParameter(request.FromDate, request.ToDate, request.Title, (PeriodType)request.Type, request.Year);
 
             DomainBusinessResult<Period> res = Period.Create(createParameter);
-            ArgumentNullException.ThrowIfNull(res);
-            ArgumentNullException.ThrowIfNull(res.Result);
+          
+
 
             if (!res.IsSuccess)
             {

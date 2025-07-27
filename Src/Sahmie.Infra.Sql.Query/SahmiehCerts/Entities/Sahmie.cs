@@ -20,7 +20,7 @@ namespace Sahmie.Infra.Sql.Query.SahmiehCerts.Entities
         public long PeriodId { get; set; }
         public long SubPeriodId { get; set; }
         public long SarfaslId { get; set; }
-        public long OrganSarfalId { get; set; }
+        public long OrganSarfaslId { get; set; }
         public string NationalCode { get; set; }
         public string FirstName { get; set; }
         public string LastName { get; set; }

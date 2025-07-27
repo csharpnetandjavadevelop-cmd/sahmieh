@@ -10,6 +10,8 @@ using Sahmie.Core.RequestResponse.Users.Queries.Users.GetUsers;
 using Sahmie.Endpoint.Api.Attributes;
 using Sahmie.Core.Contract.Users.Queries;
 using Sahmie.Core.RequestResponse.Users.Queries.Users.GetUser;
+using Sahmie.Core.RequestResponse.Users.Queries.Users.GetSabteAhval;
+using Sahmie.Core.RequestResponse.Users.Queries.Users.GetUsersInRoles;
 
 namespace Sahmie.Endpoint.Api.Controllers
 {
@@ -34,7 +36,7 @@ namespace Sahmie.Endpoint.Api.Controllers
 
         #region GetToken
 
-        [RoleRequirement("ManagementPanel, setad")]
+        //[RoleRequirement("Admin")]
         [HttpPost("Token")]
         public IActionResult Token([FromBody] LoginModel login)
         {
@@ -79,8 +81,16 @@ namespace Sahmie.Endpoint.Api.Controllers
             if (natioalId != "")
             {
                 var user = _userQueryRepository.GetUsersAsync(new GetUsersQuery() { NationalCode = natioalId }).Result;
+
+                var tokenProvinces = claims.Claims.Where(claim => claim.Type.ToLower().Equals("provinceid")).Select(x => x.Value.Trim().ToLower()).ToList();
+
                 if (user.Data.Count() > 0)
                 {
+                    if (tokenProvinces.Count() > 0)
+                    {
+                        var claimToRemove = claims.Claims.Where(claim => claim.Type.ToLower().Equals("provinceid")).First();
+                        ssoClaim.Remove(claimToRemove);
+                    }
                     var userclaims = new[]
            {
                     new Claim("OrganId", user.Data.First().OrganId.ToString()),
@@ -99,6 +109,14 @@ namespace Sahmie.Endpoint.Api.Controllers
                 };
                     ssoClaim.AddRange(newclaims);
                 }
+            }
+
+            var userRoles = _userQueryRepository.GetUsersInRolesAsync(natioalId).Result;
+
+            foreach (var role in userRoles)
+            {
+                var claim = new Claim("role", role.RoleTitle);
+                ssoClaim.Add(claim);
             }
 
             var newToken = TokenService.GenerateJWTSettings(claims.Id == null ? claims.Claims.SingleOrDefault(x => x.Type == "sub").Value : claims.Id, ssoClaim, _configuration);
@@ -127,7 +145,7 @@ namespace Sahmie.Endpoint.Api.Controllers
 
         #region GetUsers
 
-        [RoleRequirement("ManagementPanel, setad")]
+        [RoleRequirement("Admin")]
         [HttpGet("GetUsers")]
         public async Task<IActionResult> GetUsers([FromQuery] GetUsersQuery query)
            => await Query<GetUsersQuery, DataResult<List<GetUsersResponse>>>(query);
@@ -136,7 +154,7 @@ namespace Sahmie.Endpoint.Api.Controllers
 
         #region GetUser
 
-        [RoleRequirement("ManagementPanel, setad")]
+        [RoleRequirement("Admin")]
         [HttpGet("GetUser")]
         public async Task<IActionResult> GetUser([FromQuery] GetUserQuery query)
            => await Query<GetUserQuery, GetUserResponse>(query);

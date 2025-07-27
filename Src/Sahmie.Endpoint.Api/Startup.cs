@@ -12,8 +12,20 @@ using Sahmie.Endpoint.Api.Attributes;
 using Sahmie.Infra.Sql.Command.Common;
 using Sahmie.Infra.Sql.Command.ParrotTranslatorinitializers;
 using Sahmie.Infra.Sql.Query.Common;
+using Sahmie.Shared.GrpcConfig.Authentication;
 using Serilog;
 using Serilog.Sinks.Elasticsearch;
+using SingelWindow.ExternalApiGrpcClientService.ExternalApi.BankMellat.Interface;
+using SingelWindow.ExternalApiGrpcClientService.ExternalApi.BankMellat.Repository;
+using SingelWindow.ExternalApiGrpcClientService.ExternalApi.Interface;
+
+using SingelWindow.ExternalApiGrpcClientService.ExternalApi.Repository;
+using SingelWindow.GrpcService.protos.ExternalApi;
+using SingleWindow.ExternalApiGrpcClientService.ExternalApi.BankMelli.Interface;
+using SingleWindow.ExternalApiGrpcClientService.ExternalApi.BankMelli.Repository;
+
+
+
 //using SingelWindow.ExternalApiGrpcClientService.ExternalApi.BankMellat.Interface;
 //using SingelWindow.ExternalApiGrpcClientService.ExternalApi.BankMellat.Repository;
 //using SingleWindow.ExternalApiGrpcClientService.ExternalApi.BankMelli.Interface;
@@ -115,17 +127,20 @@ public class Startup
         #endregion
 
         #region GRPC Config
-        //services.AddWindowsService();
-        //services.AddTransient<ApiKeyInterceptor>();
-        //services.AddTransient<AuthInterceptor>();
-        //services.Configure<GrpcApiKeySettings>(Configuration.GetSection("GrpcSettings:ApiKeySettings"));
-        //services.Configure<GrpcSettings>(Configuration.GetSection("GrpcSettings"));
-        //services.AddGrpc(options =>
-        //{
-        //    options.EnableDetailedErrors = true;
-        //    options.Interceptors.Add<ApiKeyInterceptor>();
+        services.AddScoped<IDispatchMelliRepositry, DispatchMelliRepositry>();
+        services.AddScoped<IBankingserviserOmereMellatRepository, BankingserviserOmereMellatRepository>();
+        services.AddScoped<IServiceExternalRepository, ServiceExternalRepository>();
 
-        //});
+        //services.AddWindowsService();
+        services.AddTransient<ApiKeyInterceptor>();
+        services.AddTransient<AuthInterceptor>();
+        services.Configure<GrpcApiKeySettings>(Configuration.GetSection("GrpcSettings:ApiKeySettings"));
+        services.Configure<GrpcSettings>(Configuration.GetSection("GrpcSettings"));
+        services.AddGrpcClient<ExternalApiProtoService.ExternalApiProtoServiceClient>
+                (options =>
+                {
+                    options.Address = new Uri(Configuration["GrpcSettings:ExternalApiUrl"]);
+                }).AddInterceptor(provider => provider.GetRequiredService<AuthInterceptor>());
         #endregion
 
         #region CacheKeys

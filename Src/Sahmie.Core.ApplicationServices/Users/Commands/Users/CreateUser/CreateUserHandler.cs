@@ -7,6 +7,7 @@ using Sahmie.Core.Contract.Users.DomainServices.GetUserGraph;
 using Sahmie.Core.Contract.Users.Queries;
 using Sahmie.Core.Domain.Common.DomainBusiness;
 using Sahmie.Core.Domain.Common.Translators;
+using Sahmie.Core.Domain.Common.ValueObjects.Phones;
 using Sahmie.Core.Domain.Organs.Entities;
 using Sahmie.Core.Domain.Organs.Parameters;
 using Sahmie.Core.Domain.Users.Entities;
@@ -36,11 +37,21 @@ namespace Sahmie.Core.ApplicationServices.Users.Commands.Users.CreateUser
         {
             _logger.Information("CreateUserCommand : {@request} ", request);
 
+            try
+            {
+                Mobile mobile = Mobile.FromString(request.MobileNo);
+            }
+            catch (Exception)
+            {
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.MobileNo]);
+                return Result(-1, ApplicationServiceStatus.ValidationError);
+            }
+
             #region Prevent Inserting Duplicate User 
 
             GetUserGraphInputModel getUserGraphInputModel = new()
             {
-                MobileNo = request.MobileNo.Value
+                MobileNo = request.MobileNo
             };
 
             var userResult = await _getUserGraph.GetGraph(model: getUserGraphInputModel);
@@ -57,9 +68,9 @@ namespace Sahmie.Core.ApplicationServices.Users.Commands.Users.CreateUser
 
             if (user != null)
             {
-                if (user.MobileNo != request.MobileNo)
+                if (user.MobileNo.Value != request.MobileNo)
                 {
-                    var userResultDup = await _queryRepository.GetUsersAsync(new RequestResponse.Users.Queries.Users.GetUsers.GetUsersQuery() { Mobile = request.MobileNo.Value });
+                    var userResultDup = await _queryRepository.GetUsersAsync(new RequestResponse.Users.Queries.Users.GetUsers.GetUsersQuery() { Mobile = request.MobileNo });
 
                     if (userResultDup != null)
                     {
@@ -69,7 +80,7 @@ namespace Sahmie.Core.ApplicationServices.Users.Commands.Users.CreateUser
                         }
                     }
 
-                    user.update(new UserUpdateParameter(request.MobileNo.Value));
+                    user.update(new UserUpdateParameter(request.MobileNo, request.OrganId, request.ProvinceId));
                     return Ok(user.Id);
                 }
             }
@@ -77,7 +88,7 @@ namespace Sahmie.Core.ApplicationServices.Users.Commands.Users.CreateUser
             #endregion
 
             #region Check Is Valid For Create;
-            UserCreateParameter createParameter = new UserCreateParameter(request.NationalCode, request.FullName.FirstName, request.FullName.LastName, request.MobileNo.Value, request.ManegmentPanelUserId, request.ProvinceId,0);
+            UserCreateParameter createParameter = new UserCreateParameter(request.NationalCode, request.FirstName, request.LastName, request.MobileNo, request.ManegmentPanelUserId, request.ProvinceId, 0);
 
             DomainBusinessResult<User> res = User.Create(createParameter);
 

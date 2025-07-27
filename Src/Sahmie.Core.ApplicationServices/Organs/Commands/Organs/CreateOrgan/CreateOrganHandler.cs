@@ -10,6 +10,7 @@ using Sahmie.Core.Domain.Common.DomainBusiness;
 using Sahmie.Core.Domain.Common.Translators;
 using Sahmie.Core.Domain.Organs.Entities;
 using Sahmie.Core.Domain.Organs.Parameters;
+using Sahmie.Core.Domain.Periods.Entities;
 using Sahmie.Core.RequestResponse.Organs.Commands.Organs.CreateOrgan;
 using Serilog;
 
@@ -49,7 +50,11 @@ namespace Sahmie.Core.ApplicationServices.Organs.Commands.Organs.CreateOrgan
 
             var typeOrgan = await _queryRepository.GetTypesOrgansAsync(new RequestResponse.Organs.Queries.TypesOrgans.GetTypesOrgans.GetTypesOrgansQuery() { Id = request.TypeOrganId });
 
-            ArgumentNullException.ThrowIfNull(nameof(typeOrgan));
+            if (typeOrgan == null)
+            {
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.OrganType]);
+                return Result(0, ApplicationServiceStatus.ValidationError);
+            }
 
             #region Get TypesOrgan Graph
             GetTypesOrganGraphInputModel getTypesOrganGraphInputModel = new()

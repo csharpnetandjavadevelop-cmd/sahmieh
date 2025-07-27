@@ -33,7 +33,6 @@ namespace Sahmie.Infra.Sql.Command.Organs.Repositories
                 query = query.Where(s => s.Title == model.Title);
             if (model.Description != null)
                 query = query.Where(s => s.Description == model.Description);
-             
 
             return await query.AsSplitQuery().FirstOrDefaultAsync();
         }

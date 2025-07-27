@@ -7,13 +7,13 @@ public class DeleteOrganSarfaslValidator : AbstractValidator<DeleteOrganSarfaslC
 {
     public DeleteOrganSarfaslValidator(ITranslator translator)
     {
-        RuleFor(q => q.PeriodId)
-            .NotEmpty()
-            .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(DeleteOrganSarfaslCommand.PeriodId)]);
+        //RuleFor(q => q.PeriodId)
+        //    .NotEmpty()
+        //    .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(DeleteOrganSarfaslCommand.PeriodId)]);
 
-        RuleFor(q => q.SubPeriodId)
-           .NotEmpty()
-           .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(DeleteOrganSarfaslCommand.SubPeriodId)]);
+        //RuleFor(q => q.SubPeriodId)
+        //   .NotEmpty()
+        //   .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(DeleteOrganSarfaslCommand.SubPeriodId)]);
 
         RuleFor(q => q.SarfaslId)
            .NotEmpty()

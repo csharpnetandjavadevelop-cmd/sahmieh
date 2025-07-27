@@ -12,6 +12,7 @@ using Sahmie.Core.Contract.Users.DomainServices.GetUserGraph;
 using Sahmie.Core.Contract.Users.Queries;
 using Sahmie.Core.Domain.Common.DomainBusiness;
 using Sahmie.Core.Domain.Common.Translators;
+using Sahmie.Core.Domain.Periods.Entities;
 using Sahmie.Core.Domain.Periods.Parameters;
 using Sahmie.Core.Domain.Users.Entities;
 using Sahmie.Core.Domain.Users.Parameters;
@@ -77,7 +78,11 @@ IConfiguration configuration) : base(maadServices)
             }
             var period = periodResult.Result;
 
-            ArgumentNullException.ThrowIfNull(period);
+            if (period == null)
+            {
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.Period]);
+                return Result(0, ApplicationServiceStatus.ValidationError);
+            }
 
             var getUser_ssn = await _userQueryRepository.GetUsersAsync(new RequestResponse.Users.Queries.Users.GetUsers.GetUsersQuery() { NationalCode = request.ManagerUser.NationalCode });
             //ArgumentNullException.ThrowIfNull(user);
@@ -92,7 +97,7 @@ IConfiguration configuration) : base(maadServices)
                     };
                     var userResult = await _getUserGraph.GetGraph(model: getUserGraphInputModel);
                     var user = userResult.Result;
-                    user.update(new Domain.Users.Parameters.UserUpdateParameter(request.ManagerUser.MobileNo));
+                    user.update(new Domain.Users.Parameters.UserUpdateParameter(request.ManagerUser.MobileNo, request.OrganId, 0));
                 }
                 else
                 {
@@ -172,7 +177,7 @@ IConfiguration configuration) : base(maadServices)
                 }
 
 
-                UserCreateParameter createUserParameter = new UserCreateParameter(request.ManagerUser.NationalCode, request.ManagerUser.FirstName, request.ManagerUser.LastName, request.ManagerUser.MobileNo, 0, 0, 0);
+                UserCreateParameter createUserParameter = new UserCreateParameter(request.ManagerUser.NationalCode, request.ManagerUser.FirstName, request.ManagerUser.LastName, request.ManagerUser.MobileNo, 0, 0, request.OrganId);
 
                 DomainBusinessResult<User> res = User.Create(createUserParameter);
 
@@ -205,8 +210,11 @@ IConfiguration configuration) : base(maadServices)
                 return Result(0, ApplicationServiceStatus.ValidationError);
             }
 
-            ArgumentNullException.ThrowIfNull(sarfasl);
-            ArgumentNullException.ThrowIfNull(sarfasl.Result);
+            if (sarfasl == null)
+            {
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.Sarfasl]);
+                return Result(0, ApplicationServiceStatus.ValidationError);
+            }
 
 
             //Delete&InsertUserInRoleOrgan

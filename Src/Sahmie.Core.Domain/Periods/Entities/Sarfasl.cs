@@ -21,6 +21,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
         //public long? KargroupId { get; private set; }
         public bool IsFollowParent { get; private set; }
         public bool IsDeleted { get; private set; }
+        public bool IsKarevanMandetory { get; private set; }
         private readonly List<OrganSarfasl> _organSarfasls = new();
         public IReadOnlyCollection<OrganSarfasl> OrganSarfasls => _organSarfasls.AsReadOnly();
 
@@ -35,7 +36,8 @@ namespace Sahmie.Core.Domain.Periods.Entities
                         TypeRegister typeRegistry,
                         int notDispatchYears,
                         //long? kargroupId,
-                        bool isFollowParent)
+                        bool isFollowParent,
+                        bool isKarevanMandetory)
         {
             SubPeriodId = subPeriodId;
             Title = title;
@@ -47,6 +49,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
             NotDispatchYears = notDispatchYears;
             //KargroupId = kargroupId;
             IsFollowParent = isFollowParent;
+            IsKarevanMandetory = isKarevanMandetory;
         }
 
         public static DomainBusinessResult<Sarfasl> Create(SarfaslCreateParameter parameters)
@@ -58,7 +61,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
                 return businessResult;
             }
 
-            businessResult.Result = new Sarfasl(parameters.SubPeriodId, Title.FromString(parameters.Title.Trim()), parameters.OrganId, parameters.IsActive, parameters.SahmiehCount, parameters.managerUserId, (TypeRegister)parameters.TypeRegistry, parameters.NotDispatchYears/*, parameters.KargroupId*/, parameters.IsFollowParent);
+            businessResult.Result = new Sarfasl(parameters.SubPeriodId, Title.FromString(parameters.Title.Trim()), parameters.OrganId, parameters.IsActive, parameters.SahmiehCount, parameters.managerUserId, (TypeRegister)parameters.TypeRegistry, parameters.NotDispatchYears/*, parameters.KargroupId*/, parameters.IsFollowParent, parameters.IsKarevanMandetory);
             return businessResult;
         }
 
@@ -87,6 +90,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
             NotDispatchYears = parameters.NotDispatchYears;
             //KargroupId = parameters.KargruopId;
             IsFollowParent = parameters.IsFollowParent;
+            IsKarevanMandetory = parameters.IsKarevanMandetory;
         }
 
         public DomainBusinessResult<OrganSarfasl> AddOrganSarfasl(OrganSarfaslCreateParameter parameters)

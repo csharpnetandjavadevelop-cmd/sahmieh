@@ -37,6 +37,7 @@ namespace Sahmie.Infra.Sql.Query.Periods.Entities
         public int NotDispatchYears { get; set; }
         //public long? KargroupId { get; set; }
         public bool IsFollowParent { get; set; }
+        public bool IsKarevanMandetory { get; set; }
         private readonly List<OrganSarfasl> _organSarfasls = new();
         public bool IsDeleted { get; set; }
         public string? CreatedByUserId { get; set; }

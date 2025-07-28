@@ -5,4 +5,6 @@ public class GetSarfaslsByOrganIdDropDownQuery : IQuery<List<GetSarfaslsByOrganI
 {
     public long OrganId { get; set; } 
     public long ProvinceId { get; set; } 
+    public long UserId { get; set; }
+    public string Role { get; set; }
 }

@@ -5,6 +5,7 @@ namespace Sahmie.Core.RequestResponse.Periods.Queries.OrganSarfasl.GetOrganSarfa
 
 public class GetOrganSarfaslByIdResponse
 {
+    public required long Id { get; set; }
     public required long OrganId { get; set; }
     public required long ProvinceId { get; set; }
     public required long PeriodId { get; set; }

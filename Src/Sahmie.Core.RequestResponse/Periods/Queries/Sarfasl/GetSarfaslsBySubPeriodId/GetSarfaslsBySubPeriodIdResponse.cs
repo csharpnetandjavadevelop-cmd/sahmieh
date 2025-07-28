@@ -14,6 +14,7 @@ public class GetSarfaslsBySubPeriodIdResponse
     public required TypeRegister TypeRegistry { get; set; }
     public required string TypeRegistryTitle { get; set; }
     public required int NotDispatchYears { get; set; }
+    public required bool IsKarevanMandetory { get; set; }
     //public required long? KargroupId { get; set; }
 }
 public class user

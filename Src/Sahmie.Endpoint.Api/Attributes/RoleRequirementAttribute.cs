@@ -9,6 +9,7 @@ using System.Security.Claims;
 using System.Security.Cryptography.X509Certificates;
 using Org.BouncyCastle.Asn1.Cmp;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Sahmie.Endpoint.Api.Attributes
 {
@@ -24,7 +25,7 @@ namespace Sahmie.Endpoint.Api.Attributes
     {
         private readonly IConfiguration configuration;
         private readonly string[] Roles;
-        
+
 
         public RoleRequirementFilter(IConfiguration configuration, string roles)
         {
@@ -54,6 +55,9 @@ namespace Sahmie.Endpoint.Api.Attributes
                 else
                     tokenS = handler.ReadToken(token) as JwtSecurityToken;
 
+                var identity = new ClaimsIdentity(tokenS.Claims, "basic"); 
+                context.HttpContext.User = new ClaimsPrincipal(identity);
+
                 var tokenRoles = tokenS.Claims.Where(claim => claim.Type.Equals("role")).Select(x => x.Value.Trim().ToLower()).ToList();
                 bool hasAccess = false;
                 foreach (string role in Roles)
@@ -65,21 +69,11 @@ namespace Sahmie.Endpoint.Api.Attributes
                     }
                 }
 
-                var identity = new ClaimsIdentity(tokenS.Claims, "basic");
 
-
-             //   var claims = new[]
-             //{
-             //       new Claim("OrganId", "0"),
-             //       new Claim("ProvinceId", "0"),
-
-             //   };
-                //identity.AddClaims(claims);
-
-                context.HttpContext.User = new ClaimsPrincipal(identity);
 
                 if (!hasAccess)
                     context.Result = new ForbidResult();
+                //context.Result = new UnauthorizedResult();
             }
             else
                 context.Result = new UnauthorizedResult();

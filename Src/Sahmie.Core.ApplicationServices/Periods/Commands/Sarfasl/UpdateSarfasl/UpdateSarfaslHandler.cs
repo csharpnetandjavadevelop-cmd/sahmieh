@@ -91,8 +91,11 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Sarfasl.UpdateSarfasl
             var getUser_ssn = await _userQueryRepository.GetUsersAsync(new RequestResponse.Users.Queries.Users.GetUsers.GetUsersQuery() { NationalCode = request.ManagerUser.NationalCode });
             //ArgumentNullException.ThrowIfNull(user);
 
+            long userid = 0;
+
             if (getUser_ssn != null && getUser_ssn.Data.Count() > 0)
             {
+                userid = getUser_ssn.Data.First().Id;
                 if (getUser_ssn.Data.First().Id == request.ManagerUser.Id)
                 {
                     GetUserGraphInputModel getUserGraphInputModel = new()
@@ -193,6 +196,9 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Sarfasl.UpdateSarfasl
                 res.Result.AssignRole(2);
 
                 _userCommandRepository.Insert(res.Result);
+                _userCommandRepository.Commit();
+
+                userid = res.Result.Id;
 
                 //else
                 //{
@@ -202,7 +208,7 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Sarfasl.UpdateSarfasl
 
             }
 
-            SarfaslUpdateParameter updateParameter = new SarfaslUpdateParameter(request.Id, request.SubPeriodId, request.Title, request.OrganId, request.IsActive, request.SahmiehCount, request.ManagerUser.Id, request.TypeRegistry, request.NotDispatchYears/*, request.KargroupId*/, request.IsFollowParent);
+            SarfaslUpdateParameter updateParameter = new SarfaslUpdateParameter(request.Id, request.SubPeriodId, request.Title, request.OrganId, request.IsActive, request.SahmiehCount, userid, request.TypeRegistry, request.NotDispatchYears/*, request.KargroupId*/, request.IsFollowParent, request.IsKarevanMandetory);
 
 
             period.updateSarfasl(updateParameter);

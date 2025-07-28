@@ -24,6 +24,7 @@ public class GetSarfaslsResponse
     public required string SubPeriodTitle { get; set; }
     public required string OrganTitle { get; set; }
     public required bool IsFollowParent { get; set; }
+    public required bool IsKarevanMandetory { get; set; }
 }
 public class OrganSarfaslsResponse
 {

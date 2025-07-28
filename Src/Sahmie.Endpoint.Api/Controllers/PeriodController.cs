@@ -89,7 +89,7 @@ namespace Sahmie.Endpoint.Api.Controllers
         #region Commands
 
         [RoleRequirement("Admin")]
-        [HttpPost("CreateSubPeriod")] 
+        [HttpPost("CreateSubPeriod")]
         public async Task<IActionResult> CreateSubPeriod([FromBody] CreateSubPeriodCommand request)
     => await Create<CreateSubPeriodCommand, long>(request);
 
@@ -134,7 +134,7 @@ namespace Sahmie.Endpoint.Api.Controllers
         #region Commands
 
         [RoleRequirement("Admin")]
-        [HttpPost("CreateSarfasl")] 
+        [HttpPost("CreateSarfasl")]
         public async Task<IActionResult> CreateSarfasl([FromBody] CreateSarfaslCommand request)
     => await Create<CreateSarfaslCommand, long>(request);
 
@@ -198,11 +198,31 @@ namespace Sahmie.Endpoint.Api.Controllers
             {
 
             }
-            
+
             string provinceId = "0";
             try
             {
-                provinceId = claims.Claims.Where(c => c.Type.ToLower() == "provinceid").First().Value;
+                provinceId = claims.Claims.Where(c => c.Type.ToLower() == "provinceidsahmie").First().Value;
+            }
+            catch (Exception)
+            {
+
+            }
+
+            string userId = "0";
+            try
+            {
+                userId = claims.Claims.Where(c => c.Type.ToLower() == "useridsahmie").First().Value;
+            }
+            catch (Exception)
+            {
+
+            }
+
+            string role = "";
+            try
+            {
+                role = claims.Claims.Where(c => c.Type.ToLower() == "role").First().Value;
             }
             catch (Exception)
             {
@@ -211,7 +231,7 @@ namespace Sahmie.Endpoint.Api.Controllers
 
 
 
-            return await Query<GetSarfaslsByOrganIdDropDownQuery, List<GetSarfaslsByOrganIdDropDownResponse>>(new GetSarfaslsByOrganIdDropDownQuery() { OrganId = long.Parse(organId),ProvinceId = long.Parse(provinceId) });
+            return await Query<GetSarfaslsByOrganIdDropDownQuery, List<GetSarfaslsByOrganIdDropDownResponse>>(new GetSarfaslsByOrganIdDropDownQuery() { OrganId = long.Parse(organId), ProvinceId = long.Parse(provinceId), UserId = long.Parse(userId), Role = role });
         }
 
         #endregion
@@ -222,7 +242,7 @@ namespace Sahmie.Endpoint.Api.Controllers
         #region Commands
 
         [RoleRequirement("Organ")]
-        [HttpPost("CreateOrganSarfasl")] 
+        [HttpPost("CreateOrganSarfasl")]
         public async Task<IActionResult> CreateOrganSarfasl([FromBody] CreateOrganSarfaslCommand request)
     => await Create<CreateOrganSarfaslCommand, long>(request);
 

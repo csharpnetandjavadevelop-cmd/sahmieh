@@ -313,7 +313,8 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                           TypeRegistry = (TypeRegister)s.TypeRegistry,
                           TypeRegistryTitle = s.TypeRegistryString,
                           OrganTitle = o.Title,
-                          IsFollowParent = s.IsFollowParent
+                          IsFollowParent = s.IsFollowParent,
+                          IsKarevanMandetory = s.IsKarevanMandetory
                       };
 
         return Sarfasl.FirstOrDefault();
@@ -368,7 +369,8 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                        SahmiehCount = s.SahmiehCount,
                        SubPeriodId = s.SubPeriodId,
                        TypeRegistry = (TypeRegister)s.TypeRegistry,
-                       TypeRegistryTitle = s.TypeRegistryString
+                       TypeRegistryTitle = s.TypeRegistryString,
+                       IsKarevanMandetory = s.IsKarevanMandetory,
                    };
         return list.ToList();
     }
@@ -377,16 +379,59 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     #region GetSarfaslsByOrganIdDropDownAsync
     public async Task<List<GetSarfaslsByOrganIdDropDownResponse>> GetSarfaslsByOrganIdDropDownAsync(GetSarfaslsByOrganIdDropDownQuery query)
     {
-        var list = from s in _dbContext.Sarfasls
-                   join o in _dbContext.Organs on s.OrganId equals o.Id
-                   //join user in _dbContext.Users on s.ManagerUserId equals user.Id
-                   where !s.IsDeleted && (query.OrganId == 0 || s.OrganId == query.OrganId) && (query.ProvinceId == 0 || o.ProvinceId == query.ProvinceId)
-                   select new GetSarfaslsByOrganIdDropDownResponse()
-                   {
-                       Value = s.Id,
-                       Label = query.OrganId == 0 ? string.Concat(s.Title, " - ", o.Description) : s.Title,
-                   };
-        return list.ToList();
+        if (query.Role.ToLower() == "admin")
+        {
+            var list = from s in _dbContext.Sarfasls
+                       join o in _dbContext.Organs on s.OrganId equals o.Id
+                       //join user in _dbContext.Users on s.ManagerUserId equals user.Id
+                       where !s.IsDeleted && !o.IsDeleted
+                       //&& (query.OrganId == 0 || s.OrganId == query.OrganId)
+                       //&& (query.ProvinceId == 0 || o.ProvinceId == query.ProvinceId)
+                       //&& (query.UserId == 0 || s.ManagerUserId == query.UserId)
+                       select new GetSarfaslsByOrganIdDropDownResponse()
+                       {
+                           Value = s.Id,
+                           Label = query.OrganId == 0 ? string.Concat(s.Title, " - ", o.Description) : s.Title,
+                       };
+            return list.ToList();
+        }
+
+        if (query.Role.ToLower() == "organ")
+        {
+            var list = from s in _dbContext.Sarfasls
+                       join o in _dbContext.Organs on s.OrganId equals o.Id
+                       //join user in _dbContext.Users on s.ManagerUserId equals user.Id
+                       where !s.IsDeleted && !o.IsDeleted
+                            && (s.OrganId == query.OrganId)
+                            && (query.ProvinceId == 0 || o.ProvinceId == query.ProvinceId)
+                            && (s.ManagerUserId == query.UserId)
+                       select new GetSarfaslsByOrganIdDropDownResponse()
+                       {
+                           Value = s.Id,
+                           Label = query.OrganId == 0 ? string.Concat(s.Title, " - ", o.Description) : s.Title,
+                       };
+            return list.ToList();
+        }
+
+        if (query.Role.ToLower() == "operator")
+        {
+            var list = from s in _dbContext.Sarfasls
+                       join o in _dbContext.Organs on s.OrganId equals o.Id
+                       join os in _dbContext.OrganSarfasls on new { s.OrganId, s.ManagerUserId } equals new { os.OrganId, os.ManagerUserId }
+                       //join user in _dbContext.Users on s.ManagerUserId equals user.Id
+                       where !s.IsDeleted && !o.IsDeleted && !os.IsDeleted
+                           && (os.OrganId == query.OrganId)
+                           && (os.ProvinceId == query.ProvinceId)
+                           && (os.ManagerUserId == query.UserId)
+                       select new GetSarfaslsByOrganIdDropDownResponse()
+                       {
+                           Value = s.Id,
+                           Label = query.OrganId == 0 ? string.Concat(s.Title, " - ", o.Description) : s.Title,
+                       };
+            return list.ToList();
+        }
+
+        return null;
     }
     #endregion
 
@@ -507,7 +552,8 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                                 SubPeriodTitle = sp.Title,
                                 IsFollowParent = s.IsFollowParent,
                                 PeriodId = p.Id,
-                                PeriodTitle = p.Title
+                                PeriodTitle = p.Title,
+                                IsKarevanMandetory = s.IsKarevanMandetory
                             }).ToList();
 
         var sarfaslIds = baseSarfasls.Select(s => s.Id).ToList();
@@ -612,6 +658,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                            where !os.IsDeleted && !p.IsDeleted && !o.IsDeleted && os.Id == id
                            select new GetOrganSarfaslByIdResponse()
                            {
+                               Id = os.Id,
                                OrganId = os.OrganId,
                                PeriodId = sp.PeriodId,
                                SubPeriodId = sp.Id,

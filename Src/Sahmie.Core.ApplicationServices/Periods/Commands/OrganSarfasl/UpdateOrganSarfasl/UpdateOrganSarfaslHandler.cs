@@ -124,8 +124,11 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.OrganSarfasl.UpdateOr
             var getUser_ssn = await _userQueryRepository.GetUsersAsync(new RequestResponse.Users.Queries.Users.GetUsers.GetUsersQuery() { NationalCode = request.ManagerUser.NationalCode });
             //ArgumentNullException.ThrowIfNull(user);
 
+            long userid = 0;
+
             if (getUser_ssn != null && getUser_ssn.Data.Count() > 0)
             {
+                userid = getUser_ssn.Data.First().Id;
                 if (getUser_ssn.Data.First().Id == request.ManagerUser.Id)
                 {
                     GetUserGraphInputModel getUserGraphInputModel = new()
@@ -221,16 +224,13 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.OrganSarfasl.UpdateOr
                 res.Result.AssignRole(3);
 
                 _userCommandRepository.Insert(res.Result);
+                _userCommandRepository.Commit();
 
-                //else
-                //{
-                //    AddMessage(TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.NationalCode);
-                //    return Result(ApplicationServiceStatus.ValidationError);
-                //}
+                userid = res.Result.Id;
 
             }
 
-            OrganSarfaslUpdateParameter updateParameter = new OrganSarfaslUpdateParameter(request.Id, request.PeriodId, request.SubPeriodId, sarfasl.OrganId/*, request.ProvinceId*/, request.SahmiehCount, request.ManagerUser.Id, request.SarfaslId);
+            OrganSarfaslUpdateParameter updateParameter = new OrganSarfaslUpdateParameter(request.Id, request.PeriodId, request.SubPeriodId, sarfasl.OrganId/*, request.ProvinceId*/, request.SahmiehCount, userid, request.SarfaslId);
 
             var result_ = period.UpdateOrganSarfasl(updateParameter);
             if (!result_.IsSuccess)

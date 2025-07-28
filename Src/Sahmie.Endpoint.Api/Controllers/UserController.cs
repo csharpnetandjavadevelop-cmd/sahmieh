@@ -82,21 +82,30 @@ namespace Sahmie.Endpoint.Api.Controllers
             {
                 var user = _userQueryRepository.GetUsersAsync(new GetUsersQuery() { NationalCode = natioalId }).Result;
 
-                var tokenProvinces = claims.Claims.Where(claim => claim.Type.ToLower().Equals("provinceid")).Select(x => x.Value.Trim().ToLower()).ToList();
+                var userRoles = _userQueryRepository.GetUsersInRolesAsync(natioalId).Result;
+
+                foreach (var role in userRoles)
+                {
+                    var claim = new Claim("role", role.RoleTitle);
+                    ssoClaim.Add(claim);
+                }
+
+                //var tokenProvinces = claims.Claims.Where(claim => claim.Type.ToLower().Equals("provinceid")).Select(x => x.Value.Trim().ToLower()).ToList();
 
                 if (user.Data.Count() > 0)
                 {
-                    if (tokenProvinces.Count() > 0)
-                    {
-                        var claimToRemove = claims.Claims.Where(claim => claim.Type.ToLower().Equals("provinceid")).First();
-                        ssoClaim.Remove(claimToRemove);
-                    }
+                    //if (tokenProvinces.Count() > 0)
+                    //{
+                    //    var claimToRemove = claims.Claims.Where(claim => claim.Type.ToLower().Equals("provinceid")).First();
+                    //    ssoClaim.Remove(claimToRemove);
+                    //}
                     var userclaims = new[]
            {
                     new Claim("OrganId", user.Data.First().OrganId.ToString()),
-                    new Claim("ProvinceId", user.Data.First().ProvinceId.ToString()),
+                    new Claim("ProvinceIdSahmie", user.Data.First().ProvinceId.ToString()),
+                    new Claim("UserIdSahmie", userRoles.Any(r=>r.RoleTitle.ToLower()=="admin") ? "0" : user.Data.First().Id.ToString()),
 
-                };
+                }; 
                     ssoClaim.AddRange(userclaims);
                 }
                 else
@@ -104,19 +113,11 @@ namespace Sahmie.Endpoint.Api.Controllers
                     var newclaims = new[]
            {
                     new Claim("OrganId", "0"),
-                    new Claim("ProvinceId", "0"),
+                    new Claim("ProvinceIdSahmie", "0"),
 
                 };
                     ssoClaim.AddRange(newclaims);
                 }
-            }
-
-            var userRoles = _userQueryRepository.GetUsersInRolesAsync(natioalId).Result;
-
-            foreach (var role in userRoles)
-            {
-                var claim = new Claim("role", role.RoleTitle);
-                ssoClaim.Add(claim);
             }
 
             var newToken = TokenService.GenerateJWTSettings(claims.Id == null ? claims.Claims.SingleOrDefault(x => x.Type == "sub").Value : claims.Id, ssoClaim, _configuration);
@@ -124,7 +125,7 @@ namespace Sahmie.Endpoint.Api.Controllers
 
             var tokenRoles = claims.Claims.Where(claim => claim.Type.Equals("role")).Select(x => x.Value.Trim().ToLower()).ToList();
 
-            if (!claims.Claims.Any(claim => claim.Type.Equals("role")))
+            if (!ssoClaim.Any(claim => claim.Type.Equals("role")))
             {
 
                 return Unauthorized();
@@ -154,7 +155,7 @@ namespace Sahmie.Endpoint.Api.Controllers
 
         #region GetUser
 
-        [RoleRequirement("Admin")]
+        [RoleRequirement("Admin, Organ")]
         [HttpGet("GetUser")]
         public async Task<IActionResult> GetUser([FromQuery] GetUserQuery query)
            => await Query<GetUserQuery, GetUserResponse>(query);

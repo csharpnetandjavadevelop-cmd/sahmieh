@@ -20,6 +20,7 @@ public class GetSarfaslByIdResponse
     //public required long? KargroupId { get; set; }
     public required string OrganTitle { get; set; }
     public required bool IsFollowParent { get; set; }
+    public required bool IsKarevanMandetory { get; set; }
 }
 public class user
 {

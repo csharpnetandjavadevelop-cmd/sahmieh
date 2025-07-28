@@ -26,7 +26,7 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Entities
         public long CityBirthPlaceId { get; private set; }
         public long CityDispatchId { get; private set; }
         public PostalCode PostalCode { get; private set; }
-        public string Iban { get; private set; }
+        //public string Iban { get; private set; }
         public string Address { get; private set; }
         public bool IsRegisteredInKarevan { get; private set; }
         public long? KargroupId { get; private set; }
@@ -48,7 +48,7 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Entities
             CityBirthPlaceId = parameters.CityBirthPlaceId;
             CityDispatchId = parameters.CityDispatchId;
             PostalCode = PostalCode.FromString(parameters.PostalCode);
-            Iban = parameters.Iban;
+            //Iban = parameters.Iban;
             Address = parameters.Address; 
             KargroupId = parameters.KargroupId;
             IsDeleted = false;
@@ -134,7 +134,7 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Entities
 
         public void doUpdate(SahmieUpdateParameter parameters)
         {
-            Iban = parameters.Iban;
+            //Iban = parameters.Iban;
             PostalCode = new PostalCode(parameters.PostalCode);
             CityBirthPlaceId = parameters.CityBirthPlaceId;
             CityDispatchId = parameters.CityDispatchId;

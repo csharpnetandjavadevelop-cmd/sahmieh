@@ -643,11 +643,6 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
-                    b.Property<string>("Iban")
-                        .IsRequired()
-                        .HasMaxLength(26)
-                        .HasColumnType("nvarchar(26)");
-
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 

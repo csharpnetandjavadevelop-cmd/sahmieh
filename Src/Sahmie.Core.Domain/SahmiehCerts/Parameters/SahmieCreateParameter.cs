@@ -17,7 +17,7 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Parameters
                                            long CityBirthPlaceId,
                                            long CityDispatchId,
                                            string PostalCode,
-                                           string Iban,
+                                           //string Iban,
                                            string Address,
                                            long? KargroupId);
 }

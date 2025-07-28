@@ -28,9 +28,9 @@ namespace Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.CreateS
             // .NotEmpty()
             // .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSahmieCommand.OrganSarfalId)]);
 
-            RuleFor(q => q.Iban)
-             .NotEmpty()
-             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSahmieCommand.Iban)]);
+            //RuleFor(q => q.Iban)
+            // .NotEmpty()
+            // .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSahmieCommand.Iban)]);
 
             //RuleFor(q => q.Address)
             // .NotEmpty()

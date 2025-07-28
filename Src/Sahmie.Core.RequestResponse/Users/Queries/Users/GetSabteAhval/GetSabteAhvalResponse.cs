@@ -9,7 +9,7 @@ public class GetSabteAhvalResponse
 { 
     public required string FirstName { get; set; }
     public required string LastName { get; set; }    
-    public required string Father { get; set; }    
+    public required string FatherName { get; set; }    
     public required string sex { get; set; }    
     public required byte sexId { get; set; }    
     public required string DeathStatus { get; set; }

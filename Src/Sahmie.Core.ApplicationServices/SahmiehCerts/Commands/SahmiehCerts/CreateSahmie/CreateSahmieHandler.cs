@@ -148,7 +148,7 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
 
 
             SahmieCreateParameter createParameter = new SahmieCreateParameter(sarfasl.PeriodId, sarfasl.SubPeriodId, request.SarfaslId, organSarfasl.Data.First().Id, request.NationalCode, request.FirstName
-                , request.LastName, request.FatherName, request.SanadNumber, request.Mobile, request.BirthDate, request.CityBirthPlaceId, request.CityDispatchId, request.PostalCode, request.Iban, postalCodeResponse.Address, request.KargroupId);
+                , request.LastName, request.FatherName, request.SanadNumber, request.Mobile, request.BirthDate, request.CityBirthPlaceId, request.CityDispatchId, request.PostalCode, postalCodeResponse.Address, request.KargroupId);
 
             DomainBusinessResult<SahmieCertificate> res = SahmieCertificate.Create(createParameter);
 

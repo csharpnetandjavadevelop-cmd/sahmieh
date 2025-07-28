@@ -38,8 +38,8 @@ namespace Sahmie.Infra.Sql.Command.SahmiehCerts.Repositories
 
             if (model.SubPeriodId != null)
                 query = query.Where(s => s.SubPeriodId == model.SubPeriodId);
-            if (model.Iban != null)
-                query = query.Where(s => s.Iban == model.Iban);
+            //if (model.Iban != null)
+            //    query = query.Where(s => s.Iban == model.Iban);
             if (model.Mobile != null)
                 query = query.Where(s => s.Mobile == model.Mobile);
 

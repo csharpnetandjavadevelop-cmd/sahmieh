@@ -76,7 +76,7 @@ namespace Sahmie.Endpoint.Api.Controllers
                 FatherName = request.FatherName,
                 FirstName = request.FirstName,
                 LastName = request.LastName,
-                Iban = request.Iban,
+                //Iban = request.Iban,
                 KargroupId = request.KargroupId,
                 Mobile = request.Mobile,
                 NationalCode = request.NationalCode,
@@ -163,7 +163,7 @@ namespace Sahmie.Endpoint.Api.Controllers
         [RoleRequirement("Operator")]
         [HttpGet("GetSahmieBankStatus")]
         public async Task<IActionResult> GetSahmieBankStatus([FromQuery] GetSahmieBankStatusQuery query)
-            => await Query<GetSahmieBankStatusQuery, GetSahmieBankStatusResponse>(query);
+            => await Query<GetSahmieBankStatusQuery, DomainBusinessResult<GetSahmieBankStatusResponse>>(query);
 
         [RoleRequirement("Operator")]
         [HttpGet("GetSahmies")]

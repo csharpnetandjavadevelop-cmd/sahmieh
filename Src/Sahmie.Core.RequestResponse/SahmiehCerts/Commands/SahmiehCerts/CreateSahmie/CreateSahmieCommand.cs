@@ -29,7 +29,7 @@ namespace Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.CreateS
         public long CityBirthPlaceId { get; set; }
         public long CityDispatchId { get; set; }
         public string PostalCode { get; set; }
-        public string Iban { get; set; }
+        //public string Iban { get; set; }
         //public string Address { get; set; } 
         public long? KargroupId { get; set; }
         public Sex Sex { get; set; }
@@ -51,7 +51,7 @@ namespace Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.CreateS
         public long CityBirthPlaceId { get; set; }
         public long CityDispatchId { get; set; }
         public string PostalCode { get; set; }
-        public string Iban { get; set; }
+        //public string Iban { get; set; }
         //public string Address { get; set; } 
         public long? KargroupId { get; set; }
     }

@@ -23,7 +23,7 @@ namespace Sahmie.Core.Contract.SahmiehCerts.DomainServices.GetSahmieGraph
         public long? CityBirthPlaceId { get; set; }
         public long? CityDispatchId { get; set; }
         public PostalCode? PostalCode { get; set; }
-        public string? Iban { get; set; }
+        //public string? Iban { get; set; }
         public string? Address { get; set; }
     }
 }

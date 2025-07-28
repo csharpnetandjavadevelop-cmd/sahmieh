@@ -28,7 +28,10 @@ public class GetSabteAhvalHandler : QueryHandler<GetSabteAhvalQuery, GetSabteAhv
     private readonly IUserQueryRepository _queryRepository;
     private readonly IConfiguration _configuration;
 
-    public GetSabteAhvalHandler(MaadServices maadServices, IUserQueryRepository queryRepository, IConfiguration configuration, IServiceExternalRepository serviceExternalRepository)
+    public GetSabteAhvalHandler(MaadServices maadServices,
+                                IUserQueryRepository queryRepository,
+                                IConfiguration configuration,
+                                IServiceExternalRepository serviceExternalRepository)
         : base(maadServices)
     {
         _queryRepository = queryRepository;
@@ -52,13 +55,13 @@ public class GetSabteAhvalHandler : QueryHandler<GetSabteAhvalQuery, GetSabteAhv
         {
             FirstName = sabtAhvalResponse.Name,
             LastName = sabtAhvalResponse.Family,
-            Father = sabtAhvalResponse.FatherName,
+            FatherName = sabtAhvalResponse.FatherName,
             sex = sabtAhvalResponse.Gender,
             sexId = (byte)genderSex,
             DeathStatus = deathStatusSabteAhval.ToString(),
             NationalCode = request.NationalCode,
             IdNo = sabtAhvalResponse.ShenasnameNo,
-            BirthDate = (DateTime)sabtAhvalResponse.BirthDate.ToGregorianDateTime(),
+            BirthDate = request.BirthDate,
             BirthDateShamsi = sabtAhvalResponse.BirthDate,
         };
 

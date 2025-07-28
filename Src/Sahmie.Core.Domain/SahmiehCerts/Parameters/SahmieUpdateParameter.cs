@@ -6,7 +6,7 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Parameters
     public record SahmieUpdateParameter(long CityBirthPlaceId,
                                            long CityDispatchId,
                                            string PostalCode,
-                                           string Iban,
+                                           //string Iban,
                                            string Address,
                                            long? KargroupId);
 }

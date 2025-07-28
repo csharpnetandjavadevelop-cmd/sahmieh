@@ -16,5 +16,6 @@ public class GetSabteAhvalResponse
     public required string NationalCode { get; set; }
     public required string IdNo { get; set; }
     public required DateTime BirthDate { get; set; }
+    public required string BirthDateShamsi { get; set; }
 }
  

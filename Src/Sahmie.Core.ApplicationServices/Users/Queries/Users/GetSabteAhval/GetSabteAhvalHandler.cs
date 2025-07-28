@@ -58,7 +58,8 @@ public class GetSabteAhvalHandler : QueryHandler<GetSabteAhvalQuery, GetSabteAhv
             DeathStatus = deathStatusSabteAhval.ToString(),
             NationalCode = request.NationalCode,
             IdNo = sabtAhvalResponse.ShenasnameNo,
-            BirthDate = request.BirthDate
+            BirthDate = (DateTime)sabtAhvalResponse.BirthDate.ToGregorianDateTime(),
+            BirthDateShamsi = sabtAhvalResponse.BirthDate,
         };
 
         return Result(res);

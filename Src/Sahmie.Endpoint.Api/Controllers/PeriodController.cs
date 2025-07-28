@@ -151,7 +151,7 @@ namespace Sahmie.Endpoint.Api.Controllers
 
         #region Queries
 
-        [RoleRequirement("Admin")]
+        [RoleRequirement("Admin, Operator")]
         [HttpGet("GetSarfaslById")]
         public async Task<IActionResult> GetSarfaslById([FromQuery] GetSarfaslByIdQuery query)
             => await Query<GetSarfaslByIdQuery, GetSarfaslByIdResponse>(query);

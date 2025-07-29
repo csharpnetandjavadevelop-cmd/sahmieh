@@ -130,6 +130,7 @@ namespace Sahmie.Endpoint.Api.Controllers
 
             return await Edit(new UpdateSahmieCommand()
             {
+                Id = request.Id,
                 //Address = request.Address,
                 //BirthDate = request.BirthDate,
                 CityBirthPlaceId = request.CityBirthPlaceId,

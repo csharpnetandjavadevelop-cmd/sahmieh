@@ -13,12 +13,13 @@ using Sahmie.Core.Domain.Common.Translators;
 using Sahmie.Core.Domain.Organs.Parameters;
 using Sahmie.Core.Domain.SahmiehCerts.Parameters;
 using Sahmie.Core.RequestResponse.Organs.Commands.Organs.UpdateOrgan;
+using Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.DeleteSahmie;
 using Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.UpdateSahmie;
 using Serilog;
 
 namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.DeleteSahmie
 {
-    public class DeleteSahmieHandler : CommandHandler<UpdateSahmieCommand>
+    public class DeleteSahmieHandler : CommandHandler<DeleteSahmieCommand>
     {
         #region DI & Ctor
         private static readonly ILogger _logger = Log.ForContext(typeof(DeleteSahmieHandler));
@@ -38,7 +39,7 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Del
         }
 
         #endregion
-        public override async Task<CommandResult> Handle(UpdateSahmieCommand request)
+        public override async Task<CommandResult> Handle(DeleteSahmieCommand request)
         {
             _logger.Information("DeleteSahmieCommand :   {@request}  ", request);
 

@@ -2,9 +2,9 @@
 using Maad.Core.Domain.Toolkits.ValueObjects;
 using Sahmie.Core.Domain.Common.DomainBusiness;
 using Sahmie.Core.Domain.Common.Translators;
-using Sahmie.Core.Domain.Role.Parameters;
+using Sahmie.Core.Domain.Roles.Parameters;
 
-namespace Sahmie.Core.Domain.Role.Entities
+namespace Sahmie.Core.Domain.Roles.Entities
 {
     public class Role : AggregateRoot
     {

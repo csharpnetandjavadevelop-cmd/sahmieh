@@ -1,4 +1,4 @@
-﻿namespace Sahmie.Infra.Sql.Queries.Countries.Entities
+﻿namespace Sahmie.Infra.Sql.Query.Countries.Entities
 {
     public class Country
     {

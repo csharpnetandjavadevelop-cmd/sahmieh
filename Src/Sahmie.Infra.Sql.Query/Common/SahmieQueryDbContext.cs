@@ -2,11 +2,12 @@
 using Maad.Infra.Data.Sql.Queries;
 using Sahmie.Infra.Sql.Query.Periods.Entities;
 using Sahmie.Infra.Sql.Query.Organs.Entities;
-using Sahmie.Infra.Sql.Queries.Countries.Entities;
-using Sahmie.Infra.Sql.Queries.Provinces.Entities;
-using Sahmie.Infra.Sql.Queries.Cities.Entities;
 using Sahmie.Infra.Sql.Query.Roles.Entities;
 using Sahmie.Infra.Sql.Query.Users.Entities;
+using Sahmie.Infra.Sql.Query.SahmiehCerts.Entities;
+using Sahmie.Infra.Sql.Query.Provinces.Entities;
+using Sahmie.Infra.Sql.Query.Countries.Entities;
+using Sahmie.Infra.Sql.Query.Cities.Entities;
 
 namespace Sahmie.Infra.Sql.Query.Common;
 

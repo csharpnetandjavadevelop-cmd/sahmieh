@@ -7,8 +7,8 @@ using Sahmie.Core.RequestResponse.Users.Queries.Users.GetUsers;
 using Sahmie.Core.Domain.Common.ValueObjects.PersonNames;
 using Sahmie.Core.Domain.Common.ValueObjects.Phones;
 using Maad.Core.Domain.Toolkits.ValueObjects;
-using Sahmie.Core.RequestResponse.Users.Queries.Users.GetUsersInRoles;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
+using Sahmie.Core.RequestResponse.Users.Queries.UsersInRoles.GetUsersInRoles;
 
 namespace Sahmie.Infra.Sql.Query.Users.Repositories;
 

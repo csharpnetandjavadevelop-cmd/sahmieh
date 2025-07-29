@@ -1,4 +1,4 @@
-﻿namespace Sahmie.Infra.Sql.Queries.Provinces.Entities
+﻿namespace Sahmie.Infra.Sql.Query.Provinces.Entities
 {
     public class Province
     {

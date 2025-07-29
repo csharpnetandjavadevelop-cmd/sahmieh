@@ -15,6 +15,7 @@ using Sahmie.Core.Domain.Common.ValueObjects.Phones;
 using Maad.Core.ApplicationServices.Queries;
 using Sahmie.Core.RequestResponse.Periods.Queries.Periods.GetPeriods;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
+using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmiesByNationalCode;
 using Maad.Utilities.DateTimes;
 
 namespace Sahmie.Infra.Sql.Query.SahmiehCerts.Repositories;
@@ -40,7 +41,7 @@ public class SahmieQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                              join sarfasl in _dbContext.Sarfasls on s.SarfaslId equals sarfasl.Id into sar
                              from sarf in sar.DefaultIfEmpty()
                              join ci in _dbContext.Cities on s.CityDispatchId equals ci.Id
-                             where (/*q.Deleted == false*/ (query.SarfaslId == null || s.SarfaslId == query.SarfaslId)
+                             where (s.IsDeleted!=false  &&  (query.SarfaslId == null || s.SarfaslId == query.SarfaslId)
                                      && (string.IsNullOrEmpty(query.NationalCode) || s.NationalCode == query.NationalCode))
                              select new GetSahmiesResponse()
                              {
@@ -83,6 +84,48 @@ public class SahmieQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
         };
 
         return res;
+    }
+    public async Task<GetSahmieByNationalCodeResponce> GetSahmiesByNationalCodeAsync(GetSahmieByNationalCodeQuery query)
+    {
+        var sahmiesquery =  (from s in _dbContext.Sahmies.AsNoTracking()
+                             join period in _dbContext.Periods.AsNoTracking() on s.PeriodId equals period.Id into per
+                             from p in per.DefaultIfEmpty()
+                             join subPeriod in _dbContext.SubPeriods.AsNoTracking() on s.SubPeriodId equals subPeriod.Id into subPer
+                             from sp in subPer.DefaultIfEmpty()
+                             join sarfasl in _dbContext.Sarfasls.AsNoTracking() on s.SarfaslId equals sarfasl.Id into sar
+                             from sarf in sar.DefaultIfEmpty()
+                             join ci in _dbContext.Cities.AsNoTracking() on s.CityDispatchId equals ci.Id
+                             where (s.NationalCode == query.NationalCode && s.IsDeleted != false )
+                             select new GetSahmieByNationalCodeResponce()
+                             {
+                                 
+                                 PeriodId = s.PeriodId,
+                                 PeriodTitle = p.Title,
+                                 SarfaslId = s.SarfaslId,
+                                 SarfaslTitle = sarf.Title,
+                                 SubPeriodId = s.SubPeriodId,
+                                 SubPeriodTitle = sp.Title,
+                                 OrganSarfaslId = s.OrganSarfaslId,
+                                 SanadNumber = s.SanadNumber,
+                                 PostalCode = s.PostalCode,
+                                 NationalCode = s.NationalCode,
+                                 FirstName = s.FirstName,
+                                 LastName = s.LastName,
+                                 Address = s.Address,
+                                 BirthDate = s.BirthDate,
+                                 CityBirthPlaceId = s.CityBirthPlaceId,
+                                 CityDispatchId = s.CityDispatchId,
+                                 FatherName = s.FatherName,
+                                 Mobile = s.Mobile,
+                                 IsRegisteredInKarevan = s.IsRegisteredInKarevan,
+                                 KargroupId = s.KargroupId,
+                                 NationalCodeFollower = s.NationalCodeFollower,
+                                 SanadNumberFollower = s.SanadNumberFollower,
+                                 BirthDateShamsi = s.BirthDate.ToShortDateString(),
+                                 CityDispatchTitle = ci.Title,
+                                 ProvinceBirthPlaceId = ci.ProvinceId,
+                             });
+        return await sahmiesquery.AsSplitQuery().SingleOrDefaultAsync();
     }
     #endregion
 

@@ -1,0 +1,45 @@
+syntax = "proto3";
+
+option csharp_namespace = "Sahmie.Endpoint.EndPoints.GrpcService.Protos";
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/Empty.proto";
+import "google/protobuf/wrappers.proto";
+
+service SahmieUmrahProtoService {
+  rpc GetSahmieByNationalCode(GetSahmieByNationalCodeGrpcRequest) returns (GetSahmieByNationalCodeGrpcResponse);
+}
+
+
+message GetSahmieByNationalCodeGrpcRequest {
+  string national_code = 1;
+}
+
+
+message GetSahmieByNationalCodeGrpcResponse {
+  int64 period_id = 1;
+  string period_title = 2;
+  int64 sub_period_id = 3;
+  string sub_period_title = 4;
+  int64 sarfasl_id = 5;
+  string sarfasl_title = 6;
+  int64 organ_sarfasl_id = 7;
+  string national_code = 8;
+  string first_name = 9;
+  string last_name = 10;
+  string father_name = 11;
+  optional int64 sanad_number = 12;
+  string mobile = 13;
+  google.protobuf.Timestamp birth_date = 14;
+  string birth_date_shamsi = 15;
+  int64 province_birth_place_id = 16;
+  int64 city_birth_place_id = 17;
+  int64 city_dispatch_id = 18;
+  string city_dispatch_title = 19;
+  string postal_code = 20;
+  string address = 21;
+  bool is_registered_in_karevan = 22;
+  optional int64 kargroup_id = 23;
+  optional int64 sanad_number_follower = 24;
+  optional string national_code_follower = 25;
+}

@@ -1,6 +1,6 @@
 ﻿using Maad.Core.ApplicationServices.Queries;
 
-namespace Sahmie.Core.RequestResponse.Users.Queries.Users.GetUsersInRoles;
+namespace Sahmie.Core.RequestResponse.Users.Queries.UsersInRoles.GetUsersInRoles;
 
 public class GetUsersInRolesQuery : PageQuery<List<GetUsersInRolesResponse>>
 {

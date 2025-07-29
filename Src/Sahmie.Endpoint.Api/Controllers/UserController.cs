@@ -11,7 +11,6 @@ using Sahmie.Endpoint.Api.Attributes;
 using Sahmie.Core.Contract.Users.Queries;
 using Sahmie.Core.RequestResponse.Users.Queries.Users.GetUser;
 using Sahmie.Core.RequestResponse.Users.Queries.Users.GetSabteAhval;
-using Sahmie.Core.RequestResponse.Users.Queries.Users.GetUsersInRoles;
 
 namespace Sahmie.Endpoint.Api.Controllers
 {

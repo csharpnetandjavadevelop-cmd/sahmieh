@@ -21,8 +21,7 @@ namespace Sahmie.Shared.GrpcConfig.Authentication
             ServerCallContext context,
             UnaryServerMethod<TRequest, TResponse> continuation)
         {
-            _logger.Information("ApiKeyInterceptor_UnaryServerHandler :   {@request}  ", request);
-            _logger.Information("ApiKeyInterceptor_UnaryServerHandler :   {@context}  ", context);
+            _logger.Information("ApiKeyInterceptor_UnaryServerHandler :  request : {@request} , context : {context} ", request, context);
 
             if (!context.RequestHeaders.Any(h => h.Key == _apiKeySettings.ApiKeyHeaderName && h.Value == _apiKeySettings.ValidApiKey))
             {

@@ -1,4 +1,4 @@
-﻿namespace Sahmie.Infra.Sql.Queries.Cities.Entities
+﻿namespace Sahmie.Infra.Sql.Query.Cities.Entities
 {
     public class City
     {

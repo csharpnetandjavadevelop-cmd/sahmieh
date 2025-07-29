@@ -1,0 +1,79 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+
+
+
+
+  <ItemGroup>
+    <Protobuf Include="Protos\sahmieumrah.proto" GrpcServices="Server" AdditionalImportDirs="Protos" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AutoMapper" Version="13.0.1" />
+    <PackageReference Include="Google.Protobuf" Version="3.26.1" />
+	  <PackageReference Include="Grpc.AspNetCore" Version="2.62.0" />
+	  <PackageReference Include="Grpc.Net.Client" Version="2.63.0" />
+	  <PackageReference Include="Maad.EndPoints.Web" Version="8.6.6" />
+	  <PackageReference Include="Serilog" Version="3.1.1" />
+	  <PackageReference Include="Serilog.Enrichers.AspNetCore" Version="1.0.0" />
+	  <PackageReference Include="Serilog.Enrichers.AssemblyName" Version="2.0.0" />
+	  <PackageReference Include="Serilog.Enrichers.ClientInfo" Version="2.0.3" />
+	  <PackageReference Include="Serilog.Enrichers.Context" Version="4.6.5" />
+	  <PackageReference Include="Serilog.Enrichers.Environment" Version="2.3.0" />
+	  <PackageReference Include="Serilog.Enrichers.Memory" Version="1.0.4" />
+	  <PackageReference Include="Serilog.Enrichers.Process" Version="2.0.2" />
+	  <PackageReference Include="Serilog.Enrichers.Thread" Version="3.1.0" />
+	  <PackageReference Include="Serilog.Formatting.Compact" Version="2.0.0" />
+	  <PackageReference Include="Serilog.Formatting.Elasticsearch" Version="10.0.0" />
+	  <PackageReference Include="Serilog.Settings.Configuration" Version="8.0.0" />
+	  <PackageReference Include="Serilog.Sinks.Console" Version="5.0.1" />
+	  <PackageReference Include="Serilog.Sinks.Debug" Version="2.0.0" />
+	  <PackageReference Include="Serilog.Sinks.Elasticsearch" Version="10.0.0" />
+	  <PackageReference Include="Serilog.Sinks.Http" Version="9.0.0" />
+	  <PackageReference Include="Serilog.Sinks.MongoDB" Version="5.4.1" />
+	  <PackageReference Include="Serilog.Sinks.MSSqlServer" Version="6.6.0" />
+	  <PackageReference Include="Serilog.Sinks.RabbitMQ" Version="7.0.2" />
+	  <PackageReference Include="Serilog.Sinks.Seq" Version="7.0.1" />
+	  <PackageReference Include="Serilog.Sinks.Seq" Version="7.0.1" />
+	  <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="8.0.0" />
+
+
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Sahmie.Core.ApplicationServices\Sahmie.Core.ApplicationServices.csproj" />
+    <ProjectReference Include="..\Sahmie.Core.RequestResponse\Sahmie.Core.RequestResponse.csproj" />
+    <ProjectReference Include="..\Sahmie.Infra.Sql.Command\Sahmie.Infra.Sql.Command.csproj" />
+    <ProjectReference Include="..\Sahmie.Infra.Sql.Query\Sahmie.Infra.Sql.Query.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Update="appsettings.Development.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Content Update="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Content Update="appsettings.maad.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Content Update="appsettings.serilog.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+
+</Project>

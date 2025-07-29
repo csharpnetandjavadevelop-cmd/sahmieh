@@ -2,7 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Sahmie.Core.Domain.Organs.Entities;
-using Sahmie.Core.Domain.Role.Entities;
+using Sahmie.Core.Domain.Roles.Entities;
 
 namespace Sahmie.Infra.Sql.Command.Roles.Configurations
 {

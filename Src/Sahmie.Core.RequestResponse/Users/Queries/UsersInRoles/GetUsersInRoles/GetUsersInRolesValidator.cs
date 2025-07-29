@@ -1,7 +1,7 @@
 ﻿using FluentValidation;
-using Maad.Utilities.Services.Localizations;  
+using Maad.Utilities.Services.Localizations;
 
-namespace Sahmie.Core.RequestResponse.Users.Queries.Users.GetUsersInRoles;
+namespace Sahmie.Core.RequestResponse.Users.Queries.UsersInRoles.GetUsersInRoles;
 
 public class GetUsersInRolesValidator : AbstractValidator<GetUsersInRolesQuery>
 {

@@ -1,7 +1,7 @@
 ﻿using Maad.Core.ApplicationServices.Queries;
 using Maad.Core.Domain.Data;
 using Sahmie.Core.RequestResponse.Users.Queries.Users.GetUsers;
-using Sahmie.Core.RequestResponse.Users.Queries.Users.GetUsersInRoles;
+using Sahmie.Core.RequestResponse.Users.Queries.UsersInRoles.GetUsersInRoles;
 
 namespace Sahmie.Core.Contract.Users.Queries
 {

@@ -5,7 +5,7 @@ using Sahmie.Core.Contract.Organs.Commands;
 using Sahmie.Core.Contract.Organs.DomainServices.GetOrganGraph;
 using Sahmie.Core.Contract.Roles.Commands;
 using Sahmie.Core.Domain.Organs.Entities;
-using Sahmie.Core.Domain.Role.Entities;
+using Sahmie.Core.Domain.Roles.Entities;
 using Sahmie.Infra.Sql.Command.Common;
 
 namespace Sahmie.Infra.Sql.Command.Roles.Repositories

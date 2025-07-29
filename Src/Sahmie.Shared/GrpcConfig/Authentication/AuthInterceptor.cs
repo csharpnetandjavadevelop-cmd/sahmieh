@@ -18,9 +18,8 @@ namespace Sahmie.Shared.GrpcConfig.Authentication
             var headers = context.Options.Headers ?? new Metadata();
             headers.Add(_apiKeySettings.ApiKeyHeaderName, _apiKeySettings.ValidApiKey);
             var newcontext = new ClientInterceptorContext<TRequest, TResponse>(context.Method, context.Host, new CallOptions(headers));
-            _logger.Information("AuthInterceptor_AsyncUnaryCall :   {@request}  ", request);
-            _logger.Information("AuthInterceptor_AsyncUnaryCall :   {@headers}  ", headers);
-            _logger.Information("AuthInterceptor_AsyncUnaryCall :   {@newcontext}  ", newcontext);
+            _logger.Information("AuthInterceptor_AsyncUnaryCall : Reqeust    {@request} , Header :{headers} , newcontext :{@newcontext} ", request, headers, newcontext);
+
             return base.AsyncUnaryCall(request, newcontext, continuation);
         }
 

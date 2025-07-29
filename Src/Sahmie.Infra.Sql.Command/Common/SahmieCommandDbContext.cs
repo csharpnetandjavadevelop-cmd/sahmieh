@@ -3,8 +3,8 @@ using Maad.Infra.Data.Sql.Commands;
 using Sahmie.Core.Domain.Organs.Entities;
 using Sahmie.Core.Domain.Periods.Entities;
 using Sahmie.Core.Domain.SahmiehCerts.Entities;
-using Sahmie.Core.Domain.Role.Entities;
 using Sahmie.Core.Domain.Users.Entities;
+using Sahmie.Core.Domain.Roles.Entities;
 
 namespace Sahmie.Infra.Sql.Command.Common;
 

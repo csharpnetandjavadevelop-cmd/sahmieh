@@ -1,4 +1,4 @@
-﻿namespace Sahmie.Core.Domain.Role.Parameters
+﻿namespace Sahmie.Core.Domain.Roles.Parameters
 {
     public record RoleCreateParamter(string RoleName,string Description);
 }

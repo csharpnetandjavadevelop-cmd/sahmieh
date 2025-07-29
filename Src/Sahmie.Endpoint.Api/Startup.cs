@@ -133,6 +133,12 @@ public class Startup
         services.AddScoped<IDispatchMelliRepositry, DispatchMelliRepositry>();
         services.AddScoped<IBankingserviserOmereMellatRepository, BankingserviserOmereMellatRepository>();
         services.AddScoped<IServiceExternalRepository, ServiceExternalRepository>();
+        services.AddGrpcClient<ExternalApiProtoService.ExternalApiProtoServiceClient>
+                (options =>
+                {
+                    options.Address = new Uri(Configuration["GrpcSettings:ExternalApiUrl"]);
+                }).AddInterceptor(provider => provider.GetRequiredService<AuthInterceptor>());
+
         services.AddScoped<IUmrahCompletionInfoRepository, UmrahCompletionInfoRepository>();
         services.AddGrpcClient<CompletioninfProtoService.CompletioninfProtoServiceClient>
                 (options =>
@@ -145,11 +151,7 @@ public class Startup
         services.AddTransient<AuthInterceptor>();
         services.Configure<GrpcApiKeySettings>(Configuration.GetSection("GrpcSettings:ApiKeySettings"));
         services.Configure<GrpcSettings>(Configuration.GetSection("GrpcSettings"));
-        services.AddGrpcClient<ExternalApiProtoService.ExternalApiProtoServiceClient>
-                (options =>
-                {
-                    options.Address = new Uri(Configuration["GrpcSettings:ExternalApiUrl"]);
-                }).AddInterceptor(provider => provider.GetRequiredService<AuthInterceptor>());
+        
         #endregion
 
         #region CacheKeys

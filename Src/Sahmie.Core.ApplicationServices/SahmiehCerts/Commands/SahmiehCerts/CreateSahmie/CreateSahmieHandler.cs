@@ -20,6 +20,9 @@ using SingelWindow.GrpcService.protos.ExternalApi;
 using Grpc.Core;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 using SingelWindow.ExternalApiGrpcClientService.ExternalApi.Interface;
+using SingleWindow.CompletionInfo.GrpcClientService.umrah.Interface;
+using Maad.Core.Domain.Toolkits.ValueObjects;
+using SingelWindow.CompletionInfo.GrpcClientService.protos.CompletionInfoUmrah;
 //using SingelWindow.ExternalApiGrpcClientService.ExternalApi.BankMellat.Interface;
 
 namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.CreateSahmie
@@ -34,8 +37,17 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
         private readonly IBankingserviserOmereMellatRepository _paydariMellatRepository;
         private readonly IServiceExternalRepository _serviceExternalRepository;
         private readonly ITranslator translator;
+        private readonly IUmrahCompletionInfoRepository _umrahCompletionInfoRepository;
 
-        public CreateSahmieHandler(MaadServices maadServices, ISahmieCommandRepository commandRepository, ISahmieQueryRepository queryRepository, ITranslator translator, IPeriodQueryRepository periodQueryRepository, IBankingserviserOmereMellatRepository paydariMellatRepository, IDispatchMelliRepositry dispatchMelliRepositry, IServiceExternalRepository serviceExternalRepository) : base(maadServices)
+        public CreateSahmieHandler(MaadServices maadServices,
+                                   ISahmieCommandRepository commandRepository,
+                                   ISahmieQueryRepository queryRepository,
+                                   ITranslator translator,
+                                   IPeriodQueryRepository periodQueryRepository,
+                                   IBankingserviserOmereMellatRepository paydariMellatRepository,
+                                   IDispatchMelliRepositry dispatchMelliRepositry,
+                                   IServiceExternalRepository serviceExternalRepository,
+                                   IUmrahCompletionInfoRepository umrahCompletionInfoRepository = null) : base(maadServices)
         {
             _commandRepository = commandRepository;
             _queryRepository = queryRepository;
@@ -44,6 +56,7 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
             _paydariMellatRepository = paydariMellatRepository;
             _dispatchMelliRepositry = dispatchMelliRepositry;
             _serviceExternalRepository = serviceExternalRepository;
+            _umrahCompletionInfoRepository = umrahCompletionInfoRepository;
         }
 
         public override async Task<CommandResult<long>> Handle(CreateSahmieCommand request)
@@ -94,11 +107,13 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
                 OrganId = request.OrganId,
                 ProvinceId = request.ProvinceId,
             });
+
             if (organSarfasl.Data.Count() == 0)
             {
                 AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND], nameof(organSarfasl));
                 return Result(0, ApplicationServiceStatus.ValidationError);
             }
+
             if ((TypeRegister)sarfasl.TypeRegistry == TypeRegister.WithoutSanad)
             {
 
@@ -143,12 +158,60 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
                 }
             }
 
+            if (sarfasl.IsFollowParent == true)
+            {
+                if(string.IsNullOrEmpty(request.NationalCodeFollower) || string.IsNullOrEmpty(request.SanadNumberFollower.ToString()))
+                {
+                    AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY_NationalCodeANDSANADNUMBERFollower]);                    
+                    return Result(0, ApplicationServiceStatus.ValidationError);
+                }
+
+                var completion = await _umrahCompletionInfoRepository.GetUmrahCompletionSanadByNationalCodeAndSanadNo(new()
+                {
+                    NationalCode = request.NationalCodeFollower,
+                    SanadNumber = (long)request.SanadNumberFollower
+                });
+                
+                if (completion is null) 
+                {
+                    AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_FollowSanadNotFoundInSingleWindow]);
+                    return Result(0, ApplicationServiceStatus.ValidationError);
+                }
+
+                if(completion.UmrahSanaddetail.FollowPersonId is not null || completion.UmrahSanaddetail.IsSahmie)
+                {
+                    AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_FollowPersonSanadCannotBeSahmie]);
+                    return Result(0, ApplicationServiceStatus.ValidationError);
+                }
+
+                List<StateSanadUmrah> stateValid = [StateSanadUmrah.Paid,StateSanadUmrah.Reserved];
+                if(stateValid.Any(a => a != completion.UmrahSanaddetail.StateSanad))
+                {
+                    AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_Valid_FollowerStateSanadNumber]);
+                    return Result(0, ApplicationServiceStatus.ValidationError);
+                }
+
+            }
 
 
-
-
-            SahmieCreateParameter createParameter = new SahmieCreateParameter(sarfasl.PeriodId, sarfasl.SubPeriodId, request.SarfaslId, organSarfasl.Data.First().Id, request.NationalCode, request.FirstName
-                , request.LastName, request.FatherName, request.SanadNumber, request.Mobile, request.BirthDate, request.CityBirthPlaceId, request.CityDispatchId, request.PostalCode, postalCodeResponse.Address, request.KargroupId);
+            SahmieCreateParameter createParameter = new SahmieCreateParameter(sarfasl.PeriodId,
+                                                                              sarfasl.SubPeriodId,
+                                                                              request.SarfaslId,
+                                                                              organSarfasl.Data.First().Id,
+                                                                              request.NationalCode,
+                                                                              request.FirstName,
+                                                                              request.LastName,
+                                                                              request.FatherName,
+                                                                              request.SanadNumber,
+                                                                              request.Mobile,
+                                                                              request.BirthDate,
+                                                                              request.CityBirthPlaceId,
+                                                                              request.CityDispatchId,
+                                                                              request.PostalCode,
+                                                                              postalCodeResponse.Address,
+                                                                              request.KargroupId,
+                                                                              request.SanadNumberFollower,
+                                                                              request.NationalCodeFollower);
 
             DomainBusinessResult<SahmieCertificate> res = SahmieCertificate.Create(createParameter);
 

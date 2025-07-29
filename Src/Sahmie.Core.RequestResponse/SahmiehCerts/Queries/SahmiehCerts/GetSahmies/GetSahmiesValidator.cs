@@ -10,9 +10,10 @@ public class GetSahmiesValidator : AbstractValidator<GetSahmiesQuery>
 {
     public GetSahmiesValidator(ITranslator translator)
     {
-        //RuleFor(q => q.NationalCode)
-        //    .Must(StringMethodExtension.IsNationalCode)
-        //    .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_FORMAT_INCORRECT, nameof(NationalCode)]);
+        RuleFor(q => q.NationalCode)
+            .Must(StringMethodExtension.IsNationalCode)
+            .When(q => q.NationalCode != null)
+            .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_FORMAT_INCORRECT, nameof(NationalCode)]);
 
         //RuleFor(q => q.BirthDate)
         //    .NotEmpty()

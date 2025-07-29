@@ -14,29 +14,25 @@ using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmieByI
 
 namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Queries.SahmiehCerts.GetSahmieById;
 
-public class GetSahmieByIdHandler : QueryHandler<GetSahmieByIdQuery, DomainBusinessResult<GetSahmieByIdResponse>>
+public class GetSahmieByIdHandler : QueryHandler<GetSahmieByIdQuery, GetSahmieByIdResponse>
 {
     private readonly ISahmieQueryRepository _queryRepository;
     private readonly ITranslator _translator;
 
-    public GetSahmieByIdHandler(MaadServices maadServices, ISahmieQueryRepository queryRepository, ITranslator translator)
+    public GetSahmieByIdHandler(MaadServices maadServices,
+                                ISahmieQueryRepository queryRepository,
+                                ITranslator translator)
         : base(maadServices)
     {
         _queryRepository = queryRepository;
         _translator = translator;
     }
 
-    public override async Task<QueryResult<DomainBusinessResult<GetSahmieByIdResponse>>> Handle(GetSahmieByIdQuery request)
+    public override async Task<QueryResult<GetSahmieByIdResponse>> Handle(GetSahmieByIdQuery request)
     {
         DomainBusinessResult<GetSahmieByIdResponse> result = new();
         var sahmie = await _queryRepository.GetSahmieByIdAsync(request.Id);
-        if (sahmie is null)
-        {
-            result.AddError(_translator[TranslatorKeys.VALIDATION_ERROR_NOT_EXIST, TranslatorKeys.Sahmie]);
-            return Result(result);
-        }
-
-
-        return Result(result);
+        
+        return Result(sahmie);
     }
 }

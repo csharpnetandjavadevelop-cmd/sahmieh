@@ -84,7 +84,9 @@ namespace Sahmie.Endpoint.Api.Controllers
                 ProvinceId = long.Parse(provinceId),
                 PostalCode = request.PostalCode,
                 SanadNumber = request.SanadNumber,
-                SarfaslId = request.SarfaslId
+                SarfaslId = request.SarfaslId,
+                NationalCodeFollower = request.NationalCodeFollower,
+                SanadNumberFollower = request.SanadNumberFollower
             });
         }
 
@@ -135,7 +137,7 @@ namespace Sahmie.Endpoint.Api.Controllers
                 //FatherName = request.FatherName,
                 //FirstName = request.FirstName,
                 //LastName = request.LastName,
-                Iban = request.Iban,
+                //Iban = request.Iban,
                 KargroupId = request.KargroupId,
                 //Mobile = request.Mobile,
                 //NationalCode = request.NationalCode,
@@ -158,7 +160,7 @@ namespace Sahmie.Endpoint.Api.Controllers
         [RoleRequirement("Operator")]
         [HttpGet("GetSahmieById")]
         public async Task<IActionResult> GetSahmieById([FromQuery] GetSahmieByIdQuery query)
-            => await Query<GetSahmieByIdQuery, DomainBusinessResult<GetSahmieByIdResponse>>(query);
+            => await Query<GetSahmieByIdQuery, GetSahmieByIdResponse>(query);
 
         [RoleRequirement("Operator")]
         [HttpGet("GetSahmieBankStatus")]
@@ -168,7 +170,7 @@ namespace Sahmie.Endpoint.Api.Controllers
         [RoleRequirement("Operator")]
         [HttpGet("GetSahmies")]
         public async Task<IActionResult> GetSahmies([FromQuery] GetSahmiesQuery query)
-            => await Query<GetSahmiesQuery, DomainBusinessResult<DataResult<List<GetSahmiesResponse>>>>(query);
+            => await Query<GetSahmiesQuery, DataResult<List<GetSahmiesResponse>>>(query);
 
         #region GetSabteAhval
 

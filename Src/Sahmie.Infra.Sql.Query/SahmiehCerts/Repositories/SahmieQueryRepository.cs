@@ -60,10 +60,12 @@ public class SahmieQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                                  CityBirthPlaceId = s.CityBirthPlaceId,
                                  CityDispatchId = s.CityDispatchId,
                                  FatherName = s.FatherName,
-                                 Iban = s.Iban,
+                                 //Iban = s.Iban,
                                  Mobile = s.Mobile,
                                  IsRegisteredInKarevan = s.IsRegisteredInKarevan,
                                  KargroupId = s.KargroupId,
+                                 NationalCodeFollower = s.NationalCodeFollower,
+                                 SanadNumberFollower = s.SanadNumberFollower,
                              })
         .ToListAsync();
 
@@ -102,10 +104,12 @@ public class SahmieQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                 CityBirthPlaceId = q.CityBirthPlaceId,
                 CityDispatchId = q.CityDispatchId,
                 FatherName = q.FatherName,
-                Iban = q.Iban,
+                //Iban = q.Iban,
                 Mobile = q.Mobile,
                 IsRegisteredInKarevan = q.IsRegisteredInKarevan,
-                KargroupId = q.KargroupId
+                KargroupId = q.KargroupId,
+                NationalCodeFollower = q.NationalCodeFollower,
+                SanadNumberFollower = q.SanadNumberFollower,
             })
             .FirstOrDefaultAsync();
 

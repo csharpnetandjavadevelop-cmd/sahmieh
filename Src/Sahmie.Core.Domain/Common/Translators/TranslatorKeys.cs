@@ -68,6 +68,11 @@
         public const string VALIDATION_ERROR_InvalidInviteNumber = nameof(VALIDATION_ERROR_InvalidInviteNumber);
         public const string VALIDATION_ERROR_SahmieHasSanad = nameof(VALIDATION_ERROR_SahmieHasSanad);
         public const string VALIDATION_ERROR_SahmieIsRegisteredInKarevan = nameof(VALIDATION_ERROR_SahmieIsRegisteredInKarevan);
+        public const string VALIDATION_ERROR_NOT_Exist_NationalCodeANDSANADNUMBERFollower = nameof(VALIDATION_ERROR_NOT_Exist_NationalCodeANDSANADNUMBERFollower);
+        public const string VALIDATION_ERROR_NOT_EMPTY_NationalCodeANDSANADNUMBERFollower = nameof(VALIDATION_ERROR_NOT_EMPTY_NationalCodeANDSANADNUMBERFollower);
+        public const string VALIDATION_ERROR_NOT_Valid_FollowerStateSanadNumber = nameof(VALIDATION_ERROR_NOT_Valid_FollowerStateSanadNumber);
+
+
         public const string FirstName = nameof(FirstName);
         public const string LastName = nameof(LastName);
         public const string FatherName = nameof(FatherName);
@@ -76,6 +81,8 @@
         public const string BirthDate = nameof(BirthDate);
         public const string PostalCode = nameof(PostalCode);
         public const string NationalCode = nameof(NationalCode);
+        public const string NationalCodeFollower = nameof(NationalCodeFollower);
+        public const string SanadNumberFollower = nameof(SanadNumberFollower);
         public const string IdNumber = nameof(IdNumber);
         public const string MariagesStatus = nameof(MariagesStatus);
         public const string DeathStatus = nameof(DeathStatus);

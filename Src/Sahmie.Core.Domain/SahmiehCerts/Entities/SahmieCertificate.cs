@@ -31,6 +31,9 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Entities
         public bool IsRegisteredInKarevan { get; private set; }
         public long? KargroupId { get; private set; }
         public bool IsDeleted { get; private set; }
+        public long? SanadNumberFollower { get; private set; }
+        public NationalCode? NationalCodeFollower { get; private set; }
+
 
         public SahmieCertificate(SahmieCreateParameter parameters)
         {
@@ -52,6 +55,8 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Entities
             Address = parameters.Address; 
             KargroupId = parameters.KargroupId;
             IsDeleted = false;
+            SanadNumberFollower = parameters.SanadNumberFollower;
+            NationalCodeFollower = NationalCode.FromString(parameters.NationalCodeFollower);
         }
         private SahmieCertificate() { }
 

@@ -36,9 +36,9 @@ namespace Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.CreateS
             // .NotEmpty()
             // .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSahmieCommand.Address)]);
 
-            RuleFor(q => q.SanadNumber)
-             .NotEmpty()
-             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSahmieCommand.SanadNumber)]);
+            //RuleFor(q => q.SanadNumber)
+            // .NotEmpty()
+            // .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSahmieCommand.SanadNumber)]);
 
             RuleFor(q => q.FatherName)
              .NotEmpty()

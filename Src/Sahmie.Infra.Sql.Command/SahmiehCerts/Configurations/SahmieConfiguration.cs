@@ -37,6 +37,11 @@ namespace Sahmie.Infra.Sql.Command.SahmiehCerts.Configurations
                 builderAction.Property(p1 => p1.Value).HasMaxLength(10).HasColumnName(nameof(NationalCode)).IsRequired();
             });
             //builder.Property(x => x.Iban).HasMaxLength(26).IsRequired();
+            builder.OwnsOne(p => p.NationalCodeFollower, buildAction: builderAction =>
+            {
+                builderAction.Property(p1 => p1.Value).HasMaxLength(10).HasColumnName("NationalCodeFollower").IsRequired();
+            });
+
         }
     }
 }

@@ -33,6 +33,8 @@ namespace Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.CreateS
         //public string Address { get; set; } 
         public long? KargroupId { get; set; }
         public Sex Sex { get; set; }
+        public long? SanadNumberFollower { get; set; }
+        public string NationalCodeFollower { get; set; }
     }
 
     public class CreateSahmieCommand : ICommand<long>
@@ -54,5 +56,7 @@ namespace Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.CreateS
         //public string Iban { get; set; }
         //public string Address { get; set; } 
         public long? KargroupId { get; set; }
+        public long? SanadNumberFollower { get; set; }
+        public string NationalCodeFollower { get; set; }
     }
 }

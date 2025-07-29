@@ -15,12 +15,15 @@ using Sahmie.Infra.Sql.Query.Common;
 using Sahmie.Shared.GrpcConfig.Authentication;
 using Serilog;
 using Serilog.Sinks.Elasticsearch;
+using SingelWindow.CompletionInfo.GrpcClientService.protos.CompletionInfoUmrah;
 using SingelWindow.ExternalApiGrpcClientService.ExternalApi.BankMellat.Interface;
 using SingelWindow.ExternalApiGrpcClientService.ExternalApi.BankMellat.Repository;
 using SingelWindow.ExternalApiGrpcClientService.ExternalApi.Interface;
 
 using SingelWindow.ExternalApiGrpcClientService.ExternalApi.Repository;
 using SingelWindow.GrpcService.protos.ExternalApi;
+using SingleWindow.CompletionInfo.GrpcClientService.umrah.Interface;
+using SingleWindow.CompletionInfo.GrpcClientService.umrah.Repositry;
 using SingleWindow.ExternalApiGrpcClientService.ExternalApi.BankMelli.Interface;
 using SingleWindow.ExternalApiGrpcClientService.ExternalApi.BankMelli.Repository;
 
@@ -130,6 +133,12 @@ public class Startup
         services.AddScoped<IDispatchMelliRepositry, DispatchMelliRepositry>();
         services.AddScoped<IBankingserviserOmereMellatRepository, BankingserviserOmereMellatRepository>();
         services.AddScoped<IServiceExternalRepository, ServiceExternalRepository>();
+        services.AddScoped<IUmrahCompletionInfoRepository, UmrahCompletionInfoRepository>();
+        services.AddGrpcClient<CompletioninfProtoService.CompletioninfProtoServiceClient>
+                (options =>
+                {
+                    options.Address = new Uri(Configuration["GrpcSettings:CompletionInfoUrl"]);
+                }).AddInterceptor(provider => provider.GetRequiredService<AuthInterceptor>());
 
         //services.AddWindowsService();
         services.AddTransient<ApiKeyInterceptor>();

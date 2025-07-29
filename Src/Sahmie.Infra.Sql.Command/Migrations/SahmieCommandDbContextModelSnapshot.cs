@@ -672,6 +672,9 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                     b.Property<long?>("SanadNumber")
                         .HasColumnType("bigint");
 
+                    b.Property<long?>("SanadNumberFollower")
+                        .HasColumnType("bigint");
+
                     b.Property<long>("SarfaslId")
                         .HasColumnType("bigint");
 
@@ -1182,6 +1185,25 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                                 .HasForeignKey("SahmieCertificateId");
                         });
 
+                    b.OwnsOne("Maad.Core.Domain.Toolkits.ValueObjects.NationalCode", "NationalCodeFollower", b1 =>
+                        {
+                            b1.Property<long>("SahmieCertificateId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<string>("Value")
+                                .IsRequired()
+                                .HasMaxLength(10)
+                                .HasColumnType("nvarchar(10)")
+                                .HasColumnName("NationalCodeFollower");
+
+                            b1.HasKey("SahmieCertificateId");
+
+                            b1.ToTable("Sahmies");
+
+                            b1.WithOwner()
+                                .HasForeignKey("SahmieCertificateId");
+                        });
+
                     b.Navigation("FullName")
                         .IsRequired();
 
@@ -1190,6 +1212,8 @@ namespace Sahmie.Infra.Sql.Command.Migrations
 
                     b.Navigation("NationalCode")
                         .IsRequired();
+
+                    b.Navigation("NationalCodeFollower");
 
                     b.Navigation("PostalCode")
                         .IsRequired();

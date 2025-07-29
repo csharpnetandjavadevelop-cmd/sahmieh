@@ -34,9 +34,9 @@ namespace Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.UpdateS
             // .NotEmpty()
             // .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateSahmieCommand.OrganSarfalId)]);
 
-            RuleFor(q => q.Iban)
-             .NotEmpty()
-             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateSahmieCommand.Iban)]);
+            //RuleFor(q => q.Iban)
+            // .NotEmpty()
+            // .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdateSahmieCommand.Iban)]);
 
             //RuleFor(q => q.Address)
             // .NotEmpty()

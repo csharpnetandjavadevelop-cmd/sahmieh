@@ -15,6 +15,7 @@ using Sahmie.Core.Domain.Common.ValueObjects.Phones;
 using Maad.Core.ApplicationServices.Queries;
 using Sahmie.Core.RequestResponse.Periods.Queries.Periods.GetPeriods;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
+using Maad.Utilities.DateTimes;
 
 namespace Sahmie.Infra.Sql.Query.SahmiehCerts.Repositories;
 
@@ -67,7 +68,7 @@ public class SahmieQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                                  KargroupId = s.KargroupId,
                                  NationalCodeFollower = s.NationalCodeFollower,
                                  SanadNumberFollower = s.SanadNumberFollower,
-                                 BirthDateShamsi = s.BirthDate.ToShortDateString(),
+                                 BirthDateShamsi = s.BirthDate.ToShortPersianDateString(),
                                  CityDispatchTitle = ci.Title,
                                  ProvinceBirthPlaceId = ci.ProvinceId,
                              })
@@ -114,7 +115,7 @@ public class SahmieQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                                 KargroupId = q.KargroupId,
                                 NationalCodeFollower = q.NationalCodeFollower,
                                 SanadNumberFollower = q.SanadNumberFollower,
-                                BirthDateShamsi = q.BirthDate.ToShortDateString(),
+                                BirthDateShamsi = q.BirthDate.ToShortPersianDateString(),
                                 ProvinceBirthPlaceId = ci.ProvinceId,
                             })
                             .FirstOrDefaultAsync();

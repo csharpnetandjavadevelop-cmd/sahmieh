@@ -1,15 +1,5 @@
 ﻿using Maad.Core.ApplicationServices.Commands;
-using Maad.Core.Domain.Toolkits.ValueObjects;
 using Sahmie.Core.Domain.Common.Enums.Sex;
-using Sahmie.Core.Domain.Common.ValueObjects.Addresses;
-using Sahmie.Core.Domain.Common.ValueObjects.PersonNames;
-using Sahmie.Core.Domain.Common.ValueObjects.Phones;
-using Sahmie.Core.Domain.Organs.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.CreateSahmie
 {
@@ -34,7 +24,7 @@ namespace Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.CreateS
         public long? KargroupId { get; set; }
         public Sex Sex { get; set; }
         public long? SanadNumberFollower { get; set; }
-        public string NationalCodeFollower { get; set; }
+        public string? NationalCodeFollower { get; set; }
     }
 
     public class CreateSahmieCommand : ICommand<long>
@@ -57,6 +47,6 @@ namespace Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.CreateS
         //public string Address { get; set; } 
         public long? KargroupId { get; set; }
         public long? SanadNumberFollower { get; set; }
-        public string NationalCodeFollower { get; set; }
+        public string? NationalCodeFollower { get; set; }
     }
 }

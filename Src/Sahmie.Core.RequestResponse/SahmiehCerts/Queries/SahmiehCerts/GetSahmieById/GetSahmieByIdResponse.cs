@@ -19,6 +19,9 @@ public class GetSahmieByIdResponse
     public long? SanadNumber { get; set; }
     public string Mobile { get; set; }
     public DateTime BirthDate { get; set; }
+    public string BirthDateShamsi { get; set; }
+    public long ProvinceBirthPlaceId { get; set; }
+
     public long CityBirthPlaceId { get; set; }
     public long CityDispatchId { get; set; }
     public string PostalCode { get; set; }

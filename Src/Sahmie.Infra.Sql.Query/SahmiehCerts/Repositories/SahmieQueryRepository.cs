@@ -37,7 +37,8 @@ public class SahmieQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                              join subPeriod in _dbContext.SubPeriods on s.SubPeriodId equals subPeriod.Id into subPer
                              from sp in subPer.DefaultIfEmpty()
                              join sarfasl in _dbContext.Sarfasls on s.SarfaslId equals sarfasl.Id into sar
-                             from sarf in sar.DefaultIfEmpty() 
+                             from sarf in sar.DefaultIfEmpty()
+                             join ci in _dbContext.Cities on s.CityDispatchId equals ci.Id
                              where (/*q.Deleted == false*/ (query.SarfaslId == null || s.SarfaslId == query.SarfaslId)
                                      && (string.IsNullOrEmpty(query.NationalCode) || s.NationalCode == query.NationalCode))
                              select new GetSahmiesResponse()
@@ -66,6 +67,9 @@ public class SahmieQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                                  KargroupId = s.KargroupId,
                                  NationalCodeFollower = s.NationalCodeFollower,
                                  SanadNumberFollower = s.SanadNumberFollower,
+                                 BirthDateShamsi = s.BirthDate.ToShortDateString(),
+                                 CityDispatchTitle = ci.Title,
+                                 ProvinceBirthPlaceId = ci.ProvinceId,
                              })
         .ToListAsync();
 
@@ -84,34 +88,36 @@ public class SahmieQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     #region GetSahmieByIdAsync
     public async Task<GetSahmieByIdResponse> GetSahmieByIdAsync(long id)
     {
-        var sahmie = await _dbContext.Sahmies
-            .AsNoTracking()
-            .Where(q => /*q.Deleted == false &&*/ q.Id == id)
-            .Select(q => new GetSahmieByIdResponse()
-            {
-                Id = q.Id,
-                PeriodId = q.PeriodId,
-                SarfaslId = q.SarfaslId,
-                SubPeriodId = q.SubPeriodId,
-                OrganSarfalId = q.OrganSarfaslId,
-                SanadNumber = q.SanadNumber,
-                PostalCode = q.PostalCode,
-                NationalCode = q.NationalCode,
-                FirstName = q.FirstName,
-                LastName = q.LastName,
-                Address = q.Address,
-                BirthDate = q.BirthDate,
-                CityBirthPlaceId = q.CityBirthPlaceId,
-                CityDispatchId = q.CityDispatchId,
-                FatherName = q.FatherName,
-                //Iban = q.Iban,
-                Mobile = q.Mobile,
-                IsRegisteredInKarevan = q.IsRegisteredInKarevan,
-                KargroupId = q.KargroupId,
-                NationalCodeFollower = q.NationalCodeFollower,
-                SanadNumberFollower = q.SanadNumberFollower,
-            })
-            .FirstOrDefaultAsync();
+        var sahmie = await (from q in _dbContext.Sahmies.AsNoTracking()
+                            join ci in _dbContext.Cities on q.CityBirthPlaceId equals ci.Id
+                            where q.Id == id
+                            select new GetSahmieByIdResponse()
+                            {
+                                Id = q.Id,
+                                PeriodId = q.PeriodId,
+                                SarfaslId = q.SarfaslId,
+                                SubPeriodId = q.SubPeriodId,
+                                OrganSarfalId = q.OrganSarfaslId,
+                                SanadNumber = q.SanadNumber,
+                                PostalCode = q.PostalCode,
+                                NationalCode = q.NationalCode,
+                                FirstName = q.FirstName,
+                                LastName = q.LastName,
+                                Address = q.Address,
+                                BirthDate = q.BirthDate,
+                                CityBirthPlaceId = q.CityBirthPlaceId,
+                                CityDispatchId = q.CityDispatchId,
+                                FatherName = q.FatherName,
+                                //Iban = q.Iban,
+                                Mobile = q.Mobile,
+                                IsRegisteredInKarevan = q.IsRegisteredInKarevan,
+                                KargroupId = q.KargroupId,
+                                NationalCodeFollower = q.NationalCodeFollower,
+                                SanadNumberFollower = q.SanadNumberFollower,
+                                BirthDateShamsi = q.BirthDate.ToShortDateString(),
+                                ProvinceBirthPlaceId = ci.ProvinceId,
+                            })
+                            .FirstOrDefaultAsync();
 
         return sahmie;
     }

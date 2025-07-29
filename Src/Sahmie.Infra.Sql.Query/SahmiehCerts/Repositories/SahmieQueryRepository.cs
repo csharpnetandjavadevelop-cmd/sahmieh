@@ -41,7 +41,8 @@ public class SahmieQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                              join sarfasl in _dbContext.Sarfasls on s.SarfaslId equals sarfasl.Id into sar
                              from sarf in sar.DefaultIfEmpty()
                              join ci in _dbContext.Cities on s.CityDispatchId equals ci.Id
-                             where (s.IsDeleted!=false  &&  (query.SarfaslId == null || s.SarfaslId == query.SarfaslId)
+                             where (!s.IsDeleted && !p.IsDeleted && !sp.IsDeleted && !sarf.IsDeleted
+                                     && (query.SarfaslId == null || s.SarfaslId == query.SarfaslId)
                                      && (string.IsNullOrEmpty(query.NationalCode) || s.NationalCode == query.NationalCode))
                              select new GetSahmiesResponse()
                              {
@@ -134,7 +135,7 @@ public class SahmieQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     {
         var sahmie = await (from q in _dbContext.Sahmies.AsNoTracking()
                             join ci in _dbContext.Cities on q.CityBirthPlaceId equals ci.Id
-                            where q.Id == id
+                            where !q.IsDeleted && q.Id == id
                             select new GetSahmieByIdResponse()
                             {
                                 Id = q.Id,

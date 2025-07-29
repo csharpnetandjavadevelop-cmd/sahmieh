@@ -33,7 +33,7 @@ namespace Sahmie.Infra.Sql.Command.SahmiehCerts.Configurations
             });
             builder.OwnsOne(p => p.NationalCode, buildAction: builderAction =>
             {
-                builderAction.HasIndex(p => p.Value).IsUnique();
+                builderAction.HasIndex(p => p.Value)/*.IsUnique()*/;
                 builderAction.Property(p1 => p1.Value).HasMaxLength(10).HasColumnName(nameof(NationalCode)).IsRequired();
             });
             //builder.Property(x => x.Iban).HasMaxLength(26).IsRequired();

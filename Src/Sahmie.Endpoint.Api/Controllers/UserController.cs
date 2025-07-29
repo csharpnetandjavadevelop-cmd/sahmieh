@@ -83,8 +83,31 @@ namespace Sahmie.Endpoint.Api.Controllers
 
                 var userRoles = _userQueryRepository.GetUsersInRolesAsync(natioalId).Result;
 
+                string adminAllows = "GetOrgans,GetTypesOrgans,GetPeriods,GetSarfasls,GetUsers";
+                string organAllows = "GetOrganSarfasls";
+                string operatorAllows = "GetSahmies";
+
                 foreach (var role in userRoles)
                 {
+
+                    switch (role.RoleTitle.ToLower())
+                    {
+                        case "admin":
+                            var adminAllowClaim = new Claim("Allows", adminAllows);
+                            ssoClaim.Add(adminAllowClaim);
+                            break;
+                        case "organ":
+                            var organAllowsClaim = new Claim("Allows", organAllows);
+                            ssoClaim.Add(organAllowsClaim);
+                            break;
+                        case "operator":
+                            var operatorAllowsClaim = new Claim("Allows", operatorAllows);
+                            ssoClaim.Add(operatorAllowsClaim);
+                            break;
+
+                        default:
+                            break;
+                    }
                     var claim = new Claim("role", role.RoleTitle);
                     ssoClaim.Add(claim);
                 }

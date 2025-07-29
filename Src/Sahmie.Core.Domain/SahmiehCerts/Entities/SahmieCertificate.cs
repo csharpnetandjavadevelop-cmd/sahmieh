@@ -52,11 +52,11 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Entities
             CityDispatchId = parameters.CityDispatchId;
             PostalCode = PostalCode.FromString(parameters.PostalCode);
             //Iban = parameters.Iban;
-            Address = parameters.Address; 
+            Address = parameters.Address;
             KargroupId = parameters.KargroupId;
             IsDeleted = false;
             SanadNumberFollower = parameters.SanadNumberFollower;
-            NationalCodeFollower = NationalCode.FromString(parameters.NationalCodeFollower);
+            NationalCodeFollower = parameters.NationalCodeFollower is null ? null : NationalCode.FromString(parameters.NationalCodeFollower);
         }
         private SahmieCertificate() { }
 

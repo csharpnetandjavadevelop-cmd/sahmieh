@@ -60,7 +60,7 @@ namespace Sahmie.Endpoint.Api.Controllers
             string provinceId = "0";
             try
             {
-                provinceId = claims.Claims.Where(c => c.Type.ToLower() == "provinceid").First().Value;
+                provinceId = claims.Claims.Where(c => c.Type.ToLower() == "provinceidsahmie").First().Value;
             }
             catch (Exception)
             {
@@ -121,7 +121,7 @@ namespace Sahmie.Endpoint.Api.Controllers
             string provinceId = "0";
             try
             {
-                provinceId = claims.Claims.Where(c => c.Type.ToLower() == "provinceid").First().Value;
+                provinceId = claims.Claims.Where(c => c.Type.ToLower() == "provinceidsahmie").First().Value;
             }
             catch (Exception)
             {

@@ -1176,8 +1176,7 @@ namespace Sahmie.Infra.Sql.Command.Migrations
 
                             b1.HasKey("SahmieCertificateId");
 
-                            b1.HasIndex("Value")
-                                .IsUnique();
+                            b1.HasIndex("Value");
 
                             b1.ToTable("Sahmies");
 

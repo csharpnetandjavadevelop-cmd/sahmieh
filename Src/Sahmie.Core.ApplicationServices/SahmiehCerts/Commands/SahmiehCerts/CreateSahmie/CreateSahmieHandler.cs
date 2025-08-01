@@ -10,20 +10,17 @@ using Sahmie.Core.Domain.SahmiehCerts.Entities;
 using Sahmie.Core.Domain.SahmiehCerts.Parameters;
 using Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.CreateSahmie;
 using Serilog;
-//using SingleWindow.ExternalApiGrpcClientService.ExternalApi.BankMelli.Interface;
-//using SingelWindow.GrpcService.protos.ExternalApi;
 using Sahmie.Core.Contract.Periods.Queries;
 using Sahmie.Core.Domain.Periods.Enums;
 using SingleWindow.ExternalApiGrpcClientService.ExternalApi.BankMelli.Interface;
 using SingelWindow.ExternalApiGrpcClientService.ExternalApi.BankMellat.Interface;
 using SingelWindow.GrpcService.protos.ExternalApi;
 using Grpc.Core;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 using SingelWindow.ExternalApiGrpcClientService.ExternalApi.Interface;
 using SingleWindow.CompletionInfo.GrpcClientService.umrah.Interface;
-using Maad.Core.Domain.Toolkits.ValueObjects;
 using SingelWindow.CompletionInfo.GrpcClientService.protos.CompletionInfoUmrah;
-//using SingelWindow.ExternalApiGrpcClientService.ExternalApi.BankMellat.Interface;
+using Sahmie.Core.RequestResponse.Periods.Queries.OrganSarfasl.GetOrganSarfasls;
+using System.Text.RegularExpressions;
 
 namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.CreateSahmie
 {
@@ -36,7 +33,7 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
         private readonly IDispatchMelliRepositry _dispatchMelliRepositry;
         private readonly IBankingserviserOmereMellatRepository _paydariMellatRepository;
         private readonly IServiceExternalRepository _serviceExternalRepository;
-        private readonly ITranslator translator;
+        private readonly ITranslator _translator;
         private readonly IUmrahCompletionInfoRepository _umrahCompletionInfoRepository;
 
         public CreateSahmieHandler(MaadServices maadServices,
@@ -51,7 +48,7 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
         {
             _commandRepository = commandRepository;
             _queryRepository = queryRepository;
-            this.translator = translator;
+            _translator = translator;
             _periodQueryRepository = periodQueryRepository;
             _paydariMellatRepository = paydariMellatRepository;
             _dispatchMelliRepositry = dispatchMelliRepositry;
@@ -87,13 +84,13 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
             catch (RpcException rpcEx)
             {
                 _logger.Error("CreateSahmieCommand serviceExternalRepository GetPostalCode RpcException : {@rpcEx}  ", rpcEx);
-                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.PostalCode], rpcEx.Message);
+                AddMessage(_translator[TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.PostalCode], rpcEx.Message);
                 return result;
             }
             if (string.IsNullOrWhiteSpace(postalCodeResponse.Address))
             {
                 _logger.Error("CreateSahmieCommand serviceExternalRepository GetPostalCode Invalid Result : {@postalCodeResponse}  ", postalCodeResponse);
-                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.PostalCode]);
+                AddMessage(_translator[TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.PostalCode]);
                 return result;
             }
 
@@ -102,7 +99,83 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
             #region Check Is Valid For Create;
 
             var sarfasl = await _periodQueryRepository.GetSarfaslByIdAsync(request.SarfaslId);
-            var organSarfasl = await _periodQueryRepository.GetOrganSarfaslsAsync(new RequestResponse.Periods.Queries.OrganSarfasl.GetOrganSarfasls.GetOrganSarfaslsQuery()
+            if (sarfasl is null)
+            {
+                AddMessage(_translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND], nameof(sarfasl));
+                return Result(0, ApplicationServiceStatus.ValidationError);
+            }
+
+            if (sarfasl.IsFollowParent == true)
+            {
+                if (string.IsNullOrEmpty(request.NationalCodeFollower) || string.IsNullOrEmpty(request.SanadNumberFollower.ToString()))
+                {
+                    AddMessage(_translator[TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY_NationalCodeANDSANADNUMBERFollower]);
+                    return Result(0, ApplicationServiceStatus.ValidationError);
+                }
+
+                var completion = await _umrahCompletionInfoRepository.GetUmrahCompletionSanadByNationalCodeAndSanadNo(new()
+                {
+                    NationalCode = request.NationalCodeFollower,
+                    SanadNumber = (long)request.SanadNumberFollower
+                });
+
+                if (completion is null)
+                {
+                    AddMessage(_translator[TranslatorKeys.VALIDATION_ERROR_FollowSanadNotFoundInSingleWindow]);
+                    return Result(0, ApplicationServiceStatus.ValidationError);
+                }
+
+                if (completion.UmrahSanaddetail.FollowPersonId is not null || completion.UmrahSanaddetail.IsSahmie)
+                {
+                    AddMessage(_translator[TranslatorKeys.VALIDATION_ERROR_FollowPersonSanadCannotBeSahmie]);
+                    return Result(0, ApplicationServiceStatus.ValidationError);
+                }
+
+                List<StateSanadUmrah> stateValid = [StateSanadUmrah.Paid, StateSanadUmrah.Reserved];
+                if (stateValid.Any(a => a != completion.UmrahSanaddetail.StateSanad))
+                {
+                    AddMessage(_translator[TranslatorKeys.VALIDATION_ERROR_NOT_Valid_FollowerStateSanadNumber]);
+                    return Result(0, ApplicationServiceStatus.ValidationError);
+                }
+
+            }
+            #region BonyadShahid service
+            if (sarfasl.TypeOrganTitle == "BonyadShahid")
+            {
+                try
+                {
+                    GetBonyadShahidDetailGrpcRequest GetDetailRequest = new() { NationalCode = request.NationalCode };
+
+                    var result = await _serviceExternalRepository.GetBonyadShahidDetailGrpc(GetDetailRequest);
+                    if (result.ApplicantId == "0")
+                    {
+                        AddMessage(_translator.GetString(TranslatorKeys.VALIDATION_ERROR_INVALID_ServiceData, TranslatorKeys.BonyadShahid));
+                        return Result(0, ApplicationServiceStatus.ValidationError);
+                    }
+                }
+                catch (RpcException RpcEx)
+                {
+                    AddMessage(RpcEx.Status.Detail);
+                    return Result(0, ApplicationServiceStatus.ValidationError);
+                }
+                catch (Exception Ex)
+                {
+                    AddMessage(Ex.Message);
+                    return Result(0, ApplicationServiceStatus.ValidationError);
+                }
+            }
+            if (sarfasl.IsKarevanMandetory)
+            {
+                if (request.KargroupId<1000)
+                {
+                    AddMessage(_translator.GetString(TranslatorKeys.VALIDATION_ERROR_IS_REQUIRED,TranslatorKeys.KargroupId));
+                    return Result(0, ApplicationServiceStatus.ValidationError);
+                }
+                
+            }
+            #endregion
+
+            var organSarfasl = await _periodQueryRepository.GetOrganSarfaslsAsync(new GetOrganSarfaslsQuery()
             {
                 OrganId = request.OrganId,
                 ProvinceId = request.ProvinceId,
@@ -110,11 +183,24 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
 
             if (organSarfasl.Data.Count() == 0)
             {
-                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND], nameof(organSarfasl));
+                AddMessage(_translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND], nameof(organSarfasl));
                 return Result(0, ApplicationServiceStatus.ValidationError);
             }
 
-            if ((TypeRegister)sarfasl.TypeRegistry == TypeRegister.WithoutSanad)
+            var PrvOrgansarfasl = organSarfasl.Data.SingleOrDefault(s => s.OrganId == request.OrganId && s.ProvinceId == request.ProvinceId);
+
+            if (PrvOrgansarfasl is null)
+            {
+                AddMessage(_translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND], nameof(organSarfasl));
+                return Result(0, ApplicationServiceStatus.ValidationError);
+            }
+
+            if (PrvOrgansarfasl.SumSahmiehRegistered + 1 > PrvOrgansarfasl.SahmiehCount)
+            {
+                AddMessage(_translator[TranslatorKeys.VALIDATION_ERROR_SahmieCountIsOver]);
+                return Result(0, ApplicationServiceStatus.ValidationError);
+            }
+            if (sarfasl.TypeRegistry == TypeRegister.WithoutSanad)
             {
 
                 var inquiryMellatRequest = new HajRegInqueryMellatGrpcRequest
@@ -129,7 +215,7 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
                 {
                     if (item.SettleDate != 0)
                     {
-                        AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_ZaerHasSanad]);
+                        AddMessage(_translator[TranslatorKeys.VALIDATION_ERROR_ZaerHasSanad]);
                         return Result(0, ApplicationServiceStatus.ValidationError);
                     }
                 }
@@ -145,53 +231,20 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
                 {
                     if (item.ZaerStatus == "70")
                     {
-                        AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_ZaerHasSanad]);
+                        AddMessage(_translator[TranslatorKeys.VALIDATION_ERROR_ZaerHasSanad]);
                         return Result(0, ApplicationServiceStatus.ValidationError);
                     }
                 }
             }
-            else
-            {
-                if (request.SanadNumber > 0)
-                {
+            //else
+            //{
+            //    if (request.SanadNumber > 0)
+            //    {
 
-                }
-            }
+            //    }
+            //}
 
-            if (sarfasl.IsFollowParent == true)
-            {
-                if(string.IsNullOrEmpty(request.NationalCodeFollower) || string.IsNullOrEmpty(request.SanadNumberFollower.ToString()))
-                {
-                    AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY_NationalCodeANDSANADNUMBERFollower]);                    
-                    return Result(0, ApplicationServiceStatus.ValidationError);
-                }
 
-                var completion = await _umrahCompletionInfoRepository.GetUmrahCompletionSanadByNationalCodeAndSanadNo(new()
-                {
-                    NationalCode = request.NationalCodeFollower,
-                    SanadNumber = (long)request.SanadNumberFollower
-                });
-                
-                if (completion is null) 
-                {
-                    AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_FollowSanadNotFoundInSingleWindow]);
-                    return Result(0, ApplicationServiceStatus.ValidationError);
-                }
-
-                if(completion.UmrahSanaddetail.FollowPersonId is not null || completion.UmrahSanaddetail.IsSahmie)
-                {
-                    AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_FollowPersonSanadCannotBeSahmie]);
-                    return Result(0, ApplicationServiceStatus.ValidationError);
-                }
-
-                List<StateSanadUmrah> stateValid = [StateSanadUmrah.Paid,StateSanadUmrah.Reserved];
-                if(stateValid.Any(a => a != completion.UmrahSanaddetail.StateSanad))
-                {
-                    AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_Valid_FollowerStateSanadNumber]);
-                    return Result(0, ApplicationServiceStatus.ValidationError);
-                }
-
-            }
 
 
             SahmieCreateParameter createParameter = new SahmieCreateParameter(sarfasl.PeriodId,
@@ -203,7 +256,7 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
                                                                               request.LastName,
                                                                               request.FatherName,
                                                                               request.SanadNumber,
-                                                                              request.Mobile,
+                                                                              request.MobileNumber,
                                                                               request.BirthDate,
                                                                               request.CityBirthPlaceId,
                                                                               request.CityDispatchId,
@@ -217,7 +270,7 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
 
             if (!res.IsSuccess)
             {
-                AddMessage(translator[res.FirstError.Message], nameof(res.FirstError));
+                AddMessage(_translator[res.FirstError.Message], nameof(res.FirstError));
                 return Result(0, ApplicationServiceStatus.ValidationError);
             }
             _commandRepository.Insert(res.Result);

@@ -13,16 +13,65 @@ namespace Sahmie.Infra.Sql.Command.Migrations
             migrationBuilder.Sql(@"
                 
                 if not exists (select * from TypesOrgans where title='HajoZiarat')
-                insert into TypesOrgans values('HajoZiarat', N'حج و زیارت', null, null, null, 0, null, null, null, null, null, null, newid())
+                   insert into TypesOrgans values('HajoZiarat', N'حج و زیارت', null, null, null, 0, null, null, null, null, null, null, newid())
                 
-                if not exists (select * from TypesOrgans where title='BonyadShahid')
-                insert into TypesOrgans values('BonyadShahid', N'بنیاد شهید', null, null, null, 0, null, null, null, null, null, null, newid())
+               if not exists (select * from TypesOrgans where title='VazarateErtebatat')
+                    insert into TypesOrgans values('VazarateErtebatat', N'وزارت ارتباطات', null, null, null, 0, null, null, null, null, null, null, newid())
                 
-                if not exists (select * from TypesOrgans where title='SetadeDaneshjuyi')
-                insert into TypesOrgans values('SetadeDaneshjuyi', N'ستاد دانشجویی', null, null, null, 0, null, null, null, null, null, null, newid())
+                if not exists (select * from TypesOrgans where title='MoallemaneNemounehKeshvari')
+                    insert into TypesOrgans values('MoallemaneNemounehKeshvari', N'معلمان نمونه کشوری', null, null, null, 0, null, null, null, null, null, null, newid())
                 
-                if not exists (select * from TypesOrgans where title='SetadeDaneshamouzi')
-                insert into TypesOrgans values('SetadeDaneshamouzi', N'ستاد دانش آموزی', null, null, null, 0, null, null, null, null, null, null, newid())
+                if not exists (select * from TypesOrgans where title='SherkateNaft')
+                    insert into TypesOrgans values('SherkateNaft', N'شرکت نفت', null, null, null, 0, null, null, null, null, null, null, newid())
+                
+                if not exists (select * from TypesOrgans where title='SetadeKoleNirouhayeMosallah')
+                    insert into TypesOrgans values('SetadeKoleNirouhayeMosallah', N'ستاد کل نیروهای مسلح', null, null, null, 0, null, null, null, null, null, null, newid())
+                
+                if not exists (select * from TypesOrgans where title='RefahVaTaavon')
+                    insert into TypesOrgans values('RefahVaTaavon', N'رفاه و تعاون', null, null, null, 0, null, null, null, null, null, null, newid())
+                
+                if not exists (select * from TypesOrgans where title='DivaneAaliKeshvar')
+                    insert into TypesOrgans values('DivaneAaliKeshvar', N'دیوان عالی کشور', null, null, null, 0, null, null, null, null, null, null, newid())
+                
+                if not exists (select * from TypesOrgans where title='SetadeOmreyeDaneshgahian')
+                    insert into TypesOrgans values('SetadeOmreyeDaneshgahian', N'ستاد عمره دانشگاهیان', null, null, null, 0, null, null, null, null, null, null, newid())
+                
+                if not exists (select * from TypesOrgans where title='DaneshAmouzi')
+                    insert into TypesOrgans values('DaneshAmouzi', N'دانش آموزی', null, null, null, 0, null, null, null, null, null, null, newid())
+                
+                if not exists (select * from TypesOrgans where title='HozehHayeElmiyeh')
+                    insert into TypesOrgans values('HozehHayeElmiyeh', N'حوزه های علمیه', null, null, null, 0, null, null, null, null, null, null, newid())
+                
+                if not exists (select * from TypesOrgans where title='SanayePetroshimi')
+                    insert into TypesOrgans values('SanayePetroshimi', N'صنایع پتروشیمی', null, null, null, 0, null, null, null, null, null, null, newid())
+                
+                if not exists (select * from TypesOrgans where title='BonyadeNokhbegan')
+                    insert into TypesOrgans values('BonyadeNokhbegan', N'بنیاد نخبگان', null, null, null, 0, null, null, null, null, null, null, newid())
+                
+                if not exists (select * from TypesOrgans where title='BonyadeShahidVaOmoureIsargaran')
+                    insert into TypesOrgans values('BonyadeShahidVaOmoureIsargaran', N'بنیاد شهید و امور ایثارگران', null, null, null, 0, null, null, null, null, null, null, newid())
+                
+                if not exists (select * from TypesOrgans where title='BasijeFarhangian')
+                    insert into TypesOrgans values('BasijeFarhangian', N'بسیج فرهنگیان', null, null, null, 0, null, null, null, null, null, null, newid())
+                
+                if not exists (select * from TypesOrgans where title='BankMelli')
+                    insert into TypesOrgans values('BankMelli', N'بانک ملی', null, null, null, 0, null, null, null, null, null, null, newid())
+                
+                if not exists (select * from TypesOrgans where title='ParkeRefaheKargaran')
+                    insert into TypesOrgans values('ParkeRefaheKargaran', N'پارک رفاه کارگران', null, null, null, 0, null, null, null, null, null, null, newid())
+                
+                if not exists (select * from TypesOrgans where title='Otobusrani')
+                    insert into TypesOrgans values('Otobusrani', N'اتوبوسرانی', null, null, null, 0, null, null, null, null, null, null, newid())
+                
+                if not exists (select * from TypesOrgans where title='SetadeBazsaziAtabat')
+                    insert into TypesOrgans values('SetadeBazsaziAtabat', N'ستاد بازسازی عتبات', null, null, null, 0, null, null, null, null, null, null, newid())
+                
+                if not exists (select * from TypesOrgans where title='SedaVaSima')
+                    insert into TypesOrgans values('SedaVaSima', N'صدا و سیما', null, null, null, 0, null, null, null, null, null, null, newid())
+                
+                if not exists (select * from TypesOrgans where title='GhovehGhazaiyeh')
+                    insert into TypesOrgans values('GhovehGhazaiyeh', N'قوه قضاییه', null, null, null, 0, null, null, null, null, null, null, newid())
+
 
 
                 insert into Organs values( N'حج و زیارت اردبيل', 'HajArdabil', (select Id from TypesOrgans where title = 'HajoZiarat'),0,null, null, null, 0, null, null, null, null, null, null, newid(), 10,0)
@@ -60,9 +109,25 @@ namespace Sahmie.Infra.Sql.Command.Migrations
 
 
 
-                insert into Organs values( N'بنیاد شهید', 'BonyadShahid', (select Id from TypesOrgans where title = 'BonyadShahid'),0,null,null,null,0,null,null,null,null,null,null,newid(),0,0)
-                insert into Organs values( N'ستاد دانشجویی', 'SetadeDaneshjuyi', (select Id from TypesOrgans where title = 'SetadeDaneshjuyi'),0,null,null,null,0,null,null,null,null,null,null,newid(),0,0)
-                insert into Organs values( N'ستاد دانش آموزی', 'SetadeDaneshamouzi', (select Id from TypesOrgans where title = 'SetadeDaneshamouzi'),0,null,null,null,0,null,null,null,null,null,null,newid(),0,0)
+                insert into Organs values( N'وزارت ارتباطات', 'VazarateErtebatat', (select Id from TypesOrgans where title = 'VazarateErtebatat'),0,null,null,null,0,null,null,null,null,null,null,newid(),0,0)
+                insert into Organs values( N'معلمان نمونه کشوری', 'MoallemaneNemounehKeshvari', (select Id from TypesOrgans where title = 'MoallemaneNemounehKeshvari'),0,null,null,null,0,null,null,null,null,null,null,newid(),0,0)
+                insert into Organs values( N'شرکت نفت', 'SherkateNaft', (select Id from TypesOrgans where title = 'SherkateNaft'),0,null,null,null,0,null,null,null,null,null,null,newid(),0,0)
+                insert into Organs values( N'ستاد کل نیروهای مسلح', 'SetadeKoleNirouhayeMosallah', (select Id from TypesOrgans where title = 'SetadeKoleNirouhayeMosallah'),0,null,null,null,0,null,null,null,null,null,null,newid(),0,0)
+                insert into Organs values( N'رفاه و تعاون', 'RefahVaTaavon', (select Id from TypesOrgans where title = 'RefahVaTaavon'),0,null,null,null,0,null,null,null,null,null,null,newid(),0,0)
+                insert into Organs values( N'دیوان عالی کشور', 'DivaneAaliKeshvar', (select Id from TypesOrgans where title = 'DivaneAaliKeshvar'),0,null,null,null,0,null,null,null,null,null,null,newid(),0,0)
+                insert into Organs values( N'ستاد عمره دانشگاهیان', 'SetadeOmreyeDaneshgahian', (select Id from TypesOrgans where title = 'SetadeOmreyeDaneshgahian'),0,null,null,null,0,null,null,null,null,null,null,newid(),0,0)
+                insert into Organs values( N'دانش آموزی', 'DaneshAmouzi', (select Id from TypesOrgans where title = 'DaneshAmouzi'),0,null,null,null,0,null,null,null,null,null,null,newid(),0,0)
+                insert into Organs values( N'حوزه های علمیه', 'HozehHayeElmiyeh', (select Id from TypesOrgans where title = 'HozehHayeElmiyeh'),0,null,null,null,0,null,null,null,null,null,null,newid(),0,0)
+                insert into Organs values( N'صنایع پتروشیمی', 'SanayePetroshimi', (select Id from TypesOrgans where title = 'SanayePetroshimi'),0,null,null,null,0,null,null,null,null,null,null,newid(),0,0)
+                insert into Organs values( N'بنیاد نخبگان', 'BonyadeNokhbegan', (select Id from TypesOrgans where title = 'BonyadeNokhbegan'),0,null,null,null,0,null,null,null,null,null,null,newid(),0,0)
+                insert into Organs values( N'بنیاد شهید و امور ایثارگران', 'BonyadeShahidVaOmoureIsargaran', (select Id from TypesOrgans where title = 'BonyadeShahidVaOmoureIsargaran'),0,null,null,null,0,null,null,null,null,null,null,newid(),0,0)
+                insert into Organs values( N'بسیج فرهنگیان', 'BasijeFarhangian', (select Id from TypesOrgans where title = 'BasijeFarhangian'),0,null,null,null,0,null,null,null,null,null,null,newid(),0,0)
+                insert into Organs values( N'بانک ملی', 'BankMelli', (select Id from TypesOrgans where title = 'BankMelli'),0,null,null,null,0,null,null,null,null,null,null,newid(),0,0)
+                insert into Organs values( N'پارک رفاه کارگران', 'ParkeRefaheKargaran', (select Id from TypesOrgans where title = 'ParkeRefaheKargaran'),0,null,null,null,0,null,null,null,null,null,null,newid(),0,0)
+                insert into Organs values( N'اتوبوسرانی', 'Otobusrani', (select Id from TypesOrgans where title = 'Otobusrani'),0,null,null,null,0,null,null,null,null,null,null,newid(),0,0)
+                insert into Organs values( N'ستاد بازسازی عتبات', 'SetadeBazsaziAtabat', (select Id from TypesOrgans where title = 'SetadeBazsaziAtabat'),0,null,null,null,0,null,null,null,null,null,null,newid(),0,0)
+                insert into Organs values( N'صدا و سیما', 'SedaVaSima', (select Id from TypesOrgans where title = 'SedaVaSima'),0,null,null,null,0,null,null,null,null,null,null,newid(),0,0)
+                insert into Organs values( N'قوه قضاییه', 'GhovehGhazaiyeh', (select Id from TypesOrgans where title = 'GhovehGhazaiyeh'),0,null,null,null,0,null,null,null,null,null,null,newid(),0,0)
                 ");
         }
 
@@ -107,9 +172,25 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                     delete from organs where description = 'HajKhShomali'
                     delete from organs where description = 'HajAlborz'
                                                
-                    delete from organs where description = 'BonyadShahid'
-                    delete from organs where description = 'SetadeDaneshjuyi'
-                    delete from organs where description = 'SetadeDaneshamouzi'
+                    delete from organs where description = 'VazarateErtebatat'
+                    delete from organs where description = 'MoallemaneNemounehKeshvari'
+                    delete from organs where description = 'SherkateNaft'
+                    delete from organs where description = 'SetadeKoleNirouhayeMosallah'
+                    delete from organs where description = 'RefahVaTaavon'
+                    delete from organs where description = 'DivaneAaliKeshvar'
+                    delete from organs where description = 'SetadeOmreyeDaneshgahian'
+                    delete from organs where description = 'DaneshAmouzi'
+                    delete from organs where description = 'HozehHayeElmiyeh'
+                    delete from organs where description = 'SanayePetroshimi'
+                    delete from organs where description = 'BonyadeNokhbegan'
+                    delete from organs where description = 'BonyadeShahidVaOmoureIsargaran'
+                    delete from organs where description = 'BasijeFarhangian'
+                    delete from organs where description = 'BankMelli'
+                    delete from organs where description = 'ParkeRefaheKargaran'
+                    delete from organs where description = 'Otobusrani'
+                    delete from organs where description = 'SetadeBazsaziAtabat'
+                    delete from organs where description = 'SedaVaSima'
+                    delete from organs where description = 'GhovehGhazaiyeh'
 
                 ");
         }

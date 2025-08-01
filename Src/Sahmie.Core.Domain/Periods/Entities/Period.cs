@@ -214,7 +214,11 @@ namespace Sahmie.Core.Domain.Periods.Entities
                 businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.Sarfasl);
                 return businessResult;
             }
-
+            if (sarfasl.OrganSarfasls.Any(s => s.ProvinceId==parameters.ProvinceId))
+            {
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_IS_DUPLICATED, TranslatorKeys.OrganSarfasl);
+                return businessResult;
+            }
 
             businessResult = sarfasl.AddOrganSarfasl(parameters);
 

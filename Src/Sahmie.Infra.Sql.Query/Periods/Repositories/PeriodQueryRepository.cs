@@ -292,6 +292,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
     {
         var Sarfasl = from s in _dbContext.Sarfasls
                       join o in _dbContext.Organs on s.OrganId equals o.Id
+                      join t in _dbContext.TypesOrgans on o.TypeOrgan.Id equals t.Id
                       join sp in _dbContext.SubPeriods on s.SubPeriodId equals sp.Id
                       join p in _dbContext.Periods on sp.PeriodId equals p.Id
                       join user in _dbContext.Users on s.ManagerUserId equals user.Id
@@ -310,7 +311,8 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                           PeriodTitle = p.Title,
                           SahmiehCount = s.SahmiehCount,
                           SubPeriodId = s.SubPeriodId,
-                          TypeRegistry = (TypeRegister)s.TypeRegistry,
+                          TypeRegistry = s.TypeRegistry,
+                          TypeOrganTitle =  t.Title,
                           TypeRegistryTitle = s.TypeRegistryString,
                           OrganTitle = o.Title,
                           IsFollowParent = s.IsFollowParent,

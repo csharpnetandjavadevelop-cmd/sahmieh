@@ -46,6 +46,7 @@
         public const string VALIDATION_ERROR_AccordingToOrderOfOrganizationRegistrationOfCompletingInformationIsInactive = nameof(VALIDATION_ERROR_AccordingToOrderOfOrganizationRegistrationOfCompletingInformationIsInactive);
         public const string VALIDATION_ERROR_ZaerHasSanad = nameof(VALIDATION_ERROR_ZaerHasSanad);
         public const string VALIDATION_ERROR_OrganWithOrganTypeCannotBeDeletedOrUpdated = nameof(VALIDATION_ERROR_ZaerHasSanad);
+        public const string VALIDATION_ERROR_INVALID_ServiceData = nameof(VALIDATION_ERROR_INVALID_ServiceData);
         #endregion
 
         #region Person
@@ -72,6 +73,7 @@
         public const string VALIDATION_ERROR_NOT_EMPTY_NationalCodeANDSANADNUMBERFollower = nameof(VALIDATION_ERROR_NOT_EMPTY_NationalCodeANDSANADNUMBERFollower);
         public const string VALIDATION_ERROR_NOT_Valid_FollowerStateSanadNumber = nameof(VALIDATION_ERROR_NOT_Valid_FollowerStateSanadNumber);
 
+        public const string KargroupId = nameof(KargroupId);
 
         public const string FirstName = nameof(FirstName);
         public const string LastName = nameof(LastName);
@@ -116,6 +118,8 @@
         public const string OrganSarfaslSahmiehCount = nameof(OrganSarfaslSahmiehCount);
         
         public const string Sahmie = nameof(Sahmie);
+        public const string VALIDATION_ERROR_SahmieCountIsOver = nameof(VALIDATION_ERROR_SahmieCountIsOver);
+        public const string VALIDATION_ERROR_SahmieCountSarfasl_IsOver = nameof(VALIDATION_ERROR_SahmieCountIsOver);
 
         public const string SarfaslTitle = nameof(SarfaslTitle);
 
@@ -144,6 +148,7 @@
 
         public const string SarfaslId = nameof(SarfaslId);
         public const string Sarfasl = nameof(Sarfasl);
+        public const string BonyadShahid = nameof(BonyadShahid);
 
 
 

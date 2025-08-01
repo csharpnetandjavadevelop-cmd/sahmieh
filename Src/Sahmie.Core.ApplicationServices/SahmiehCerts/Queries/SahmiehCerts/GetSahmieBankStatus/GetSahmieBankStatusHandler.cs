@@ -1,4 +1,5 @@
-﻿using Maad.Core.ApplicationServices.Common;
+﻿using Grpc.Core;
+using Maad.Core.ApplicationServices.Common;
 using Maad.Core.ApplicationServices.Queries;
 using Maad.Core.Domain.Toolkits.ValueObjects;
 using Maad.Utilities;
@@ -22,6 +23,7 @@ using SingelWindow.ExternalApiGrpcClientService.ExternalApi.BankMellat.Interface
 using SingelWindow.ExternalApiGrpcClientService.ExternalApi.Interface;
 using SingelWindow.GrpcService.protos.ExternalApi;
 using SingleWindow.ExternalApiGrpcClientService.ExternalApi.BankMelli.Interface;
+using System.Text.RegularExpressions;
 
 namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Queries.SahmiehCerts.GetSahmieBankStatus;
 
@@ -48,93 +50,108 @@ public class GetSahmieBankStatusHandler : QueryHandler<GetSahmieBankStatusQuery,
 
     public override async Task<QueryResult<DomainBusinessResult<GetSahmieBankStatusResponse>>> Handle(GetSahmieBankStatusQuery request)
     {
-        var sabtAhvalResponse = await _serviceExternalRepository.GetSabtAhaval(new()
-        {
-            BirthDate = request.BirthDate.ToPersianDateTimeString("yyyyMMdd"),
-            NationalCode = request.NationalCode
-        });
-
-        _logger.Information("serviceExternalRepository GetSabtAhaval response : {@sabtAhvalResponse} ", sabtAhvalResponse);
-        Sex genderSex = sabtAhvalResponse.Gender == "مرد" ? Sex.Man : Sex.Woman;
-        DeathStatus deathStatusSabteAhval = sabtAhvalResponse.DeathStatus == "0" ? DeathStatus.Alive : DeathStatus.Death;
-
         DomainBusinessResult<GetSahmieBankStatusResponse> res = new();
-        GetSahmieBankStatusResponse bankData = new();
-
-        if (sabtAhvalResponse is null)
+        try
         {
-            res.AddError(_translator[TranslatorKeys.VALIDATION_ERROR_NOT_EXIST]);
-            return Result(res);
-        }
-
-        if ((Bank)request.Bank == Bank.Melli)
-        {
-            var responseInquiryMelli = await _dispatchMelliRepositry.Inquiry(new()
+            var sabtAhvalResponse = await _serviceExternalRepository.GetSabtAhaval(new()
             {
-                MeliCode = request.NationalCode,
-                ZaerNumber = request.SanadNumber
+                BirthDate = request.BirthDate.ToPersianDateTimeString("yyyyMMdd"),
+                NationalCode = request.NationalCode
             });
 
-            _logger.Debug("GetSanad dispatchMelliRepositry Inquiry :  {@responseInquiryMelli}  ", responseInquiryMelli);
-            if (responseInquiryMelli.SanadMellies.Any(a => a.ZaerStatusCode == 70) || responseInquiryMelli.SanadMellies.Count() == 0) 
-            {
-                res.AddError(_translator.GetString(TranslatorKeys.VALIDATION_ERROR_NOT_EXIST));
-                return Result(res);
-            }
 
-            if (responseInquiryMelli.SanadMellies.Count() > 0)
-            {
-                bankData.FirstName = sabtAhvalResponse.Name;
-                bankData.LastName = sabtAhvalResponse.Family;
-                bankData.FatherName = sabtAhvalResponse.FatherName;
-                bankData.sex = sabtAhvalResponse.Gender;
-                bankData.sexId = (byte)genderSex;
-                bankData.DeathStatus = deathStatusSabteAhval.ToString();
-                bankData.NationalCode = request.NationalCode;
-                bankData.IdNo = sabtAhvalResponse.ShenasnameNo;
-                bankData.BirthDate = request.BirthDate;
-                bankData.BirthDateShamsi = sabtAhvalResponse.BirthDate;
-                bankData.SanadNumber = responseInquiryMelli.SanadMellies.First().ZaerNumber;
-                res.Result = bankData;
-            }
-            return Result(res);
-        }
 
-        else if ((Bank)request.Bank == Bank.Mellat)
-        {
-            var inquiryMellatRequest = new HajRegInqueryMellatGrpcRequest
-            {
-                NationalCode = request.NationalCode,
-                SanadNumber = request.SanadNumber.GetValueOrDefault(),
-            };
+            _logger.Information("serviceExternalRepository GetSabtAhaval response : {@sabtAhvalResponse} ", sabtAhvalResponse);
+            Sex genderSex = sabtAhvalResponse.Gender == "مرد" ? Sex.Man : Sex.Woman;
+            DeathStatus deathStatusSabteAhval = sabtAhvalResponse.DeathStatus == "0" ? DeathStatus.Alive : DeathStatus.Death;
 
-            _logger.Debug("GetSahmieBankStatus paydariMellatRepository HajRegInqueryMellat request :  {@inquiryMellatRequest}  ", inquiryMellatRequest);
+            GetSahmieBankStatusResponse bankData = new();
 
-            var inquiryMellatResponse = await _paydariMellatRepository.HajRegInqueryMellat(inquiryMellatRequest);
-            if(inquiryMellatResponse.HajRegResult.Any(a=>a.SettleDate>0))
+            if (sabtAhvalResponse is null)
             {
                 res.AddError(_translator[TranslatorKeys.VALIDATION_ERROR_NOT_EXIST]);
                 return Result(res);
             }
 
-            if (inquiryMellatResponse.HajRegResult.Count() > 0)
+            if (request.Bank == Bank.Melli)
             {
-                bankData.FirstName = sabtAhvalResponse.Name;
-                bankData.LastName = sabtAhvalResponse.Family;
-                bankData.FatherName = sabtAhvalResponse.FatherName;
-                bankData.sex = sabtAhvalResponse.Gender;
-                bankData.sexId = (byte)genderSex;
-                bankData.DeathStatus = deathStatusSabteAhval.ToString();
-                bankData.NationalCode = request.NationalCode;
-                bankData.IdNo = sabtAhvalResponse.ShenasnameNo;
-                bankData.BirthDate = request.BirthDate;
-                bankData.BirthDateShamsi = sabtAhvalResponse.BirthDate;
-                bankData.SanadNumber = inquiryMellatResponse.HajRegResult.First().HajRegNo;
-                res.Result = bankData;
+                var responseInquiryMelli = await _dispatchMelliRepositry.Inquiry(new()
+                {
+                    MeliCode = request.NationalCode,
+                    ZaerNumber = request.SanadNumber
+                });
+
+                _logger.Debug("GetSanad dispatchMelliRepositry Inquiry :  {@responseInquiryMelli}  ", responseInquiryMelli);
+                if (responseInquiryMelli.SanadMellies.Any(a => a.ZaerStatusCode == 70) || responseInquiryMelli.SanadMellies.Count() == 0)
+                {
+                    res.AddError(_translator.GetString(TranslatorKeys.VALIDATION_ERROR_NOT_EXIST));
+                    return Result(res);
+                }
+
+                if (responseInquiryMelli.SanadMellies.Count() > 0)
+                {
+                    bankData.FirstName = sabtAhvalResponse.Name;
+                    bankData.LastName = sabtAhvalResponse.Family;
+                    bankData.FatherName = sabtAhvalResponse.FatherName;
+                    bankData.sex = genderSex;
+                    bankData.sexId = (byte)genderSex;
+                    bankData.DeathStatus = deathStatusSabteAhval.ToString();
+                    bankData.NationalCode = request.NationalCode;
+                    bankData.IdNo = sabtAhvalResponse.ShenasnameNo;
+                    bankData.BirthDate = request.BirthDate;
+                    bankData.BirthDateShamsi = sabtAhvalResponse.BirthDate;
+                    bankData.SanadNumber = responseInquiryMelli.SanadMellies.First().ZaerNumber;
+                    res.Result = bankData;
+                }
+                return Result(res);
             }
+
+            else if (request.Bank == Bank.Mellat)
+            {
+                var inquiryMellatRequest = new HajRegInqueryMellatGrpcRequest
+                {
+                    NationalCode = request.NationalCode,
+                    SanadNumber = request.SanadNumber.GetValueOrDefault(),
+                };
+
+                _logger.Debug("GetSahmieBankStatus paydariMellatRepository HajRegInqueryMellat request :  {@inquiryMellatRequest}  ", inquiryMellatRequest);
+
+                var inquiryMellatResponse = await _paydariMellatRepository.HajRegInqueryMellat(inquiryMellatRequest);
+                if (inquiryMellatResponse.HajRegResult.Any(a => a.SettleDate > 0))
+                {
+                    res.AddError(_translator[TranslatorKeys.VALIDATION_ERROR_NOT_EXIST]);
+                    return Result(res);
+                }
+
+                if (inquiryMellatResponse.HajRegResult.Count() > 0)
+                {
+                    bankData.FirstName = sabtAhvalResponse.Name;
+                    bankData.LastName = sabtAhvalResponse.Family;
+                    bankData.FatherName = sabtAhvalResponse.FatherName;
+                    bankData.sex = genderSex;
+                    bankData.sexId = (byte)genderSex;
+                    bankData.DeathStatus = deathStatusSabteAhval.ToString();
+                    bankData.NationalCode = request.NationalCode;
+                    bankData.IdNo = sabtAhvalResponse.ShenasnameNo;
+                    bankData.BirthDate = request.BirthDate;
+                    bankData.BirthDateShamsi = sabtAhvalResponse.BirthDate;
+                    bankData.SanadNumber = inquiryMellatResponse.HajRegResult.First().HajRegNo;
+                    res.Result = bankData;
+                }
+                return Result(res);
+            }
+
             return Result(res);
         }
-
-        return Result(res);
+        catch (RpcException RpcEx)
+        {
+            res.AddError( RpcEx.Status.Detail);
+            return Result(res);
+        }
+        catch (Exception ex)
+        {
+            res.AddError(ex.Message);
+            return Result(res);
+        }
     }
 }

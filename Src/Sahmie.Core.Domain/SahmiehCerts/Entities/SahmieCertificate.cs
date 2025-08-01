@@ -1,6 +1,7 @@
 ﻿using Maad.Core.Domain.Entities;
 using Maad.Core.Domain.Toolkits.ValueObjects;
 using Sahmie.Core.Domain.Common.DomainBusiness;
+using Sahmie.Core.Domain.Common.Enums.Sex;
 using Sahmie.Core.Domain.Common.Translators;
 using Sahmie.Core.Domain.Common.ValueObjects.Addresses;
 using Sahmie.Core.Domain.Common.ValueObjects.PersonNames;
@@ -20,6 +21,7 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Entities
         public NationalCode NationalCode { get; private set; }
         public FullName FullName { get; private set; }
         public Title FatherName { get; private set; }
+        public Sex Sex { get; private set; }
         public long? SanadNumber { get; private set; }
         public Mobile Mobile { get; private set; }
         public DateTime BirthDate { get; private set; }

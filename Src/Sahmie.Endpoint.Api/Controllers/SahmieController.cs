@@ -31,7 +31,7 @@ namespace Sahmie.Endpoint.Api.Controllers
         [RoleRequirement("Operator")]
         [HttpPost("CreateSahmie")]
         //[RoleRequirement("Operator, Manager, Supervisor, Security")]
-        public async Task<IActionResult> CreateSahmie([FromBody] CreateSahmieWithNoClaimsCommand request)
+        public async Task<IActionResult> CreateSahmie([FromBody] CreateSahmieCommand request)
         {
             var token = Request.Headers["Authorization"].ToString();
             if (string.IsNullOrWhiteSpace(token))
@@ -78,7 +78,7 @@ namespace Sahmie.Endpoint.Api.Controllers
                 LastName = request.LastName,
                 //Iban = request.Iban,
                 KargroupId = request.KargroupId,
-                Mobile = request.Mobile,
+                MobileNumber = request.MobileNumber,
                 NationalCode = request.NationalCode,
                 OrganId = long.Parse(organId),
                 ProvinceId = long.Parse(provinceId),
@@ -92,7 +92,7 @@ namespace Sahmie.Endpoint.Api.Controllers
 
         [RoleRequirement("Operator")]
         [HttpPut("UpdateSahmie")]
-        public async Task<IActionResult> UpdateSahmie([FromBody] UpdateSahmieWithNoClaimsCommand request)
+        public async Task<IActionResult> UpdateSahmie([FromBody] UpdateSahmieCommand request)
         {
             var token = Request.Headers["Authorization"].ToString();
             if (string.IsNullOrWhiteSpace(token))

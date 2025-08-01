@@ -1,4 +1,5 @@
 ﻿using Maad.Core.Domain.Toolkits.ValueObjects;
+using Sahmie.Core.Domain.Common.Enums.Sex;
 using Sahmie.Core.Domain.Common.ValueObjects.Addresses;
 using Sahmie.Core.Domain.Common.ValueObjects.PersonNames;
 using Sahmie.Core.Domain.Common.ValueObjects.Phones;
@@ -10,7 +11,7 @@ public class GetSahmieBankStatusResponse
     public string FirstName { get; set; }
     public string LastName { get; set; }
     public string FatherName { get; set; }
-    public string sex { get; set; }
+    public Sex sex { get; set; }
     public byte sexId { get; set; }
     public string DeathStatus { get; set; }
     public string NationalCode { get; set; }

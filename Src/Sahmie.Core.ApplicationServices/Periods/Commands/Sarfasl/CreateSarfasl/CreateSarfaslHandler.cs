@@ -19,6 +19,7 @@ using Sahmie.Core.Domain.Users.Parameters;
 using Sahmie.Core.RequestResponse.Periods.Commands.Sarfasl.CreateSarfasl;
 using Sahmie.Core.RequestResponse.Users.Queries.Users.GetUsers;
 using Serilog;
+using System.Security.Claims;
 using System.Text.Json;
 using static Sahmie.Core.ApplicationServices.Users.DomainServices.SSO.SSO;
 
@@ -148,36 +149,47 @@ IConfiguration configuration) : base(maadServices)
                     return Result(0, ApplicationServiceStatus.ValidationError);
                 }
                 resClaims resClaims = JsonSerializer.Deserialize<resClaims>(resultClaims.errorMessage);
-                //string firstName = "", lastName = "", nationalId = "";
-                foreach (var claim in resClaims.claims)
+
+
+                var Checkfirstname = resClaims.claims.Single(s => s.claimType.ToLower() == "firstname").claimValue.Trim().Replace(" ", "").ToYekeArabic() == request.ManagerUser.FirstName.Trim().Replace(" ", "").ToYekeArabic();
+                var Checklastname = resClaims.claims.Single(s => s.claimType.ToLower() == "lastname").claimValue.Trim().Replace(" ", "").ToYekeArabic() == request.ManagerUser.LastName.Trim().Replace(" ", "").ToYekeArabic();
+                var Checknationalid = resClaims.claims.Single(s => s.claimType.ToLower() == "nationalid").claimValue == request.ManagerUser.NationalCode.Trim().Replace(" ", "");
+                if (!Checkfirstname || !Checklastname  || !Checknationalid )
                 {
-                    switch (claim.claimType.ToLower())
-                    {
-                        case "firstname":
-                            if (request.ManagerUser.FirstName.Trim().Replace(" ", "").ToYekeArabic() != claim.claimValue.ToYekeArabic())
-                            {
-                                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_REQUEST, nameof(request.ManagerUser.FirstName)]);
-                                return Result(0, ApplicationServiceStatus.ValidationError);
-                            }
-                            continue;
-                        case "lastname":
-                            if (request.ManagerUser.LastName.Trim().Replace(" ", "").ToYekeArabic() != claim.claimValue.ToYekeArabic())
-                            {
-                                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_REQUEST, nameof(request.ManagerUser.LastName)]);
-                                return Result(0, ApplicationServiceStatus.ValidationError);
-                            }
-                            continue;
-                        case "nationalid":
-                            if (request.ManagerUser.NationalCode.Trim().Replace(" ", "").ToYekeArabic() != claim.claimValue.ToYekeArabic())
-                            {
-                                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_REQUEST, nameof(request.ManagerUser.NationalCode)]);
-                                return Result(0, ApplicationServiceStatus.ValidationError);
-                            }
-                            continue;
-                        default:
-                            break;
-                    }
+                    AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_REQUEST, nameof(request.ManagerUser.FirstName)]);
+                    return Result(0, ApplicationServiceStatus.ValidationError);
                 }
+
+                //string firstName = "", lastName = "", nationalId = "";
+                //foreach (var claim in resClaims.claims)
+                //{
+                //    switch (claim.claimType.ToLower())
+                //    {
+                //        case "firstname":
+                //            if (request.ManagerUser.FirstName.Trim().Replace(" ", "").ToYekeArabic() != claim.claimValue.ToYekeArabic())
+                //            {
+                //                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_REQUEST, nameof(request.ManagerUser.FirstName)]);
+                //                return Result(0, ApplicationServiceStatus.ValidationError);
+                //            }
+                //            continue;
+                //        case "lastname":
+                //            if (request.ManagerUser.LastName.Trim().Replace(" ", "").ToYekeArabic() != claim.claimValue.ToYekeArabic())
+                //            {
+                //                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_REQUEST, nameof(request.ManagerUser.LastName)]);
+                //                return Result(0, ApplicationServiceStatus.ValidationError);
+                //            }
+                //            continue;
+                //        case "nationalid":
+                //            if (request.ManagerUser.NationalCode.Trim().Replace(" ", "").ToYekeArabic() != claim.claimValue.ToYekeArabic())
+                //            {
+                //                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_REQUEST, nameof(request.ManagerUser.NationalCode)]);
+                //                return Result(0, ApplicationServiceStatus.ValidationError);
+                //            }
+                //            continue;
+                //        default:
+                //            break;
+                //    }
+                //}
 
 
                 UserCreateParameter createUserParameter = new UserCreateParameter(request.ManagerUser.NationalCode, request.ManagerUser.FirstName, request.ManagerUser.LastName, request.ManagerUser.MobileNo, 0, 0, request.OrganId);
@@ -205,23 +217,44 @@ IConfiguration configuration) : base(maadServices)
 
             }
 
-            SarfaslCreateParameter createParameter = new SarfaslCreateParameter(request.SubPeriodId, request.Title, request.OrganId, request.IsActive, request.SahmiehCount, userid, request.TypeRegistry, request.NotDispatchYears/*, request.KargroupId*/, request.IsFollowParent, request.IsKarevanMandetory);
-            var sarfasl = period.AddSarfasl(createParameter);
-            if (!sarfasl.IsSuccess)
+            SarfaslCreateParameter createParameter = new SarfaslCreateParameter(SubPeriodId: request.SubPeriodId,
+                                                                                Title: request.Title,
+                                                                                OrganId: request.OrganId,
+                                                                                IsActive: request.IsActive,
+                                                                                SahmiehCount: request.SahmiehCount,
+                                                                                managerUserId: userid,
+                                                                                TypeRegistry: request.TypeRegistry,
+                                                                                NotDispatchYears: request.NotDispatchYears,
+                                                                                IsFollowParent: request.IsFollowParent,
+                                                                                IsKarevanMandetory: request.IsKarevanMandetory);/*, request.KargroupId*/
+            var sarfaslResult = period.AddSarfasl(createParameter);
+            if (!sarfaslResult.IsSuccess)
             {
-                foreach (var error in sarfasl.Errors)
+                foreach (var error in sarfaslResult.Errors)
                 {
                     AddMessage(error.Message, error.Parameters);
                 }
                 return Result(0, ApplicationServiceStatus.ValidationError);
             }
 
-            if (sarfasl == null)
+            if (sarfaslResult.Result == null)
             {
                 AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.Sarfasl]);
                 return Result(0, ApplicationServiceStatus.ValidationError);
             }
 
+
+            var sarfasl = sarfaslResult.Result;
+
+            //OrganSarfaslCreateParameter createParameter = new OrganSarfaslCreateParameter(period.Id,
+            //                                                                              request.SubPeriodId,
+            //                                                                              sarfasl.OrganId,
+            //                                                                              request.ProvinceId,
+            //                                                                              request.SahmiehCount,
+            //                                                                              userid,
+            //                                                                              request.SarfaslId);/*request.PeriodId, request.SubPeriodId, request.OrganId*/
+
+            //var organSarfasl = period.AddOrganSarfasl(createParameter);
 
             //Delete&InsertUserInRoleOrgan
 
@@ -233,7 +266,11 @@ IConfiguration configuration) : base(maadServices)
             await _commandRepository.CommitAsync();
             #endregion
 
-            return Ok(sarfasl.Result.Id);
+
+
+
+
+            return Ok(sarfasl.Id);
         }
     }
 }

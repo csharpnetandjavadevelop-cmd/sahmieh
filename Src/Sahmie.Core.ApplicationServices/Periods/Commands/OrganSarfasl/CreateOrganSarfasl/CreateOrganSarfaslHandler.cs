@@ -13,6 +13,7 @@ using Sahmie.Core.Contract.Users.DomainServices.GetUserGraph;
 using Sahmie.Core.Contract.Users.Queries;
 using Sahmie.Core.Domain.Common.DomainBusiness;
 using Sahmie.Core.Domain.Common.Translators;
+using Sahmie.Core.Domain.Periods.Entities;
 using Sahmie.Core.Domain.Periods.Parameters;
 using Sahmie.Core.Domain.Users.Entities;
 using Sahmie.Core.Domain.Users.Parameters;
@@ -127,6 +128,22 @@ IPeriodQueryRepository periodQueryRepository) : base(maadServices)
                 return Result(0, ApplicationServiceStatus.ValidationError);
             }
 
+            var Organsargasl = sarfasl.OrganSarfasls.Single(o => o.ProvinceId == request.ProvinceId);
+            if(Organsargasl != null)
+            {
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_IS_DUPLICATED, TranslatorKeys.OrganSarfasl]);
+                return Result(0, ApplicationServiceStatus.ValidationError);
+            }
+
+           var SumSahmiehCountORganSarfasl= sarfasl.OrganSarfasls.Sum(s => s.SahmiehCount);
+            if (SumSahmiehCountORganSarfasl + request.SahmiehCount > sarfasl.SahmiehCount)
+            {
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_SahmieCountSarfasl_IsOver]);
+                return Result(0, ApplicationServiceStatus.ValidationError);
+            }
+
+
+
             var getUser_ssn = await _userQueryRepository.GetUsersAsync(new RequestResponse.Users.Queries.Users.GetUsers.GetUsersQuery() { NationalCode = request.ManagerUser.NationalCode });
             //ArgumentNullException.ThrowIfNull(user);
 
@@ -188,35 +205,43 @@ IPeriodQueryRepository periodQueryRepository) : base(maadServices)
                 }
                 resClaims resClaims = JsonSerializer.Deserialize<resClaims>(resultClaims.errorMessage);
                 //string firstName = "", lastName = "", nationalId = "";
-                foreach (var claim in resClaims.claims)
+                var Checkfirstname = resClaims.claims.Single(s => s.claimType.ToLower() == "firstname").claimValue.Trim().Replace(" ", "").ToYekeArabic() == request.ManagerUser.FirstName.Trim().Replace(" ", "").ToYekeArabic();
+                var Checklastname = resClaims.claims.Single(s => s.claimType.ToLower() == "lastname").claimValue.Trim().Replace(" ", "").ToYekeArabic() == request.ManagerUser.LastName.Trim().Replace(" ", "").ToYekeArabic();
+                var Checknationalid = resClaims.claims.Single(s => s.claimType.ToLower() == "nationalid").claimValue == request.ManagerUser.NationalCode.Trim().Replace(" ", "");
+                if (!Checkfirstname || !Checklastname || !Checknationalid)
                 {
-                    switch (claim.claimType.ToLower())
-                    {
-                        case "firstname":
-                            if (request.ManagerUser.FirstName.Trim().Replace(" ", "").ToYekeArabic() != claim.claimValue.Trim().Replace(" ", "").ToYekeArabic())
-                            {
-                                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_REQUEST, nameof(request.ManagerUser.FirstName)]);
-                                return Result(0, ApplicationServiceStatus.ValidationError);
-                            }
-                            continue;
-                        case "lastname":
-                            if (request.ManagerUser.LastName.Trim().Replace(" ", "").ToYekeArabic() != claim.claimValue.Trim().Replace(" ", "").ToYekeArabic())
-                            {
-                                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_REQUEST, nameof(request.ManagerUser.LastName)]);
-                                return Result(0, ApplicationServiceStatus.ValidationError);
-                            }
-                            continue;
-                        case "nationalid":
-                            if (request.ManagerUser.NationalCode.Trim().Replace(" ", "").ToYekeArabic() != claim.claimValue.Trim().Replace(" ", "").ToYekeArabic())
-                            {
-                                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_REQUEST, nameof(request.ManagerUser.NationalCode)]);
-                                return Result(0, ApplicationServiceStatus.ValidationError);
-                            }
-                            continue;
-                        default:
-                            break;
-                    }
+                    AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_REQUEST, nameof(request.ManagerUser.FirstName)]);
+                    return Result(0, ApplicationServiceStatus.ValidationError);
                 }
+                //foreach (var claim in resClaims.claims)
+                //{
+                //    switch (claim.claimType.ToLower())
+                //    {
+                //        case "firstname":
+                //            if (request.ManagerUser.FirstName.Trim().Replace(" ", "").ToYekeArabic() != claim.claimValue.Trim().Replace(" ", "").ToYekeArabic())
+                //            {
+                //                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_REQUEST, nameof(request.ManagerUser.FirstName)]);
+                //                return Result(0, ApplicationServiceStatus.ValidationError);
+                //            }
+                //            continue;
+                //        case "lastname":
+                //            if (request.ManagerUser.LastName.Trim().Replace(" ", "").ToYekeArabic() != claim.claimValue.Trim().Replace(" ", "").ToYekeArabic())
+                //            {
+                //                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_REQUEST, nameof(request.ManagerUser.LastName)]);
+                //                return Result(0, ApplicationServiceStatus.ValidationError);
+                //            }
+                //            continue;
+                //        case "nationalid":
+                //            if (request.ManagerUser.NationalCode.Trim().Replace(" ", "").ToYekeArabic() != claim.claimValue.Trim().Replace(" ", "").ToYekeArabic())
+                //            {
+                //                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_REQUEST, nameof(request.ManagerUser.NationalCode)]);
+                //                return Result(0, ApplicationServiceStatus.ValidationError);
+                //            }
+                //            continue;
+                //        default:
+                //            break;
+                //    }
+                //}
                 UserCreateParameter createUserParameter = new UserCreateParameter(request.ManagerUser.NationalCode, request.ManagerUser.FirstName, request.ManagerUser.LastName, request.ManagerUser.MobileNo, 0, request.ProvinceId, sarfasl_.OrganId);
 
                 DomainBusinessResult<User> res = User.Create(createUserParameter);
@@ -235,7 +260,13 @@ IPeriodQueryRepository periodQueryRepository) : base(maadServices)
                 userid = res.Result.Id;
             }
 
-            OrganSarfaslCreateParameter createParameter = new OrganSarfaslCreateParameter(/*request.PeriodId, request.SubPeriodId, request.OrganId*/ period.Id, subPeriod.Id, sarfasl.OrganId, request.ProvinceId, request.SahmiehCount, userid, request.SarfaslId);
+            OrganSarfaslCreateParameter createParameter = new OrganSarfaslCreateParameter(period.Id,
+                                                                                          subPeriod.Id,
+                                                                                          sarfasl.OrganId,
+                                                                                          request.ProvinceId,
+                                                                                          request.SahmiehCount,
+                                                                                          userid,
+                                                                                          request.SarfaslId);/*request.PeriodId, request.SubPeriodId, request.OrganId*/
 
             var organSarfasl = period.AddOrganSarfasl(createParameter);
             if (organSarfasl == null)

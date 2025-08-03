@@ -1,4 +1,4 @@
-﻿namespace Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmiesByNationalCode
+﻿namespace Sahmie.Core.RequestResponse.SahmiehCerts.DomainServices.GetSahmiesByNationalCode
 {
     public class GetSahmieByNationalCodeResponce
     {

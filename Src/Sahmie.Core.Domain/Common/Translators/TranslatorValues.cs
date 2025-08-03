@@ -70,6 +70,7 @@
         public const string VALIDATION_ERROR_InvalidInviteNumber = "شماره دعوت نامه اشتباه میباشد.";
         public const string VALIDATION_ERROR_SahmieHasSanad = "سهمیه دارای سند است.";
         public const string VALIDATION_ERROR_SahmieIsRegisteredInKarevan = "سهمیه دارای ثبت نام در کاروان میباشد.";
+        public const string VALIDATION_ERROR_SahmieSubPeriodDateIsOver = "تاریخ سهمیه گذشته و غیر قابل ویرایش میباشد.";
         public const string VALIDATION_ERROR_NOT_Exist_NationalCodeANDSANADNUMBERFollower = "کد ملی و شماره سند تبع یافت نشد";
         public const string VALIDATION_ERROR_NOT_EMPTY_NationalCodeANDSANADNUMBERFollower = "کدملی و شماره سند تبع باید مقدار داشته باشد.";
         public const string VALIDATION_ERROR_NOT_Valid_FollowerStateSanadNumber = "فرد تبع در کاروان ثبت نام نکرده است.";

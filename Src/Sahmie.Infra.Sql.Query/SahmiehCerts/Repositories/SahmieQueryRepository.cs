@@ -15,8 +15,8 @@ using Sahmie.Core.Domain.Common.ValueObjects.Phones;
 using Maad.Core.ApplicationServices.Queries;
 using Sahmie.Core.RequestResponse.Periods.Queries.Periods.GetPeriods;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
-using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmiesByNationalCode;
 using Maad.Utilities.DateTimes;
+using Sahmie.Core.RequestResponse.SahmiehCerts.DomainServices.GetSahmiesByNationalCode;
 
 namespace Sahmie.Infra.Sql.Query.SahmiehCerts.Repositories;
 

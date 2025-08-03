@@ -41,10 +41,10 @@ namespace Sahmie.Infra.Sql.Command.SahmiehCerts.Repositories
             //if (model.Iban != null)
             //    query = query.Where(s => s.Iban == model.Iban);
             if (model.Mobile != null)
-                query = query.Where(s => s.Mobile == model.Mobile);
+                query = query.Where(s => s.Mobile.Value == model.Mobile.Value);
 
             if (model.NationalCode != null)
-                query = query.Where(s => s.NationalCode == model.NationalCode);
+                query = query.Where(s => s.NationalCode.Value == model.NationalCode.Value);
             if (model.Address != null)
                 query = query.Where(s => s.Address == model.Address);
             if (model.BirthDate != null)
@@ -55,17 +55,24 @@ namespace Sahmie.Infra.Sql.Command.SahmiehCerts.Repositories
             if (model.CityDispatchId != null)
                 query = query.Where(s => s.CityDispatchId == model.CityDispatchId);
             if (model.FatherName != null)
-                query = query.Where(s => s.FatherName == model.FatherName);
+                query = query.Where(s => s.FatherName.Value == model.FatherName.Value);
 
             if (model.FullName != null)
-                query = query.Where(s => s.FullName == model.FullName);
+                query = query.Where(s => s.FullName.FirstName == model.FullName.FirstName);
+            
+            if (model.FullName != null)
+                query = query.Where(s => s.FullName.LastName == model.FullName.LastName);
+            
             if (model.PeriodId != null)
                 query = query.Where(s => s.PeriodId == model.PeriodId);
             if (model.PostalCode != null)
-                query = query.Where(s => s.PostalCode == model.PostalCode);
+                query = query.Where(s => s.PostalCode.Value == model.PostalCode.Value);
 
             if (model.SanadNumber != null)
                 query = query.Where(s => s.SanadNumber == model.SanadNumber);
+
+            if (model.InviteNo != null)
+                query = query.Where(s => s.InviteNo == model.InviteNo);
 
 
             return await query.AsSplitQuery().FirstOrDefaultAsync();

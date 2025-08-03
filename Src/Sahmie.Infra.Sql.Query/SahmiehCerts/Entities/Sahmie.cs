@@ -42,6 +42,7 @@ namespace Sahmie.Infra.Sql.Query.SahmiehCerts.Entities
         public string? ModifiedByUserId { get; set; }
         public DateTime? ModifiedDateTime { get; set; }
         public bool IsDeleted { get;  set; }
+        public long InviteNo { get; set; }
 
     }
 }

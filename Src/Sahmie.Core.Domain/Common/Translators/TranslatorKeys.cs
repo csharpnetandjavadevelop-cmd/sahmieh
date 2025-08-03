@@ -69,6 +69,7 @@
         public const string VALIDATION_ERROR_InvalidInviteNumber = nameof(VALIDATION_ERROR_InvalidInviteNumber);
         public const string VALIDATION_ERROR_SahmieHasSanad = nameof(VALIDATION_ERROR_SahmieHasSanad);
         public const string VALIDATION_ERROR_SahmieIsRegisteredInKarevan = nameof(VALIDATION_ERROR_SahmieIsRegisteredInKarevan);
+        public const string VALIDATION_ERROR_SahmieSubPeriodDateIsOver = nameof(VALIDATION_ERROR_SahmieSubPeriodDateIsOver);
         public const string VALIDATION_ERROR_NOT_Exist_NationalCodeANDSANADNUMBERFollower = nameof(VALIDATION_ERROR_NOT_Exist_NationalCodeANDSANADNUMBERFollower);
         public const string VALIDATION_ERROR_NOT_EMPTY_NationalCodeANDSANADNUMBERFollower = nameof(VALIDATION_ERROR_NOT_EMPTY_NationalCodeANDSANADNUMBERFollower);
         public const string VALIDATION_ERROR_NOT_Valid_FollowerStateSanadNumber = nameof(VALIDATION_ERROR_NOT_Valid_FollowerStateSanadNumber);

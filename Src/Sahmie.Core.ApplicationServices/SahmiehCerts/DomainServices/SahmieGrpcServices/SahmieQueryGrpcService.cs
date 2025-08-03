@@ -1,7 +1,7 @@
 ﻿using Sahmie.Core.Contract.SahmiehCerts.DomainServices.SahmieGrpcServices;
 using Sahmie.Core.Contract.SahmiehCerts.Queries;
+using Sahmie.Core.RequestResponse.SahmiehCerts.DomainServices.GetSahmiesByNationalCode;
 using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmies;
-using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmiesByNationalCode;
 using SingelWindow.GrpcService.protos.ExternalApi;
 using System;
 using System.Collections.Generic;

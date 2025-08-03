@@ -529,7 +529,7 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                     b.ToTable("SubPeriods");
                 });
 
-            modelBuilder.Entity("Sahmie.Core.Domain.Role.Entities.Role", b =>
+            modelBuilder.Entity("Sahmie.Core.Domain.Roles.Entities.Role", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
@@ -643,6 +643,10 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<long>("InviteNo")
+                        .HasColumnType("bigint")
+                        .HasColumnName("InviteNo");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -678,12 +682,18 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                     b.Property<long>("SarfaslId")
                         .HasColumnType("bigint");
 
+                    b.Property<byte>("Sex")
+                        .HasColumnType("tinyint");
+
                     b.Property<long>("SubPeriodId")
                         .HasColumnType("bigint");
 
                     b.HasKey("Id");
 
                     b.HasAlternateKey("BusinessId");
+
+                    b.HasIndex(new[] { "InviteNo" }, "PK_InviteNo")
+                        .IsUnique();
 
                     b.ToTable("Sahmies");
                 });
@@ -1048,7 +1058,7 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Sahmie.Core.Domain.Role.Entities.Role", b =>
+            modelBuilder.Entity("Sahmie.Core.Domain.Roles.Entities.Role", b =>
                 {
                     b.OwnsOne("Maad.Core.Domain.Toolkits.ValueObjects.Description", "Description", b1 =>
                         {

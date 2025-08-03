@@ -5,9 +5,11 @@ using Maad.Utilities.Extentions;
 using Maad.Utilities.Services.Localizations;
 using Microsoft.Extensions.Configuration;
 using Sahmie.Core.ApplicationServices.Users.DomainServices.SSO;
+using Sahmie.Core.Contract.Organs.Queries;
 using Sahmie.Core.Contract.Periods.Commands;
 using Sahmie.Core.Contract.Periods.DomainServices.GetPeriodGraph;
 using Sahmie.Core.Contract.Periods.Queries;
+using Sahmie.Core.Contract.SahmiehCerts.Queries;
 using Sahmie.Core.Contract.Users.Commands;
 using Sahmie.Core.Contract.Users.DomainServices.GetUserGraph;
 using Sahmie.Core.Contract.Users.Queries;
@@ -28,9 +30,11 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Sarfasl.UpdateSarfasl
     {
         #region DI & Ctor
         private static readonly ILogger _logger = Log.ForContext(typeof(UpdateSarfaslHandler));
-        private readonly IPeriodQueryRepository _serviceQueryRepository;
+        private readonly IPeriodQueryRepository _periodQueryRepository;
+        private readonly ISahmieQueryRepository _sahmieQueryRepository;
         private readonly IPeriodCommandRepository _commandRepository;
         private readonly IUserCommandRepository _userCommandRepository;
+        private readonly IOrganQueryRepository _organQueryRepository;
         private readonly IUserQueryRepository _userQueryRepository;
         private readonly IGetPeriodGraph _getServiceGraph;
         private readonly IConfiguration _configuration;
@@ -38,17 +42,19 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Sarfasl.UpdateSarfasl
         private readonly ITranslator translator;
 
         public UpdateSarfaslHandler(MaadServices maadServices, IGetPeriodGraph getServiceGraph
-            , IPeriodCommandRepository commandRepository, IPeriodQueryRepository serviceQueryRepository
-            , ITranslator translator, IUserCommandRepository userCommandRepository, IUserQueryRepository userQueryRepository, IGetUserGraph getUserGraph, IConfiguration configuration) : base(maadServices)
+            , IPeriodCommandRepository commandRepository, IPeriodQueryRepository periodQueryRepository
+            , ITranslator translator, IUserCommandRepository userCommandRepository, IUserQueryRepository userQueryRepository, IGetUserGraph getUserGraph, IConfiguration configuration, IOrganQueryRepository organQueryRepository, ISahmieQueryRepository sahmieQueryRepository) : base(maadServices)
         {
             _getServiceGraph = getServiceGraph;
             _commandRepository = commandRepository;
-            _serviceQueryRepository = serviceQueryRepository;
+            _periodQueryRepository = periodQueryRepository;
             this.translator = translator;
             _userCommandRepository = userCommandRepository;
             _userQueryRepository = userQueryRepository;
             _getUserGraph = getUserGraph;
             _configuration = configuration;
+            _organQueryRepository = organQueryRepository;
+            _sahmieQueryRepository = sahmieQueryRepository;
         }
 
         #endregion
@@ -56,14 +62,36 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Sarfasl.UpdateSarfasl
         {
             _logger.Information("UpdateSarfaslCommand :   {@request}  ", request);
 
-            #region Get ConfigAction Graph
+            var sahmies = _sahmieQueryRepository.GetSahmiesAsync(new RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmies.GetSahmiesQuery() { SarfaslId = request.Id }).Result;
+
+            if (sahmies.TotalCount > request.SahmiehCount)
+            {
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.SarfaslSahmiehCount]);
+                return Result(ApplicationServiceStatus.ValidationError);
+            }
+
+            var organ = _organQueryRepository.GetOrganByIdAsync(request.OrganId).Result;
+
+            bool organIsHajoZiarat = organ.TypeOrganId == 3;
+
+            #region Get Period Graph
             GetPeriodGraphInputModel getPeriodGraphInputModel = new()
             {
                 Id = request.PeriodId,
                 IncludeSubPeriodsModel = new Contract.Periods.DomainServices.GetPeriodGraph.Model.IncludeSubPeriodsModel
                 {
                     Id = request.SubPeriodId,
-                    IncludeSarfaslModel = new Contract.Periods.DomainServices.GetPeriodGraph.Model.IncludeSarfaslModel { NeedAll = true }
+                    IncludeSarfaslModel = new Contract.Periods.DomainServices.GetPeriodGraph.Model.IncludeSarfaslModel
+                    {
+                        Id = request.Id,
+                        IncludeOrganSarfaslModel = new Contract.Periods.DomainServices.GetPeriodGraph.Model.IncludeOrganSarfaslModel()
+                        {
+                            NeedAll = organIsHajoZiarat ? false : true,
+                            SarfaslId = organIsHajoZiarat ? request.Id : null,
+                            ProvinceId = organIsHajoZiarat ? organ.ProvinceId : null,
+                            OrganId = organIsHajoZiarat ? organ.Id : null
+                        }
+                    }
                 },
             };
 
@@ -139,10 +167,6 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Sarfasl.UpdateSarfasl
                     accessFailedCount = result.users.FirstOrDefault().accessFailedCount,
                     lockoutEnd = result.users.FirstOrDefault().lockoutEnd,
                     id = result.users.FirstOrDefault().id,
-                    //name = res.users.FirstOrDefault()
-                    //family = "موذن",
-                    //father = "بابا",
-                    //nationalCode = res.users.FirstOrDefault().
                 };
 
                 var resultClaims = await sso.GetUserClaimsAsync(user.id);
@@ -210,8 +234,24 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Sarfasl.UpdateSarfasl
 
             SarfaslUpdateParameter updateParameter = new SarfaslUpdateParameter(request.Id, request.SubPeriodId, request.Title, request.OrganId, request.IsActive, request.SahmiehCount, userid, request.TypeRegistry, request.NotDispatchYears/*, request.KargroupId*/, request.IsFollowParent, request.IsKarevanMandetory);
 
+            if (organ.TypeOrganId == 3)//HajoZiarat
+            {
+                var organSarfasl = period.SubPeriods.Where(sp => sp.Id == request.SubPeriodId).Select(p => p.Sarfasls.Where(s => s.Id == request.Id).Select(s => s.OrganSarfasls.Where(os => os.OrganId == organ.Id && os.ProvinceId == organ.ProvinceId).FirstOrDefault()).FirstOrDefault()).FirstOrDefault();
+                var resUpdateOrganSarfasl = period.UpdateOrganSarfasl(new OrganSarfaslUpdateParameter(organSarfasl.Id, request.PeriodId, request.SubPeriodId, request.OrganId, request.SahmiehCount, userid, request.Id));
+                if (!resUpdateOrganSarfasl.IsSuccess)
+                {
+                    AddMessage(translator[resUpdateOrganSarfasl.FirstError.Message], nameof(resUpdateOrganSarfasl.FirstError));
+                    return Result(ApplicationServiceStatus.ValidationError);
+                }
+            }
 
-            period.updateSarfasl(updateParameter);
+            var resUpdateSarfasl = period.updateSarfasl(updateParameter);
+            if (!resUpdateSarfasl.IsSuccess)
+            {
+                AddMessage(translator[resUpdateSarfasl.FirstError.Message], nameof(resUpdateSarfasl.FirstError));
+                return Result(ApplicationServiceStatus.ValidationError);
+            }
+
             _logger.Information($"UpdateSarfaslCommand :  {period}  ");
 
             #region Commit

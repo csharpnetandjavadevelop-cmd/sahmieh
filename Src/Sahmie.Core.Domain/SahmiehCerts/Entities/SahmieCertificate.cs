@@ -35,6 +35,7 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Entities
         public bool IsDeleted { get; private set; }
         public long? SanadNumberFollower { get; private set; }
         public NationalCode? NationalCodeFollower { get; private set; }
+        public long InviteNo { get; private set; }
 
 
         public SahmieCertificate(SahmieCreateParameter parameters)
@@ -59,9 +60,25 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Entities
             IsDeleted = false;
             SanadNumberFollower = parameters.SanadNumberFollower;
             NationalCodeFollower = parameters.NationalCodeFollower is null ? null : NationalCode.FromString(parameters.NationalCodeFollower);
+            InviteNo = GenerateInviteNo();
         }
         private SahmieCertificate() { }
 
+        public static long GenerateInviteNo()
+        {
+            long baseNumber = long.Parse(DateTime.UtcNow.ToString("yyMMddHHmmssfff"));
+            if (baseNumber % 2 == 0)
+            {
+                baseNumber++;
+            }
+
+            string baseString = baseNumber.ToString();
+            if (baseString.Length > 7)
+            {
+                baseString = baseString.Substring(baseString.Length - 7);
+            }
+            return long.Parse(baseString);
+        }
         public static DomainBusinessResult<SahmieCertificate> Create(SahmieCreateParameter parameters)
         {
             DomainBusinessResult<SahmieCertificate> businessResult = new();
@@ -147,6 +164,16 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Entities
             CityDispatchId = parameters.CityDispatchId;
             Address = parameters.Address;
             KargroupId = parameters.KargroupId;
+        }
+
+        public void IsRegistered()
+        {
+            IsRegisteredInKarevan = true;
+        }
+
+        public void IsNotRegistered()
+        {
+            IsRegisteredInKarevan = false;
         }
 
         public void Delete()

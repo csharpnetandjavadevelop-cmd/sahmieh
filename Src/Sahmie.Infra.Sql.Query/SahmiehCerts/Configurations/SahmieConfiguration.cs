@@ -15,6 +15,8 @@ namespace Sahmie.Infra.Sql.Query.SahmiehCerts.Configurations
             builder.Property(c => c.BusinessId).IsRequired();
             builder.Property(c => c.CreatedByUserId).IsRequired(false).HasMaxLength(100);
             builder.Property(c => c.ModifiedByUserId).IsRequired(false).HasMaxLength(100);
+
+            builder.HasIndex(e => e.InviteNo, "PK_InviteNo").IsUnique();
         }
     }
 }

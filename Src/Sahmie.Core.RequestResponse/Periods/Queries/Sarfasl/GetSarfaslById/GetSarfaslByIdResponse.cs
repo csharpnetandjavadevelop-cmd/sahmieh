@@ -11,6 +11,9 @@ public class GetSarfaslByIdResponse
     public required long OrganId { get; set; }
     public required long PeriodId { get; set; }
     public required string PeriodTitle { get; set; }
+    public required long PeriodTypeId { get; set; }
+    public required string PeriodTypeTitle { get; set; }
+    public required int PeriodYear { get; set; }
     public required bool IsActive { get; set; }
     public required int SahmiehCount { get; set; }
     public required user ManagerUser { get; set; }

@@ -308,11 +308,14 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                           NotDispatchYears = s.NotDispatchYears,
                           OrganId = s.OrganId,
                           PeriodId = sp.PeriodId,
+                          PeriodTypeId = (int)p.Type,
+                          PeriodTypeTitle=p.Type.GetEnumDescription(),
                           PeriodTitle = p.Title,
+                          PeriodYear=p.Year,
                           SahmiehCount = s.SahmiehCount,
                           SubPeriodId = s.SubPeriodId,
                           TypeRegistry = s.TypeRegistry,
-                          TypeOrganTitle =  t.Title,
+                          TypeOrganTitle = t.Title,
                           TypeRegistryTitle = s.TypeRegistryString,
                           OrganTitle = o.Title,
                           IsFollowParent = s.IsFollowParent,
@@ -419,7 +422,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
         {
             var list = from s in _dbContext.Sarfasls
                        join o in _dbContext.Organs on s.OrganId equals o.Id
-                       join os in _dbContext.OrganSarfasls on new { s.OrganId, SarfaslId=s.Id } equals new { os.OrganId, os.SarfaslId }
+                       join os in _dbContext.OrganSarfasls on new { s.OrganId, SarfaslId = s.Id } equals new { os.OrganId, os.SarfaslId }
                        //join user in _dbContext.Users on s.ManagerUserId equals user.Id
                        where !s.IsDeleted && !o.IsDeleted && !os.IsDeleted
                            && (os.OrganId == query.OrganId)

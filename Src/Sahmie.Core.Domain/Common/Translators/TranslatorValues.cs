@@ -59,6 +59,7 @@
         public const string VALIDATION_ERROR_INVALID_BANK_SANAD_UMRAH = "سند اعلامی سهمیه ای نمی باشد و نمی توان آن را ابطال کرد";
         public const string VALIDATION_ERROR_NOT_Exist_NationalCodeANDSANADNUMBER = "کد ملی و شماره سند یافت نشد";
         public const string VALIDATION_ERROR_PERSON_IS_IN_PASSENGER_GROUP = "اطلاعات شما قابل ویرایش نمی باشد.ابندا از گروه خارج شوید و سپس افدام نمایید";
+        public const string VALIDATION_ERROR_PERSON_Has_Dispatched_In_Recent_Years = "زایر در سالهای گذشته مشرف شده است";
         public const string VALIDATION_ERROR_FollowNationalCodeNotFoundInSingleWindow = "کد ملی تبع در پنجره واحد یافت نشد.";
         public const string VALIDATION_ERROR_DueToRegistrationInCaravanNotPossibleToCancelQuota = "به علت ثبت نام در کاروان امکان ابطال سهمیه وجود ندارد";
         public const string VALIDATION_ERROR_DueToExistInKaravanNotPossibleToCancelQuota = "به علت گروه بندی ابطال سهمیه وجود ندارد";
@@ -74,6 +75,7 @@
         public const string VALIDATION_ERROR_NOT_Exist_NationalCodeANDSANADNUMBERFollower = "کد ملی و شماره سند تبع یافت نشد";
         public const string VALIDATION_ERROR_NOT_EMPTY_NationalCodeANDSANADNUMBERFollower = "کدملی و شماره سند تبع باید مقدار داشته باشد.";
         public const string VALIDATION_ERROR_NOT_Valid_FollowerStateSanadNumber = "فرد تبع در کاروان ثبت نام نکرده است.";
+        public const string VALIDATION_ERROR_Sahmie_NOT_Created_In_CompletionInfo = "اطلاعات سهمیه در سامانه پنجره واحد ثبت نگردید.";
 
 
         public const string KargroupId = "شناسه کاروان";

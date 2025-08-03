@@ -58,6 +58,7 @@
         public const string VALIDATION_ERROR_INVALID_BANK_SANAD_UMRAH = nameof(VALIDATION_ERROR_INVALID_BANK_SANAD_UMRAH);
         public const string VALIDATION_ERROR_NOT_Exist_NationalCodeANDSANADNUMBER = nameof(VALIDATION_ERROR_NOT_Exist_NationalCodeANDSANADNUMBER);
         public const string VALIDATION_ERROR_PERSON_IS_IN_PASSENGER_GROUP = nameof(VALIDATION_ERROR_PERSON_IS_IN_PASSENGER_GROUP);
+        public const string VALIDATION_ERROR_PERSON_Has_Dispatched_In_Recent_Years = nameof(VALIDATION_ERROR_PERSON_Has_Dispatched_In_Recent_Years);
         public const string VALIDATION_ERROR_FollowNationalCodeNotFoundInSingleWindow = nameof(VALIDATION_ERROR_FollowNationalCodeNotFoundInSingleWindow);
         public const string VALIDATION_ERROR_FollowSanadNotFoundInSingleWindow = nameof(VALIDATION_ERROR_FollowSanadNotFoundInSingleWindow);
         public const string VALIDATION_ERROR_DueToRegistrationInCaravanNotPossibleToCancelQuota = nameof(VALIDATION_ERROR_DueToRegistrationInCaravanNotPossibleToCancelQuota);
@@ -73,6 +74,7 @@
         public const string VALIDATION_ERROR_NOT_Exist_NationalCodeANDSANADNUMBERFollower = nameof(VALIDATION_ERROR_NOT_Exist_NationalCodeANDSANADNUMBERFollower);
         public const string VALIDATION_ERROR_NOT_EMPTY_NationalCodeANDSANADNUMBERFollower = nameof(VALIDATION_ERROR_NOT_EMPTY_NationalCodeANDSANADNUMBERFollower);
         public const string VALIDATION_ERROR_NOT_Valid_FollowerStateSanadNumber = nameof(VALIDATION_ERROR_NOT_Valid_FollowerStateSanadNumber);
+        public const string VALIDATION_ERROR_Sahmie_NOT_Created_In_CompletionInfo = nameof(VALIDATION_ERROR_Sahmie_NOT_Created_In_CompletionInfo);
 
         public const string KargroupId = nameof(KargroupId);
 

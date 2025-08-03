@@ -5,6 +5,7 @@ using Sahmie.Core.Domain.Common.DomainBusiness;
 using Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.CreateSahmie;
 using Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.DeleteSahmie;
 using Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.UpdateSahmie;
+using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetAllKarevanOmreh;
 using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmieBankStatus;
 using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmieById;
 using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmies;
@@ -175,10 +176,19 @@ namespace Sahmie.Endpoint.Api.Controllers
 
         #region GetSabteAhval
 
-        [RoleRequirement("Operator")]
+        [RoleRequirement("Operator, Admin")]
         [HttpGet("GetSabteAhval")]
         public async Task<IActionResult> GetSabteAhval([FromQuery] GetSabteAhvalQuery query)
            => await Query<GetSabteAhvalQuery, GetSabteAhvalResponse>(query);
+
+        #endregion
+        
+        #region GetAllKarevanOmreh
+
+        [RoleRequirement("Operator")]
+        [HttpGet("GetAllKarevanOmreh")]
+        public async Task<IActionResult> GetAllKarevanOmreh([FromQuery] GetAllKarevanOmrehQuery query)
+           => await Query<GetAllKarevanOmrehQuery, GetAllKarevanOmrehResponse>(query);
 
         #endregion
         #endregion

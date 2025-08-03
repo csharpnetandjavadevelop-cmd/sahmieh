@@ -638,6 +638,9 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                     b.Property<DateTime?>("DeletedDateTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<long>("EducationId")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("FatherName")
                         .IsRequired()
                         .HasMaxLength(500)
@@ -653,8 +656,14 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                     b.Property<bool>("IsRegisteredInKarevan")
                         .HasColumnType("bit");
 
+                    b.Property<long>("JobId")
+                        .HasColumnType("bigint");
+
                     b.Property<long?>("KargroupId")
                         .HasColumnType("bigint");
+
+                    b.Property<byte>("MaritalStatus")
+                        .HasColumnType("tinyint");
 
                     b.Property<string>("ModifiedByUserId")
                         .HasMaxLength(255)

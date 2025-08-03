@@ -1,5 +1,6 @@
 ﻿using Maad.Core.Domain.Toolkits.ValueObjects;
 using Maad.Infra.Data.MaadAttribute;
+using Sahmie.Core.Domain.Common.Enums.MaritalStatus;
 using Sahmie.Core.Domain.Common.ValueObjects.Addresses;
 using Sahmie.Core.Domain.Common.ValueObjects.PersonNames;
 using Sahmie.Core.Domain.Common.ValueObjects.Phones;
@@ -41,8 +42,11 @@ namespace Sahmie.Infra.Sql.Query.SahmiehCerts.Entities
         public DateTime? CreatedDateTime { get; set; }
         public string? ModifiedByUserId { get; set; }
         public DateTime? ModifiedDateTime { get; set; }
-        public bool IsDeleted { get;  set; }
+        public bool IsDeleted { get; set; }
         public long InviteNo { get; set; }
+        public long JobId { get; set; }
+        public long EducationId { get; set; }
+        public MaritalStatus MaritalStatus { get; set; }
 
     }
 }

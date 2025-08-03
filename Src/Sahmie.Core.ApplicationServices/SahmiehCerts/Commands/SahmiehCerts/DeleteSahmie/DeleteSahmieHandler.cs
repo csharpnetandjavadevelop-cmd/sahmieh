@@ -1,4 +1,5 @@
-﻿using Maad.Core.ApplicationServices.Commands;
+﻿using Grpc.Core;
+using Maad.Core.ApplicationServices.Commands;
 using Maad.Core.ApplicationServices.Common;
 using Maad.Utilities;
 using Maad.Utilities.Services.Localizations;
@@ -16,6 +17,8 @@ using Sahmie.Core.RequestResponse.Organs.Commands.Organs.UpdateOrgan;
 using Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.DeleteSahmie;
 using Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.UpdateSahmie;
 using Serilog;
+using SingleWindow.CompletionInfo.GrpcClientService.umrah.Interface;
+using SingleWindow.CompletionInfo.GrpcClientService.umrah.Repositry;
 
 namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.DeleteSahmie
 {
@@ -23,19 +26,21 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Del
     {
         #region DI & Ctor
         private static readonly ILogger _logger = Log.ForContext(typeof(DeleteSahmieHandler));
+        private readonly IUmrahCompletionInfoRepository _umrahCompletionInfoRepository;
         private readonly IPeriodQueryRepository _periodQueryRepository;
         private readonly ISahmieCommandRepository _commandRepository;
         private readonly ISahmieQueryRepository _queryRepository;
         private readonly IGetSahmieGraph _getSahmieGraph;
         private readonly ITranslator translator;
 
-        public DeleteSahmieHandler(MaadServices maadServices, IGetSahmieGraph getSahmieGraph, ISahmieCommandRepository commandRepository, ISahmieQueryRepository queryRepository, ITranslator translator, IPeriodQueryRepository periodQueryRepository) : base(maadServices)
+        public DeleteSahmieHandler(MaadServices maadServices, IGetSahmieGraph getSahmieGraph, ISahmieCommandRepository commandRepository, ISahmieQueryRepository queryRepository, ITranslator translator, IPeriodQueryRepository periodQueryRepository, IUmrahCompletionInfoRepository umrahCompletionInfoRepository) : base(maadServices)
         {
             _getSahmieGraph = getSahmieGraph;
             _commandRepository = commandRepository;
             _queryRepository = queryRepository;
             this.translator = translator;
             _periodQueryRepository = periodQueryRepository;
+            _umrahCompletionInfoRepository = umrahCompletionInfoRepository;
         }
 
         #endregion
@@ -68,6 +73,20 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Del
             if (sahmie.IsRegisteredInKarevan)
             {
                 AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_SahmieIsRegisteredInKarevan]);
+                return Result(ApplicationServiceStatus.ValidationError);
+            }
+
+            try
+            {
+                await _umrahCompletionInfoRepository.CancelSahmie(new SingelWindow.CompletionInfo.GrpcClientService.protos.CompletionInfoUmrah.CancelSahmieRequest()
+                {
+                    InviteNumber = sahmie.InviteNo,
+                    NationalCode = sahmie.NationalCode
+                });
+            }
+            catch (RpcException ex)
+            {
+                AddMessage(ex.Status.Detail);
                 return Result(ApplicationServiceStatus.ValidationError);
             }
 

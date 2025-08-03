@@ -1,6 +1,7 @@
 ﻿using Maad.Core.Domain.Entities;
 using Maad.Core.Domain.Toolkits.ValueObjects;
 using Sahmie.Core.Domain.Common.DomainBusiness;
+using Sahmie.Core.Domain.Common.Enums.MaritalStatus;
 using Sahmie.Core.Domain.Common.Enums.Sex;
 using Sahmie.Core.Domain.Common.Translators;
 using Sahmie.Core.Domain.Common.ValueObjects.Addresses;
@@ -36,6 +37,10 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Entities
         public long? SanadNumberFollower { get; private set; }
         public NationalCode? NationalCodeFollower { get; private set; }
         public long InviteNo { get; private set; }
+        public long JobId { get; private set; }
+        public long EducationId { get; private set; }
+        public MaritalStatus MaritalStatus { get; private set; }
+
 
 
         public SahmieCertificate(SahmieCreateParameter parameters)
@@ -61,6 +66,10 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Entities
             SanadNumberFollower = parameters.SanadNumberFollower;
             NationalCodeFollower = parameters.NationalCodeFollower is null ? null : NationalCode.FromString(parameters.NationalCodeFollower);
             InviteNo = GenerateInviteNo();
+            Sex = parameters.Sex;
+            JobId = parameters.JobId;
+            EducationId = parameters.EducationId;
+            MaritalStatus = parameters.MaritalStatus;
         }
         private SahmieCertificate() { }
 
@@ -164,6 +173,9 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Entities
             CityDispatchId = parameters.CityDispatchId;
             Address = parameters.Address;
             KargroupId = parameters.KargroupId;
+            JobId = parameters.JobId;
+            EducationId = parameters.EducationId;
+            MaritalStatus = parameters.MaritalStatus;
         }
 
         public void IsRegistered()

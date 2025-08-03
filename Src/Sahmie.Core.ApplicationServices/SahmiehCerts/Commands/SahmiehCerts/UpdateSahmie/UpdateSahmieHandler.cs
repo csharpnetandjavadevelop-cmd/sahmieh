@@ -115,7 +115,7 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Upd
                 return Result(ApplicationServiceStatus.ValidationError);
             }
 
-            SahmieUpdateParameter updateParameter = new SahmieUpdateParameter(request.CityBirthPlaceId, request.CityDispatchId, request.PostalCode, postalCodeResponse.Address, request.KargroupId);
+            SahmieUpdateParameter updateParameter = new SahmieUpdateParameter(request.CityBirthPlaceId, request.CityDispatchId, request.PostalCode, postalCodeResponse.Address, request.KargroupId, request.JobId, request.EducationId, request.MaritalStatus);
             //Validate validate = new Validate();
 
             sahmie.Update(updateParameter);

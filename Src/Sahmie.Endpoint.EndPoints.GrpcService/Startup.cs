@@ -18,6 +18,8 @@ using SingelWindow.CompletionInfo.GrpcClientService.protos.CompletionInfoUmrah;
 using SingelWindow.ExternalApiGrpcClientService.ExternalApi.BankMellat.Interface;
 using SingelWindow.ExternalApiGrpcClientService.ExternalApi.BankMellat.Repository;
 using SingelWindow.ExternalApiGrpcClientService.ExternalApi.Interface;
+using SingelWindow.ExternalApiGrpcClientService.ExternalApi.RegisterOmreh.Interface;
+using SingelWindow.ExternalApiGrpcClientService.ExternalApi.RegisterOmreh.Repository;
 using SingelWindow.ExternalApiGrpcClientService.ExternalApi.Repository;
 using SingelWindow.GrpcService.protos.ExternalApi;
 using SingleWindow.CompletionInfo.GrpcClientService.umrah.Interface;
@@ -121,6 +123,7 @@ namespace Sahmie.Endpoint.EndPoints.GrpcService
             services.AddScoped<IDispatchMelliRepositry, DispatchMelliRepositry>();
             services.AddScoped<IBankingserviserOmereMellatRepository, BankingserviserOmereMellatRepository>();
             services.AddScoped<IServiceExternalRepository, ServiceExternalRepository>();
+            services.AddScoped<IRegisterOmrehRepository, RegisterOmrehRepository>();
             services.AddGrpcClient<ExternalApiProtoService.ExternalApiProtoServiceClient>
                 (options =>
                 {

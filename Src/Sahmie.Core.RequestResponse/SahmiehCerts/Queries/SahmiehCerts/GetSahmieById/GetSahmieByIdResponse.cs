@@ -1,4 +1,5 @@
 ﻿using Maad.Core.Domain.Toolkits.ValueObjects;
+using Sahmie.Core.Domain.Common.Enums.MaritalStatus;
 using Sahmie.Core.Domain.Common.ValueObjects.Addresses;
 using Sahmie.Core.Domain.Common.ValueObjects.PersonNames;
 using Sahmie.Core.Domain.Common.ValueObjects.Phones;
@@ -31,4 +32,7 @@ public class GetSahmieByIdResponse
     public long? KargroupId { get; set; }
     public long? SanadNumberFollower { get; set; }
     public string? NationalCodeFollower { get; set; }
+    public long JobId { get; set; }
+    public long EducationId { get; set; }
+    public MaritalStatus MaritalStatus { get; set; }
 }

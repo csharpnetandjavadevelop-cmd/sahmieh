@@ -1,4 +1,5 @@
 ﻿using Maad.Core.ApplicationServices.Commands;
+using Sahmie.Core.Domain.Common.Enums.MaritalStatus;
 using Sahmie.Core.Domain.Common.Enums.Sex;
 using System.Text.Json.Serialization;
 
@@ -30,5 +31,8 @@ namespace Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.CreateS
         public long? KargroupId { get; set; }
         public long? SanadNumberFollower { get; set; }
         public string? NationalCodeFollower { get; set; }
+        public long JobId { get; set; }
+        public long EducationId { get; set; }
+        public MaritalStatus MaritalStatus { get; set; }
     }
 }

@@ -9,6 +9,7 @@ using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetAllKareva
 using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmieBankStatus;
 using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmieById;
 using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmies;
+using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmiesForExcel;
 using Sahmie.Core.RequestResponse.Users.Queries.Users.GetSabteAhval;
 using Sahmie.Endpoint.Api.Attributes;
 using Sahmie.Shared.Services;
@@ -129,26 +130,9 @@ namespace Sahmie.Endpoint.Api.Controllers
 
             }
 
-            return await Edit(new UpdateSahmieCommand()
-            {
-                Id = request.Id,
-                //Address = request.Address,
-                //BirthDate = request.BirthDate,
-                CityBirthPlaceId = request.CityBirthPlaceId,
-                CityDispatchId = request.CityDispatchId,
-                //FatherName = request.FatherName,
-                //FirstName = request.FirstName,
-                //LastName = request.LastName,
-                //Iban = request.Iban,
-                KargroupId = request.KargroupId,
-                //Mobile = request.Mobile,
-                //NationalCode = request.NationalCode,
-                OrganId = long.Parse(organId),
-                ProvinceId = long.Parse(provinceId),
-                PostalCode = request.PostalCode,
-                //SanadNumber = request.SanadNumber,
-                SarfaslId = request.SarfaslId
-            });
+            request.OrganId = long.Parse(organId);
+            request.ProvinceId = long.Parse(provinceId);
+            return await Edit(request);
         }
 
         [RoleRequirement("Operator")]
@@ -169,10 +153,15 @@ namespace Sahmie.Endpoint.Api.Controllers
         public async Task<IActionResult> GetSahmieBankStatus([FromQuery] GetSahmieBankStatusQuery query)
             => await Query<GetSahmieBankStatusQuery, DomainBusinessResult<GetSahmieBankStatusResponse>>(query);
 
-        [RoleRequirement("Operator")]
+        [RoleRequirement("Operator, Admin, Organ")]
         [HttpGet("GetSahmies")]
         public async Task<IActionResult> GetSahmies([FromQuery] GetSahmiesQuery query)
             => await Query<GetSahmiesQuery, DataResult<List<GetSahmiesResponse>>>(query);
+
+        [RoleRequirement("Admin, Organ")]
+        [HttpGet("GetSahmiesForExcel")]
+        public async Task<IActionResult> GetSahmiesForExcel([FromQuery] GetSahmiesForExcelQuery query)
+            => await Query<GetSahmiesForExcelQuery, DataResult<List<GetSahmiesForExcelResponse>>>(query);
 
         #region GetSabteAhval
 
@@ -182,13 +171,13 @@ namespace Sahmie.Endpoint.Api.Controllers
            => await Query<GetSabteAhvalQuery, GetSabteAhvalResponse>(query);
 
         #endregion
-        
+
         #region GetAllKarevanOmreh
 
         [RoleRequirement("Operator")]
         [HttpGet("GetAllKarevanOmreh")]
         public async Task<IActionResult> GetAllKarevanOmreh([FromQuery] GetAllKarevanOmrehQuery query)
-           => await Query<GetAllKarevanOmrehQuery, GetAllKarevanOmrehResponse>(query);
+           => await Query<GetAllKarevanOmrehQuery, List<GetAllKarevanValueLabel>>(query);
 
         #endregion
         #endregion

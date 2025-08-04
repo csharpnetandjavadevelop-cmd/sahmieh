@@ -37,5 +37,7 @@ public class SahmieUmrahGrpcMapConfig : Profile
 
         CreateMap<AddKarevanDetailGrpcRequest, AddKarevanDetailCommand>().ReverseMap();
         CreateMap<RemoveKarevanDetailGrpcRequest, RemoveKarevanDetailCommand>().ReverseMap();
+
+
     }
 }

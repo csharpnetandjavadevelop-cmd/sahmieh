@@ -4,6 +4,6 @@
     {
         WithSanad = 1,
         WithoutSanad = 2,
-        All = 3,
+        //All = 3,
     }
 }

@@ -16,6 +16,14 @@ namespace Sahmie.Infra.Sql.Query.Mapper
                 .ForMember(des => des.Label, map => map.MapFrom(vm => vm.KargroupName))
                 .ReverseMap();
 
+
+            CreateMap<GetGrpsGetAllKarevanByProvinceIdModel, GetAllKarevanValueLabel>()
+                .ForMember(dest => dest.Value, opt => opt.MapFrom(vm => vm.KargroupId))
+                .ForMember(dest => dest.Label, opt => opt.MapFrom(vm => vm.KargroupName)).ReverseMap();
+
+            CreateMap<GetGrpsGetAllKarevanByProvinceIdResponse, List<GetAllKarevanValueLabel>>()
+                .ConvertUsing((src, dest, context) =>
+                context.Mapper.Map<List<GetAllKarevanValueLabel>>(src.Items));
         }
     }
 }

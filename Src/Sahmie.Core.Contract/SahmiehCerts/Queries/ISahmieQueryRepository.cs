@@ -3,6 +3,7 @@ using Maad.Core.Domain.Data;
 using Sahmie.Core.RequestResponse.SahmiehCerts.DomainServices.GetSahmiesByNationalCode;
 using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmieById;
 using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmies;
+using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmiesForExcel;
 
 namespace Sahmie.Core.Contract.SahmiehCerts.Queries
 {
@@ -10,6 +11,7 @@ namespace Sahmie.Core.Contract.SahmiehCerts.Queries
     {
         Task<GetSahmieByIdResponse> GetSahmieByIdAsync(long id);
         Task<DataResult<List<GetSahmiesResponse>>> GetSahmiesAsync(GetSahmiesQuery request);
+        Task<DataResult<List<GetSahmiesForExcelResponse>>> GetSahmiesForExcelAsync(GetSahmiesForExcelQuery request);
         Task<GetSahmieByNationalCodeResponce> GetSahmiesByNationalCodeAsync(GetSahmieByNationalCodeQuery query);
     }
 }

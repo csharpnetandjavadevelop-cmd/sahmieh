@@ -17,7 +17,7 @@ using SingelWindow.ExternalApiGrpcClientService.ExternalApi.RegisterOmreh.Interf
 
 namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Queries.SahmiehCerts.GetAllKarevanOmreh;
 
-public class GetAllKarevanOmrehHandler : QueryHandler<GetAllKarevanOmrehQuery, GetAllKarevanOmrehResponse>
+public class GetAllKarevanOmrehHandler : QueryHandler<GetAllKarevanOmrehQuery, List<GetAllKarevanValueLabel>>
 {
     readonly IRegisterOmrehRepository _registerOmrehRepository;
     private readonly ISahmieQueryRepository _queryRepository;
@@ -37,11 +37,12 @@ public class GetAllKarevanOmrehHandler : QueryHandler<GetAllKarevanOmrehQuery, G
         _mapper = mapper;
     }
 
-    public override async Task<QueryResult<GetAllKarevanOmrehResponse>> Handle(GetAllKarevanOmrehQuery request)
+    public override async Task<QueryResult<List<GetAllKarevanValueLabel>>> Handle(GetAllKarevanOmrehQuery request)
     {
         QueryResult<GetAllKarevanOmrehResponse> result = new QueryResult<GetAllKarevanOmrehResponse>();
         var res = await _registerOmrehRepository.GetAllKarevanByProvinceIdAsync(new SingelWindow.GrpcService.protos.ExternalApi.GetGrpsGetAllKarevanByProvinceIdRequest() { ProvinceId = request.ProvinceId });
-
-        return Result(_mapper.Map<GetAllKarevanOmrehResponse>(res));
+         
+        return Result(_mapper.Map<List<GetAllKarevanValueLabel>>(res));
+        //return Result(_mapper.Map<GetAllKarevanOmrehResponse>(res));
     }
 }

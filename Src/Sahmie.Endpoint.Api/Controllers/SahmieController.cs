@@ -12,6 +12,7 @@ using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmies;
 using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmiesForExcel;
 using Sahmie.Core.RequestResponse.Users.Queries.Users.GetSabteAhval;
 using Sahmie.Endpoint.Api.Attributes;
+using Sahmie.Infra.Sql.Query.Provinces.Entities;
 using Sahmie.Shared.Services;
 using System.Security.Claims;
 
@@ -69,27 +70,38 @@ namespace Sahmie.Endpoint.Api.Controllers
 
             }
 
-            return await Create<CreateSahmieCommand, long>(new CreateSahmieCommand()
-            {
-                //Address = request.Address,
-                BirthDate = request.BirthDate,
-                CityBirthPlaceId = request.CityBirthPlaceId,
-                CityDispatchId = request.CityDispatchId,
-                FatherName = request.FatherName,
-                FirstName = request.FirstName,
-                LastName = request.LastName,
-                //Iban = request.Iban,
-                KargroupId = request.KargroupId,
-                MobileNumber = request.MobileNumber,
-                NationalCode = request.NationalCode,
-                OrganId = long.Parse(organId),
-                ProvinceId = long.Parse(provinceId),
-                PostalCode = request.PostalCode,
-                SanadNumber = request.SanadNumber,
-                SarfaslId = request.SarfaslId,
-                NationalCodeFollower = request.NationalCodeFollower,
-                SanadNumberFollower = request.SanadNumberFollower
-            });
+
+            request.OrganId = long.Parse(organId);
+            request.ProvinceId = long.Parse(provinceId);
+
+            return await Create<CreateSahmieCommand, long>(request);
+            //new CreateSahmieCommand()
+            //{
+            //    //Address = request.Address,
+
+            //    BirthDate = request.BirthDate,
+            //    CityBirthPlaceId = request.CityBirthPlaceId,
+            //    CityDispatchId = request.CityDispatchId,
+            //    FatherName = request.FatherName,
+            //    FirstName = request.FirstName,
+            //    LastName = request.LastName,
+            //    //Iban = request.Iban,
+            //    KargroupId = request.KargroupId,
+            //    MobileNumber = request.MobileNumber,
+            //    NationalCode = request.NationalCode,
+            //    OrganId = long.Parse(organId),
+            //    ProvinceId = long.Parse(provinceId),
+            //    PostalCode = request.PostalCode,
+            //    SanadNumber = request.SanadNumber,
+            //    SarfaslId = request.SarfaslId,
+            //    NationalCodeFollower = request.NationalCodeFollower,
+            //    SanadNumberFollower = request.SanadNumberFollower,
+            //    Sex = request.Sex,
+            //    MaritalStatus = request.MaritalStatus,
+            //    JobId = request.JobId,
+            //    EducationId = request.EducationId,
+            //    IdNumber = request.IdNumber,
+            //}
         }
 
         [RoleRequirement("Operator")]

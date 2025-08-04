@@ -3,8 +3,8 @@ using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using Sahmie.Core.Contract.SahmiehCerts.DomainServices.SahmieGrpcServices;
 using Sahmie.Core.RequestResponse.SahmiehCerts.DomainServices.GetSahmiesByNationalCode;
-using Sahmie.Core.RequestResponse.SahmiehCerts.DomainServices.IsNotRegisteredInKarevan;
-using Sahmie.Core.RequestResponse.SahmiehCerts.DomainServices.IsRegisteredInKarevan;
+using Sahmie.Core.RequestResponse.SahmiehCerts.DomainServices.RemoveKarevanDetail;
+using Sahmie.Core.RequestResponse.SahmiehCerts.DomainServices.AddKarevanDetail;
 using Sahmie.Endpoint.EndPoints.GrpcService.Protos;
 using Serilog;
 using System;
@@ -37,12 +37,12 @@ namespace Sahmie.Endpoint.EndPoints.GrpcService.Services
         #endregion Constreuctor & DI
 
         #region Commands
-        public override async Task<Empty> UpdateIsRegisteredInKarevan(UpdateIsRegisteredInKarevanGrpcRequest request, ServerCallContext context)
+        public override async Task<Empty> AddKarevanDetail(AddKarevanDetailGrpcRequest request, ServerCallContext context)
         {
             try
             {
-                var req = _mapper.Map<IsRegisteredInKarevanCommand>(request);
-                var SahmieInfo = await _sahmieCommandGrpcService.UpdateIsRegisteredInKarevan(req);
+                var req = _mapper.Map<AddKarevanDetailCommand>(request);
+                var SahmieInfo = await _sahmieCommandGrpcService.AddKarevanDetail(req);
                 if (SahmieInfo == null)
                 {
                     throw new RpcException(new Status(StatusCode.NotFound, $"اطلاعات سهمیه یافت نشد عمره یافت نشد"));
@@ -61,12 +61,12 @@ namespace Sahmie.Endpoint.EndPoints.GrpcService.Services
             }
         }
 
-       public override async Task<Empty> UpdateIsNotRegisteredInKarevan(UpdateIsNotRegisteredInKarevanGrpcRequest request, ServerCallContext context)
+       public override async Task<Empty> RemoveKarevanDetail(RemoveKarevanDetailGrpcRequest request, ServerCallContext context)
         {
             try
             {
-                var req = _mapper.Map<IsNotRegisteredInKarevanCommand>(request);
-                var SahmieInfo = await _sahmieCommandGrpcService.UpdateIsNotRegisteredInKarevan(req);
+                var req = _mapper.Map<RemoveKarevanDetailCommand>(request);
+                var SahmieInfo = await _sahmieCommandGrpcService.RemoveKarevanDetail(req);
                 if (SahmieInfo == null)
                 {
                     throw new RpcException(new Status(StatusCode.NotFound, $"اطلاعات سهمیه یافت نشد عمره یافت نشد"));

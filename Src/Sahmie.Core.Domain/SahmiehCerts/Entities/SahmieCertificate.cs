@@ -31,7 +31,8 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Entities
         public PostalCode PostalCode { get; private set; }
         //public string Iban { get; private set; }
         public string Address { get; private set; }
-        public bool IsRegisteredInKarevan { get; private set; }
+        //public bool IsRegisteredInKarevan { get; private set; }
+        public string KarevanDetail { get; set; } = string.Empty;
         public long? KargroupId { get; private set; }
         public bool IsDeleted { get; private set; }
         public long? SanadNumberFollower { get; private set; }
@@ -178,14 +179,16 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Entities
             MaritalStatus = parameters.MaritalStatus;
         }
 
-        public void IsRegistered()
+        public void AddKarevanDetail(string karevanDetail)
         {
-            IsRegisteredInKarevan = true;
+            //IsRegisteredInKarevan = true;
+            KarevanDetail = karevanDetail;
         }
 
-        public void IsNotRegistered()
+        public void RemoveKarevanDetail()
         {
-            IsRegisteredInKarevan = false;
+            //IsRegisteredInKarevan = false;
+            KarevanDetail = string.Empty;
         }
 
         public void Delete()

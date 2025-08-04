@@ -11,10 +11,10 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Sahmie.Core.RequestResponse.SahmiehCerts.DomainServices.IsRegisteredInKarevan
+namespace Sahmie.Core.RequestResponse.SahmiehCerts.DomainServices.RemoveKarevanDetail
 {
 
-    public class IsRegisteredInKarevanCommand : ICommand
+    public class RemoveKarevanDetailCommand : ICommand
     {
         public string NationalCode { get; set; }
         public long InviteNo { get; set; }

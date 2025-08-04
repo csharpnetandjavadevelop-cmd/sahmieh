@@ -44,6 +44,7 @@ namespace Sahmie.Infra.Sql.Command.SahmiehCerts.Configurations
 
             builder.HasIndex(e => e.InviteNo, "PK_InviteNo").IsUnique();
             builder.Property(p => p.InviteNo).HasColumnName("InviteNo").IsRequired();
+            builder.Property(p => p.KarevanDetail).HasColumnName("KarevanDetail").HasMaxLength(25);
         }
     }
 }

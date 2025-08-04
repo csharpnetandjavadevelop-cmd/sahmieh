@@ -8,8 +8,8 @@ import "google/protobuf/wrappers.proto";
 
 service SahmieUmrahProtoService {
   rpc GetSahmieByNationalCode(GetSahmieByNationalCodeGrpcRequest) returns (GetSahmieByNationalCodeGrpcResponse);
-  rpc UpdateIsRegisteredInKarevan(UpdateIsRegisteredInKarevanGrpcRequest) returns (google.protobuf.Empty);
-  rpc UpdateIsNotRegisteredInKarevan(UpdateIsNotRegisteredInKarevanGrpcRequest) returns (google.protobuf.Empty);
+  rpc AddKarevanDetail(AddKarevanDetailGrpcRequest) returns (google.protobuf.Empty);
+  rpc RemoveKarevanDetail(RemoveKarevanDetailGrpcRequest) returns (google.protobuf.Empty);
 }
 
 
@@ -40,18 +40,19 @@ message GetSahmieByNationalCodeGrpcResponse {
   string CityDispatchTitle = 19;
   string Postalcode = 20;
   string Address = 21;
-  bool IsRegisteredInKarevan = 22;
+  string KarevanDetail = 22;
   optional int64 Kargroupid = 23;
   optional int64 SanadNumberFollower = 24;
   optional string NationalCodeFollower = 25;
 }
 
 
-message UpdateIsRegisteredInKarevanGrpcRequest {
+message AddKarevanDetailGrpcRequest {
   string Nationalcode = 1;
   int64 InviteNo = 2;
+  string KarevanDetail = 3 ;
 }
-message UpdateIsNotRegisteredInKarevanGrpcRequest {
+message RemoveKarevanDetailGrpcRequest {
   string Nationalcode = 1;
   int64 InviteNo = 2;
 }

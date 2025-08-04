@@ -70,7 +70,8 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Del
 
             #endregion
 
-            if (sahmie.IsRegisteredInKarevan)
+            //if (sahmie.IsRegisteredInKarevan)
+            if (!string.IsNullOrEmpty(sahmie.KarevanDetail))
             {
                 AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_SahmieIsRegisteredInKarevan]);
                 return Result(ApplicationServiceStatus.ValidationError);

@@ -5,8 +5,8 @@ using Sahmie.Core.Domain.SahmiehCerts.Entities;
 using Sahmie.Core.RequestResponse.Periods.Commands.OrganSarfasl.CreateOrganSarfasl;
 using Sahmie.Core.RequestResponse.Periods.Commands.Sarfasl.CreateSarfasl;
 using Sahmie.Core.RequestResponse.SahmiehCerts.DomainServices.GetSahmiesByNationalCode;
-using Sahmie.Core.RequestResponse.SahmiehCerts.DomainServices.IsNotRegisteredInKarevan;
-using Sahmie.Core.RequestResponse.SahmiehCerts.DomainServices.IsRegisteredInKarevan;
+using Sahmie.Core.RequestResponse.SahmiehCerts.DomainServices.RemoveKarevanDetail;
+using Sahmie.Core.RequestResponse.SahmiehCerts.DomainServices.AddKarevanDetail;
 
 namespace Sahmie.Core.Contract.Periods.DomainServices.PeriodDomainService
 {

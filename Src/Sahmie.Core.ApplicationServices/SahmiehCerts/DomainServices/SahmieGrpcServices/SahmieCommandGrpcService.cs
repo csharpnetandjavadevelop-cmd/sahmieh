@@ -8,8 +8,8 @@ using Sahmie.Core.Contract.SahmiehCerts.Queries;
 using Sahmie.Core.Domain.Common.DomainBusiness;
 using Sahmie.Core.Domain.Common.Translators;
 using Sahmie.Core.RequestResponse.SahmiehCerts.DomainServices.GetSahmiesByNationalCode;
-using Sahmie.Core.RequestResponse.SahmiehCerts.DomainServices.IsNotRegisteredInKarevan;
-using Sahmie.Core.RequestResponse.SahmiehCerts.DomainServices.IsRegisteredInKarevan;
+using Sahmie.Core.RequestResponse.SahmiehCerts.DomainServices.RemoveKarevanDetail;
+using Sahmie.Core.RequestResponse.SahmiehCerts.DomainServices.AddKarevanDetail;
 using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmies;
 using SingelWindow.GrpcService.protos.ExternalApi;
 using System;
@@ -33,7 +33,7 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.DomainServices.SahmieGrpc
             _periodQueryRepository = periodQueryRepository;
         }
 
-        public async Task<DomainBusinessResult> UpdateIsRegisteredInKarevan(IsRegisteredInKarevanCommand command)
+        public async Task<DomainBusinessResult> AddKarevanDetail(AddKarevanDetailCommand command)
         {
             DomainBusinessResult res = new DomainBusinessResult();
             GetSahmieGraphInputModel getServiceGraphInputModel = new()
@@ -61,12 +61,12 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.DomainServices.SahmieGrpc
                 return res;
             }
 
-            sahmieGraph.IsRegistered();
+            sahmieGraph.AddKarevanDetail(command.KarevanDetail);
             _sahmieCommandRepository.Commit();
             return res;
         }
 
-        public async Task<DomainBusinessResult> UpdateIsNotRegisteredInKarevan(IsNotRegisteredInKarevanCommand command)
+        public async Task<DomainBusinessResult> RemoveKarevanDetail(RemoveKarevanDetailCommand command)
         {
             DomainBusinessResult res = new DomainBusinessResult();
             GetSahmieGraphInputModel getServiceGraphInputModel = new()
@@ -94,7 +94,7 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.DomainServices.SahmieGrpc
                 return res;
             }
 
-            sahmieGraph.IsNotRegistered();
+            sahmieGraph.RemoveKarevanDetail();
             _sahmieCommandRepository.Commit();
             return res;
         }

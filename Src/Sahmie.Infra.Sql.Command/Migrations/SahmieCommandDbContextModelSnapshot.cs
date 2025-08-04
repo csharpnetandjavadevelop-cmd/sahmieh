@@ -653,11 +653,14 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<bool>("IsRegisteredInKarevan")
-                        .HasColumnType("bit");
-
                     b.Property<long>("JobId")
                         .HasColumnType("bigint");
+
+                    b.Property<string>("KarevanDetail")
+                        .IsRequired()
+                        .HasMaxLength(25)
+                        .HasColumnType("nvarchar(25)")
+                        .HasColumnName("KarevanDetail");
 
                     b.Property<long?>("KargroupId")
                         .HasColumnType("bigint");

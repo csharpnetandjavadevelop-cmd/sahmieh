@@ -309,9 +309,9 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                           OrganId = s.OrganId,
                           PeriodId = sp.PeriodId,
                           PeriodTypeId = (int)p.Type,
-                          PeriodTypeTitle=p.Type.GetEnumDescription(),
+                          PeriodTypeTitle = p.Type.GetEnumDescription(),
                           PeriodTitle = p.Title,
-                          PeriodYear=p.Year,
+                          PeriodYear = p.Year,
                           SahmiehCount = s.SahmiehCount,
                           SubPeriodId = s.SubPeriodId,
                           TypeRegistry = s.TypeRegistry,
@@ -597,7 +597,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
             {
                 SarfaslId = g.Key,
                 Total = g.Count(),
-                RegisteredInKarevan = g.Count(s => s.IsRegisteredInKarevan)
+                RegisteredInKarevan = g.Where(s => s.KarevanDetail != "").Count()
             })
             .ToList()
             .ToDictionary(g => g.SarfaslId);
@@ -714,7 +714,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                                select new
                                {
                                    sahmieId = s.Id,
-                                   isRegisretedInkarevan = s.IsRegisteredInKarevan
+                                   isRegisretedInkarevan = s.KarevanDetail != ""
                                }).ToList();
             organSarfasl.SumSahmiehRegistered = listSahmies.Count();
             organSarfasl.SumRegisteredInKarevan = listSahmies.Where(s => s.isRegisretedInkarevan).Count();

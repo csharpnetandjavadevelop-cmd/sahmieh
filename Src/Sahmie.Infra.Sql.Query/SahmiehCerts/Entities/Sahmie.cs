@@ -34,7 +34,8 @@ namespace Sahmie.Infra.Sql.Query.SahmiehCerts.Entities
         public string PostalCode { get; set; }
         //public string Iban { get; set; }
         public string Address { get; set; }
-        public bool IsRegisteredInKarevan { get; set; }
+        //public bool IsRegisteredInKarevan { get; set; }
+        public string KarevanDetail { get; set; }
         public long? KargroupId { get; set; }
         public long? SanadNumberFollower { get; set; }
         public string? NationalCodeFollower { get; set; }

@@ -1,14 +1,14 @@
 ﻿using Maad.Core.Domain.Entities;
 using Maad.Core.Domain.Toolkits.ValueObjects;
 using Sahmie.Core.Domain.Common.DomainBusiness;
-using Sahmie.Core.Domain.Common.Enums.MaritalStatus;
-using Sahmie.Core.Domain.Common.Enums.Sex;
+using Sahmie.Core.Domain.Common.Enums.MaritalStatus; 
 using Sahmie.Core.Domain.Common.Translators;
 using Sahmie.Core.Domain.Common.ValueObjects.Addresses;
 using Sahmie.Core.Domain.Common.ValueObjects.PersonNames;
 using Sahmie.Core.Domain.Common.ValueObjects.Phones;
 using Sahmie.Core.Domain.Periods.Entities;
 using Sahmie.Core.Domain.SahmiehCerts.Parameters;
+using SingelWindow.CompletionInfo.GrpcClientService.protos.CompletionInfoUmrah;
 using System.Net;
 
 namespace Sahmie.Core.Domain.SahmiehCerts.Entities
@@ -41,6 +41,7 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Entities
         public long JobId { get; private set; }
         public long EducationId { get; private set; }
         public MaritalStatus MaritalStatus { get; private set; }
+        public Religion Religion { get; private set; }
 
 
 
@@ -71,6 +72,7 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Entities
             JobId = parameters.JobId;
             EducationId = parameters.EducationId;
             MaritalStatus = parameters.MaritalStatus;
+            Religion = parameters.Religion;
         }
         private SahmieCertificate() { }
 

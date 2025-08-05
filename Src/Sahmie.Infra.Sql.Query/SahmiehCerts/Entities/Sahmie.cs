@@ -5,8 +5,11 @@ using Sahmie.Core.Domain.Common.ValueObjects.Addresses;
 using Sahmie.Core.Domain.Common.ValueObjects.PersonNames;
 using Sahmie.Core.Domain.Common.ValueObjects.Phones;
 using Sahmie.Core.Domain.Organs.Entities;
+using Sahmie.Core.Domain.Periods.Enums;
+using SingelWindow.CompletionInfo.GrpcClientService.protos.CompletionInfoUmrah;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -47,7 +50,22 @@ namespace Sahmie.Infra.Sql.Query.SahmiehCerts.Entities
         public long InviteNo { get; set; }
         public long JobId { get; set; }
         public long EducationId { get; set; }
-        public MaritalStatus MaritalStatus { get; set; }
+        public byte MaritalStatus { get; set; }
+        public Religion Religion { get; set; }
+        [NotMapped]
+        public string ReligionString
+        {
+            get
+            {
+                return Religion switch
+                {
+                    Religion.Shia => "شیعه",
+                    Religion.Sunni => "سنی",
+                    _ => ""
+                };
+            }
+            set { }
+        }
 
     }
 }

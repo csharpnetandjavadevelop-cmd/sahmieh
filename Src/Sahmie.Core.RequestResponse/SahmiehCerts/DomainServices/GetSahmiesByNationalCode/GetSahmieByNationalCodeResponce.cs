@@ -29,6 +29,7 @@
         public long? KargroupId { get; set; }
         public long? SanadNumberFollower { get; set; }
         public string? NationalCodeFollower { get; set; }
+        public string Religion { get; set; }
     }
 
 }

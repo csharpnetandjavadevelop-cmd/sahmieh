@@ -26,5 +26,7 @@ namespace Sahmie.Core.Contract.SahmiehCerts.DomainServices.GetSahmieGraph
         //public string? Iban { get; set; }
         public string? Address { get; set; }
         public long? InviteNo { get; set; }
+        public long? PeriodType { get; set; }
+        public int? Year { get; set; }
     }
 }

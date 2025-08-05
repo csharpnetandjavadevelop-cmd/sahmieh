@@ -18,7 +18,7 @@ public class GetSahmieByIdResponse
     public string LastName { get; set; }
     public string FatherName { get; set; }
     public long? SanadNumber { get; set; }
-    public string Mobile { get; set; }
+    public string MobileNumber { get; set; }
     public DateTime BirthDate { get; set; }
     public string BirthDateShamsi { get; set; }
     public long ProvinceBirthPlaceId { get; set; }
@@ -36,4 +36,5 @@ public class GetSahmieByIdResponse
     public long JobId { get; set; }
     public long EducationId { get; set; }
     public MaritalStatus MaritalStatus { get; set; }
+    public string Religion { get; set; }
 }

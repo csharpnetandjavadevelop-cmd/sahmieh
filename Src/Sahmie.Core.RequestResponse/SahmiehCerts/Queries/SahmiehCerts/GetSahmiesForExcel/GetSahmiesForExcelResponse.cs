@@ -40,4 +40,5 @@ public class GetSahmiesForExcelResponse
     public string SahmieCreatePersianDate { get; set; }
     public string ProvinecTitle { get; set; }
     public string TypeRegister { get; set; } 
+    public string Religion { get; set; } 
 }

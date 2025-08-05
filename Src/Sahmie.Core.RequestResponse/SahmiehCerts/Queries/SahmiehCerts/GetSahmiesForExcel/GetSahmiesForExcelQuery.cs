@@ -8,5 +8,5 @@ public class GetSahmiesForExcelQuery : IQuery<DataResult<List<GetSahmiesForExcel
 {
     public long? SarfaslId { get; set; }
     public string? NationalCode { get; set; }
-    public int PeriodTypeId { get; set; }
+    public PeriodType PeriodTypeId { get; set; }
 }

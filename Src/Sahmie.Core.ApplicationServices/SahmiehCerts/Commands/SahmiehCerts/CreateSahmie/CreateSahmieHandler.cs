@@ -72,6 +72,13 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
 
             #region Prevent Inserting Duplicate Service
 
+            var sarfasl = await _periodQueryRepository.GetSarfaslByIdAsync(request.SarfaslId);
+            if (sarfasl is null)
+            {
+                AddMessage(_translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND], nameof(sarfasl));
+                return Result(0, ApplicationServiceStatus.ValidationError);
+            }
+
             //var organResultDup = await _queryRepository.GetSahmieByTitleAsync(request.Title);
 
             //if (organResultDup != null)
@@ -81,7 +88,7 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
             //}
 
             var duplicateNationalCode = await _getSahmieGraph.GetGraph(new GetSahmieGraphInputModel()
-            { NationalCode = request.NationalCode });
+            { NationalCode = request.NationalCode, PeriodType = sarfasl.PeriodTypeId, Year = sarfasl.PeriodYear });
             if (duplicateNationalCode.IsSuccess)
             {
                 AddMessage(_translator[TranslatorKeys.VALIDATION_ERROR_IS_DUPLICATED, TranslatorKeys.NationalCode]);
@@ -115,13 +122,6 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
             #endregion
 
             #region Check Is Valid For Create;
-
-            var sarfasl = await _periodQueryRepository.GetSarfaslByIdAsync(request.SarfaslId);
-            if (sarfasl is null)
-            {
-                AddMessage(_translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND], nameof(sarfasl));
-                return Result(0, ApplicationServiceStatus.ValidationError);
-            }
 
             if (sarfasl.NotDispatchYears > 0)
             {
@@ -204,7 +204,7 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
             {
                 if (request.KargroupId < 1000)
                 {
-                    AddMessage(_translator.GetString(TranslatorKeys.VALIDATION_ERROR_IS_REQUIRED, TranslatorKeys.KargroupId));
+                    AddMessage(_translator.GetString(TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.KargroupId));
                     return Result(0, ApplicationServiceStatus.ValidationError);
                 }
 
@@ -313,7 +313,8 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
                                                                               request.Sex,
                                                                               request.JobId,
                                                                               request.EducationId,
-                                                                              request.MaritalStatus);
+                                                                              request.MaritalStatus,
+                                                                              request.Religion);
 
             DomainBusinessResult<SahmieCertificate> res = SahmieCertificate.Create(createParameter);
 
@@ -334,24 +335,24 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
 
             try
             {
-                var createSahmieResult = await _umrahCompletionInfoRepository.CreateSahmie(new CreateSahmieRequest()
+                var reqeust = new CreateSahmieRequest()
                 {
                     InviteNumber = sahmie_.InviteNo,
                     CityDispatchId = sahmie_.CityDispatchId,
-                    FollowingNationalCode = sahmie_.NationalCodeFollower,
-                    FollowingSanadNumber = sahmie_.SanadNumberFollower,
+                    //FollowingNationalCode = sarfasl.IsFollowParent ? sahmie_.NationalCodeFollower : null,
+                    FollowingSanadNumber = sarfasl.IsFollowParent ? sahmie_.SanadNumberFollower : null,
                     KargroupId = sahmie_.KargroupId,
                     SahmieType = SingleWindow.CompletionInfo.GrpcClientService.Protos.sahmieh.SahmieType.Normal,
-                    FromDate = subperiod.FromDate.ToTimestamp(),
-                    ToDate = subperiod.ToDate.ToTimestamp(),
+                    FromDate = Timestamp.FromDateTime(DateTime.SpecifyKind(subperiod.FromDate, DateTimeKind.Utc)),
+                    ToDate = Timestamp.FromDateTime(DateTime.SpecifyKind(subperiod.ToDate, DateTimeKind.Utc)),
                     Sahmie = new CreateSahmieGrpcModel()
                     {
                         Address = sahmie_.Address,
-                        BirthDate = sahmie_.BirthDate.ToTimestamp(),
+                        BirthDate = Timestamp.FromDateTime(DateTime.SpecifyKind(sahmie_.BirthDate, DateTimeKind.Utc)),
                         CityBirthPlaceId = sahmie_.CityBirthPlaceId,
                         CityId = sahmie_.CityDispatchId,
                         DeathStatus = DeathStatus.Alive,
-                        EducationId = 0,
+                        EducationId = sahmie_.EducationId,
                         FatherName = sahmie_.FatherName,
                         FirstName = sahmie_.FullName.FirstName,
                         Lastname = sahmie_.FullName.LastName,
@@ -361,11 +362,18 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
                         MobileNo = sahmie_.Mobile.Value,
                         NationalCode = sahmie_.NationalCode,
                         PostalCode = sahmie_.PostalCode.Value,
-                        Religion = Religion.Shia,
+                        Religion = sahmie_.Religion,
                         SanadNumber = sahmie_.SanadNumber.Value,
                         Sex = (Sex)sahmie_.Sex
                     }
-                });
+                };
+                if (sarfasl.IsFollowParent)
+                {
+                    request.NationalCode = sahmie_.NationalCodeFollower;
+                }
+
+
+                var createSahmieResult = await _umrahCompletionInfoRepository.CreateSahmie(reqeust);
 
                 if (!createSahmieResult.Result)
                 {

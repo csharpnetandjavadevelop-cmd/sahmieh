@@ -685,6 +685,9 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                     b.Property<long>("PeriodId")
                         .HasColumnType("bigint");
 
+                    b.Property<int>("Religion")
+                        .HasColumnType("int");
+
                     b.Property<long?>("SanadNumber")
                         .HasColumnType("bigint");
 
@@ -694,8 +697,8 @@ namespace Sahmie.Infra.Sql.Command.Migrations
                     b.Property<long>("SarfaslId")
                         .HasColumnType("bigint");
 
-                    b.Property<byte>("Sex")
-                        .HasColumnType("tinyint");
+                    b.Property<int>("Sex")
+                        .HasColumnType("int");
 
                     b.Property<long>("SubPeriodId")
                         .HasColumnType("bigint");

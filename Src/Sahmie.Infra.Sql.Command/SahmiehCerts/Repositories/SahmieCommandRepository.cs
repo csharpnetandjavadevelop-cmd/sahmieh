@@ -24,7 +24,7 @@ namespace Sahmie.Infra.Sql.Command.SahmiehCerts.Repositories
         public async Task<SahmieCertificate?> GetGraph(GetSahmieGraphInputModel model)
         {
             var query = _dbContext.Sahmies
-                //.Where(s => !s.)
+                .Where(s => !s.IsDeleted)
                 .AsQueryable();
 
             if (model.Id.HasValue)

@@ -1,22 +1,7 @@
-AutoMapper.AutoMapperConfigurationException: 
-Unmapped members were found. Review the types and members below.
-Add a custom mapping expression, ignore, add a custom resolver, or modify the source/destination type
-For no matching constructor, add a no-arg ctor, add optional arguments, or map all of the constructor parameters
-==============================================================================================================================================================================================
-GetGrpsGetAllKarevanByProvinceIdModel -> GetAllKarevanValueLabel (Destination member list)
-SingelWindow.GrpcService.protos.ExternalApi.GetGrpsGetAllKarevanByProvinceIdModel -> Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetAllKarevanOmreh.GetAllKarevanValueLabel (Destination member list)
-
-Unmapped properties:
-Value
-Label
-
-   at Sahmie.Endpoint.Api.Startup.ConfigureServices(IServiceCollection services) in C:\Users\k.safi\Documents\workspace\Sahmie\Src\Sahmie.Endpoint.Api\Startup.cs:line 177
-   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
-   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
-   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
-   at Microsoft.AspNetCore.Hosting.ConfigureServicesBuilder.InvokeCore(Object instance, IServiceCollection services)
-   at Microsoft.AspNetCore.Hosting.GenericWebHostBuilder.UseStartup(Type startupType, HostBuilderContext context, IServiceCollection services, Object instance)
-   at Microsoft.AspNetCore.Hosting.GenericWebHostBuilder.<>c__DisplayClass7_0.<UseStartup>b__0(HostBuilderContext context, IServiceCollection services)
-   at Microsoft.Extensions.Hosting.HostBuilder.InitializeServiceProvider()
+Microsoft.Extensions.Hosting.HostAbortedException: The host was aborted.
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.ThrowHostAborted()
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.OnNext(KeyValuePair`2 value)
+   at System.Diagnostics.DiagnosticListener.Write(String name, Object value)
+   at Microsoft.Extensions.Hosting.HostBuilder.ResolveHost(IServiceProvider serviceProvider, DiagnosticListener diagnosticListener)
    at Microsoft.Extensions.Hosting.HostBuilder.Build()
    at Maad.EndPoints.Web.MaadProgram.Main(String[] args, Type startUp, String[] appSettingFiles)

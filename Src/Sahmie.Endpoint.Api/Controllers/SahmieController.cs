@@ -10,6 +10,7 @@ using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmieBan
 using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmieById;
 using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmies;
 using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmiesForExcel;
+using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.ReportSahmies;
 using Sahmie.Core.RequestResponse.Users.Queries.Users.GetSabteAhval;
 using Sahmie.Endpoint.Api.Attributes;
 using Sahmie.Infra.Sql.Query.Provinces.Entities;
@@ -75,33 +76,6 @@ namespace Sahmie.Endpoint.Api.Controllers
             request.ProvinceId = long.Parse(provinceId);
 
             return await Create<CreateSahmieCommand, long>(request);
-            //new CreateSahmieCommand()
-            //{
-            //    //Address = request.Address,
-
-            //    BirthDate = request.BirthDate,
-            //    CityBirthPlaceId = request.CityBirthPlaceId,
-            //    CityDispatchId = request.CityDispatchId,
-            //    FatherName = request.FatherName,
-            //    FirstName = request.FirstName,
-            //    LastName = request.LastName,
-            //    //Iban = request.Iban,
-            //    KargroupId = request.KargroupId,
-            //    MobileNumber = request.MobileNumber,
-            //    NationalCode = request.NationalCode,
-            //    OrganId = long.Parse(organId),
-            //    ProvinceId = long.Parse(provinceId),
-            //    PostalCode = request.PostalCode,
-            //    SanadNumber = request.SanadNumber,
-            //    SarfaslId = request.SarfaslId,
-            //    NationalCodeFollower = request.NationalCodeFollower,
-            //    SanadNumberFollower = request.SanadNumberFollower,
-            //    Sex = request.Sex,
-            //    MaritalStatus = request.MaritalStatus,
-            //    JobId = request.JobId,
-            //    EducationId = request.EducationId,
-            //    IdNumber = request.IdNumber,
-            //}
         }
 
         [RoleRequirement("Operator")]
@@ -165,10 +139,41 @@ namespace Sahmie.Endpoint.Api.Controllers
         public async Task<IActionResult> GetSahmieBankStatus([FromQuery] GetSahmieBankStatusQuery query)
             => await Query<GetSahmieBankStatusQuery, DomainBusinessResult<GetSahmieBankStatusResponse>>(query);
 
-        [RoleRequirement("Operator, Admin, Organ")]
+        [RoleRequirement("Operator")]
         [HttpGet("GetSahmies")]
         public async Task<IActionResult> GetSahmies([FromQuery] GetSahmiesQuery query)
-            => await Query<GetSahmiesQuery, DataResult<List<GetSahmiesResponse>>>(query);
+        {
+            var token = Request.Headers["Authorization"].ToString();
+            if (string.IsNullOrWhiteSpace(token))
+                return Unauthorized();
+
+            if (string.IsNullOrEmpty(Request.Headers["Authorization"]))
+                return Unauthorized();
+            ClaimsPrincipal principal = new ClaimsPrincipal();
+            var claims = TokenService.IsValidTokenExternal("JwtSettings", token, HttpContext, _configuration, out principal);
+            if (claims is null)
+            {
+
+                return Unauthorized();
+            }
+
+            string provinceId = "0";
+            try
+            {
+                provinceId = claims.Claims.Where(c => c.Type.ToLower() == "provinceidsahmie").First().Value;
+            }
+            catch (Exception)
+            {
+
+            }
+            query.ProvinceId = long.Parse(provinceId);
+            return await Query<GetSahmiesQuery, DataResult<List<GetSahmiesResponse>>>(query);
+        }
+
+        [RoleRequirement("Admin, Organ")]
+        [HttpGet("ReportSahmies")]
+        public async Task<IActionResult> ReportSahmies([FromQuery] ReportSahmiesQuery query) 
+            => await Query<ReportSahmiesQuery, DataResult<List<ReportSahmiesResponse>>>(query);
 
         [RoleRequirement("Admin, Organ")]
         [HttpGet("GetSahmiesForExcel")]

@@ -41,10 +41,12 @@ public class ExceptionQueryRepository : BaseQueryRepository<SahmieQueryDbContext
                 FirstName = q.FirstName,
                 LastName = q.LastName,
                 Father = q.FatherName,
-                Sex = (byte)q.Sex,
+                SexId = (byte)q.Sex,
+                Sex = q.SexString,
                 LetterNo = q.LetterNo,
                 Description = q.Description,
-                Type = (byte)q.Type,
+                TypeId = (byte)q.Type,
+                Type = q.TypeString,
                 Year = q.Year
             })
             .FirstOrDefaultAsync();
@@ -67,10 +69,12 @@ public class ExceptionQueryRepository : BaseQueryRepository<SahmieQueryDbContext
                        FirstName = q.FirstName,
                        LastName = q.LastName,
                        Father = q.FatherName,
-                       Sex = (byte)q.Sex,
+                       SexId = (byte)q.Sex,
+                       Sex = q.SexString,
                        LetterNo = q.LetterNo,
                        Description = q.Description,
-                       Type = (byte)q.Type,
+                       TypeId = (byte)q.Type,
+                       Type = q.TypeString,
                        Year = q.Year
                    };
 
@@ -96,10 +100,12 @@ public class ExceptionQueryRepository : BaseQueryRepository<SahmieQueryDbContext
                         FirstName = q.FirstName,
                         LastName = q.LastName,
                         Father = q.FatherName,
-                        Sex = (byte)q.Sex,
+                        SexId = (byte)q.Sex,
+                        Sex = q.SexString,
                         LetterNo = q.LetterNo,
                         Description = q.Description,
-                        Type = (byte)q.Type,
+                        TypeId = (byte)q.Type,
+                        Type = q.TypeString,
                         Year = q.Year
                     };
 

@@ -11,9 +11,11 @@ public class GetExceptionByIdResponse
     public required string FirstName { get; set; }
     public required string LastName { get; set; }
     public required string Father { get; set; }
-    public byte Sex { get; set; }
+    public byte SexId { get; set; }
+    public string Sex { get; set; }
     public long LetterNo { get; set; }
     public string Description { get; set; }
-    public byte Type { get; set; }
+    public byte TypeId { get; set; }
+    public string Type { get; set; }
     public long Year { get; set; }
 }

@@ -91,7 +91,9 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
             { NationalCode = request.NationalCode, PeriodType = sarfasl.PeriodTypeId, Year = sarfasl.PeriodYear });
             if (duplicateNationalCode.IsSuccess)
             {
-                AddMessage(_translator[TranslatorKeys.VALIDATION_ERROR_IS_DUPLICATED, TranslatorKeys.NationalCode]);
+                var sahmieDup = await _periodQueryRepository.GetOrganSarfaslByIdAsync(duplicateNationalCode.Result.OrganSarfaslId);
+
+                AddMessage(_translator[TranslatorKeys.VALIDATION_ERROR_Sahmie_Is_Duplicate, sahmieDup.ProvinceTitle]);
                 return Result(0, ApplicationServiceStatus.ValidationError);
             }
 

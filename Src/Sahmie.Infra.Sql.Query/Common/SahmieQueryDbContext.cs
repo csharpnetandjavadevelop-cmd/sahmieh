@@ -32,6 +32,7 @@ public class SahmieQueryDbContext : BaseQueryDbContext
     public DbSet<Country> Countries { get; set; }
     public DbSet<Province> Provinces { get; set; }
     public DbSet<City> Cities { get; set; }
+    public DbSet<Exceptions.Entities.Exception> Exceptions { get; set; }
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);

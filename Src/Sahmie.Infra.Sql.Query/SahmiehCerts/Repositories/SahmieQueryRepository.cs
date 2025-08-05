@@ -50,6 +50,7 @@ public class SahmieQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                              join o in _dbContext.Organs on sarf.OrganId equals o.Id
                              where (!s.IsDeleted && !p.IsDeleted && !sp.IsDeleted && !sarf.IsDeleted
                                      && (query.SarfaslId == null || s.SarfaslId == query.SarfaslId)
+                                     && (query.Id == null || s.Id == query.Id)
                                      && (string.IsNullOrEmpty(query.NationalCode) || s.NationalCode == query.NationalCode))
                                      && p.Type == (PeriodType)query.PeriodTypeId
                                      && pr.Id == query.ProvinceId

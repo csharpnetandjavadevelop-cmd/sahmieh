@@ -76,6 +76,7 @@
         public const string VALIDATION_ERROR_NOT_EMPTY_NationalCodeANDSANADNUMBERFollower = "کدملی و شماره سند تبع باید مقدار داشته باشد.";
         public const string VALIDATION_ERROR_NOT_Valid_FollowerStateSanadNumber = "فرد تبع در کاروان ثبت نام نکرده است.";
         public const string VALIDATION_ERROR_Sahmie_NOT_Created_In_CompletionInfo = "اطلاعات سهمیه در سامانه پنجره واحد ثبت نگردید.";
+        public const string VALIDATION_ERROR_Sahmie_Is_Duplicate = "این سهمیه قبلا در استان {0} صادر شده است.";
 
 
         public const string KargroupId = "شناسه کاروان";

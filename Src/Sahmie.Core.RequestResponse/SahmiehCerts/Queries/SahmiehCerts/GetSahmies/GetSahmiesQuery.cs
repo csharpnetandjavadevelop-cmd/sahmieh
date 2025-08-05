@@ -7,6 +7,7 @@ namespace Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmi
 
 public class GetSahmiesQuery : PageQuery<DataResult<List<GetSahmiesResponse>>>
 {
+    public long? Id { get; set; }
     public long ProvinceId { get; set; }
     public long? SarfaslId { get; set; }
     public string? NationalCode { get; set; }

@@ -47,6 +47,7 @@
         public const string VALIDATION_ERROR_OrganWithOrganTypeCannotBeDeletedOrUpdated = "ارگان با این نوع، قابل حذف و ویرایش نمیباشد.";
         public const string VALIDATION_ERROR_INVALID_STATE = "وضعیت {0} نا معتبر است.";
         public const string VALIDATION_ERROR_INVALID_ServiceData = "جواب سرویس  {0} نا معتبر است.";
+        public const string VALIDATION_ERROR_Sarfasl_Has_Organ = "به علت تخصیص سرفصل به استان امکان تعییر ارگان وجود ندارد.";
 
         #endregion Commom
 
@@ -77,6 +78,7 @@
         public const string VALIDATION_ERROR_NOT_Valid_FollowerStateSanadNumber = "فرد تبع در کاروان ثبت نام نکرده است.";
         public const string VALIDATION_ERROR_Sahmie_NOT_Created_In_CompletionInfo = "اطلاعات سهمیه در سامانه پنجره واحد ثبت نگردید.";
         public const string VALIDATION_ERROR_Sahmie_Is_Duplicate = "این سهمیه قبلا در استان {0} صادر شده است.";
+        public const string VALIDATION_ERROR_Sahmie_FOUND = "به علت وجود سهمیه مجاز به ویرایش نمیباشید.";
 
 
         public const string KargroupId = "شناسه کاروان";
@@ -112,7 +114,7 @@
         public const string OrganId = "شناسه ارگان";
         public const string OrganTitle = "عنوان ارگان";
         public const string OrganDescription = "توضیحات ارگان";
-        
+
         public const string OrganType = "نوع ارگان";
 
         public const string RoleTitle = "عنوان دسترسی";
@@ -126,7 +128,7 @@
         public const string Sahmie = " سهمیه ";
         public const string VALIDATION_ERROR_SahmieCountIsOver = " ظرفیت سهمیه تکمیل میباشد ";
         public const string VALIDATION_ERROR_SahmieCountSarfasl_IsOver = " ظرفیت سهمیه سرفصل تکمیل میباشد ";
-        
+
         public const string OrganSarfaslSahmiehCount = "تعداد سهمیه تخصیصی یافته به استان";
         public const string OrganSarfasl = "ارگان سرفصل";
         public const string SarfaslSahmiehCount = "تعداد سهمیه سرفصل";
@@ -153,7 +155,7 @@
         public const string SubPeriodDuration = "محدوده تاریخ زیر دوره";
         public const string VALIDATION_ERROR_Overlaps_WithAnotherSubPeriod = "در این بازه زمانی زیر دوره وجود دارد";
         public const string BonyadShahid = "بنیاد شهید";
-       
+
 
         #endregion Person
 

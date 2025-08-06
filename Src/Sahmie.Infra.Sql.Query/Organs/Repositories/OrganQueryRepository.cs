@@ -107,7 +107,8 @@ public class OrganQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, I
     public async Task<GetOrganByIdResponse> GetOrganByIdAsync(long id)
     {
         var Organ = from o in _dbContext.Organs
-                    join p in _dbContext.Provinces on o.ProvinceId equals p.Id
+                    join pr in _dbContext.Provinces on o.ProvinceId equals pr.Id into pro
+                    from p in pro.DefaultIfEmpty()
                     where o.IsDeleted == false && o.Id == id
                     select new GetOrganByIdResponse
                     {

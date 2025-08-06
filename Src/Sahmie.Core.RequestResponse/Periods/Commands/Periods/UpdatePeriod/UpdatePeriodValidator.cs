@@ -1,5 +1,7 @@
 ﻿using FluentValidation;
 using Maad.Utilities.Services.Localizations;
+using Sahmie.Core.Domain.Common.Translators;
+using Sahmie.Core.RequestResponse.Periods.Commands.SubPeriods.CreateSubPeriod;
 using System;
 using System.Collections.Generic;
 using System.Data.SqlTypes;
@@ -39,6 +41,9 @@ namespace Sahmie.Core.RequestResponse.Periods.Commands.Periods.UpdatePeriod
              .NotEmpty()
              .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdatePeriodCommand.Type)]);
 
+            RuleFor(q => q)
+              .Must(q => q.FromDate <= q.ToDate)
+              .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_VALID, nameof(UpdatePeriodCommand.ToDate)]);
         }
 
         private bool IsValidDate(DateTime date)

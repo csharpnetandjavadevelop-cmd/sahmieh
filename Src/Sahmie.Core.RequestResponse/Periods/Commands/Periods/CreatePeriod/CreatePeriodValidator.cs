@@ -1,6 +1,8 @@
 ﻿using FluentValidation;
 using Maad.Utilities.Services.Localizations;
 using Microsoft.IdentityModel.Tokens;
+using Sahmie.Core.Domain.Common.Translators;
+using Sahmie.Core.RequestResponse.Periods.Commands.Periods.UpdatePeriod;
 using System;
 using System.Collections.Generic;
 using System.Data.SqlTypes;
@@ -36,6 +38,9 @@ namespace Sahmie.Core.RequestResponse.Periods.Commands.Periods.CreatePeriod
              .IsInEnum()
              .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_VALID, nameof(CreatePeriodCommand.Type)]);
 
+            RuleFor(q => q)
+             .Must(q => q.FromDate <= q.ToDate)
+             .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_VALID, nameof(CreatePeriodCommand.ToDate)]);
         }
 
         private bool IsValidDate(DateTime date)

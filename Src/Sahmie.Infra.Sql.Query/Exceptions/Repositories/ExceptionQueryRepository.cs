@@ -61,6 +61,9 @@ public class ExceptionQueryRepository : BaseQueryRepository<SahmieQueryDbContext
     {
         var list = from q in _dbContext.Exceptions
                    where q.IsDeleted == false
+                    && (query.PeriodType == null || q.Type == query.PeriodType)
+                    && (query.Year == null || q.Year == query.Year)
+                    && (query.NationalCode == null || q.NationalCode == query.NationalCode)
                    select new GetExceptionsResponse()
                    {
                        Id = q.Id,

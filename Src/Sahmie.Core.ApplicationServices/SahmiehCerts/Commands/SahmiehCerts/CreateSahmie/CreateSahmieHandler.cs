@@ -24,6 +24,7 @@ using System.Text.RegularExpressions;
 using SingelWindow.ExternalApiGrpcClientService.ExternalApi.RegisterOmreh.Interface;
 using Google.Protobuf.WellKnownTypes;
 using Sahmie.Core.Contract.SahmiehCerts.DomainServices.GetSahmieGraph;
+using Sahmie.Core.Contract.Exceptions.Queries;
 
 namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.CreateSahmie
 {
@@ -31,6 +32,7 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
     {
         private static readonly ILogger _logger = Log.ForContext(typeof(CreateSahmieHandler));
         private readonly IPeriodQueryRepository _periodQueryRepository;
+        private readonly IExceptionQueryRepository _exceptionQueryRepository;
         private readonly ISahmieCommandRepository _commandRepository;
         private readonly ISahmieQueryRepository _queryRepository;
         private readonly IDispatchMelliRepositry _dispatchMelliRepositry;
@@ -52,7 +54,8 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
                                    IServiceExternalRepository serviceExternalRepository,
                                    IRegisterOmrehRepository registerOmrehRepository,
                                    IUmrahCompletionInfoRepository umrahCompletionInfoRepository,
-                                   IGetSahmieGraph getSahmieGraph) : base(maadServices)
+                                   IGetSahmieGraph getSahmieGraph,
+                                   IExceptionQueryRepository exceptionQueryRepository) : base(maadServices)
         {
             _commandRepository = commandRepository;
             _queryRepository = queryRepository;
@@ -64,6 +67,7 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
             _umrahCompletionInfoRepository = umrahCompletionInfoRepository;
             _registerOmrehRepository = registerOmrehRepository;
             _getSahmieGraph = getSahmieGraph;
+            _exceptionQueryRepository = exceptionQueryRepository;
         }
 
         public override async Task<CommandResult<long>> Handle(CreateSahmieCommand request)
@@ -143,7 +147,18 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
                 }
             }
 
-            if (sarfasl.IsFollowParent == true)
+
+            var exception = await _exceptionQueryRepository.GetExceptionsAsync(new RequestResponse.Exceptions.Queries.Exceptions.GetExceptions.GetExceptionsQuery()
+            {
+                PeriodType = (PeriodType)sarfasl.PeriodTypeId,
+                Year = sarfasl.PeriodYear,
+                NationalCode = request.NationalCode,
+            });
+
+
+            bool isException = exception != null && exception.Data.Count() > 0;
+
+            if (!isException && sarfasl.IsFollowParent == true)
             {
                 if (string.IsNullOrEmpty(request.NationalCodeFollower) || string.IsNullOrEmpty(request.SanadNumberFollower.ToString()))
                 {
@@ -202,7 +217,7 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
                     return Result(0, ApplicationServiceStatus.ValidationError);
                 }
             }
-            if (sarfasl.IsKarevanMandetory)
+            if (!isException && sarfasl.IsKarevanMandetory)
             {
                 if (request.KargroupId < 1000)
                 {

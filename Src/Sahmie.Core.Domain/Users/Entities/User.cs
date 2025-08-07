@@ -93,8 +93,12 @@ namespace Sahmie.Core.Domain.Users.Entities
 
         public void updateUserInRoles(long roleId)
         {
-            _roles.Clear();
-            var role = new UsersInRole(roleId, Id);
+            //_roles.Clear();
+            foreach (var usersInRole in Roles)
+            {
+                usersInRole.Delete();
+            }
+            var role = new UsersInRole(Id, roleId);
             _roles.Add(role);
         }
     }

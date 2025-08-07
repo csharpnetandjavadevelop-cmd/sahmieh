@@ -74,6 +74,21 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Sarfasl.UpdateSarfasl
 
             bool organIsHajoZiarat = organ.TypeOrganId == 3;
 
+            var organSarfasls = await _periodQueryRepository.GetOrganSarfaslsAsync(new RequestResponse.Periods.Queries.OrganSarfasl.GetOrganSarfasls.GetOrganSarfaslsQuery()
+            { SarfaslId = request.Id });
+
+            if (!organIsHajoZiarat && organSarfasls.Data.Count() > 0)
+            {
+                if (organSarfasls.Data.First().OrganId != request.OrganId)
+                {
+                    AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_Sarfasl_Has_Organ]);
+                    return Result(ApplicationServiceStatus.ValidationError);
+                }
+
+            }
+
+            
+
             #region Get Period Graph
             GetPeriodGraphInputModel getPeriodGraphInputModel = new()
             {
@@ -115,6 +130,12 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Sarfasl.UpdateSarfasl
                 return Result(ApplicationServiceStatus.ValidationError);
             }
 
+            var sarfasl = period.SubPeriods.First().Sarfasls.First();
+            if (organIsHajoZiarat && sarfasl.OrganId != request.OrganId && sahmies.Data.Count() > 0)
+            {
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_Sahmie_FOUND]);
+                return Result(ApplicationServiceStatus.ValidationError);
+            }
 
             var getUser_ssn = await _userQueryRepository.GetUsersAsync(new RequestResponse.Users.Queries.Users.GetUsers.GetUsersQuery() { NationalCode = request.ManagerUser.NationalCode });
             //ArgumentNullException.ThrowIfNull(user);

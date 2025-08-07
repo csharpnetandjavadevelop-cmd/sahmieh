@@ -47,6 +47,7 @@
         public const string VALIDATION_ERROR_ZaerHasSanad = nameof(VALIDATION_ERROR_ZaerHasSanad);
         public const string VALIDATION_ERROR_OrganWithOrganTypeCannotBeDeletedOrUpdated = nameof(VALIDATION_ERROR_ZaerHasSanad);
         public const string VALIDATION_ERROR_INVALID_ServiceData = nameof(VALIDATION_ERROR_INVALID_ServiceData);
+        public const string VALIDATION_ERROR_Sarfasl_Has_Organ = nameof(VALIDATION_ERROR_Sarfasl_Has_Organ);
         #endregion
 
         #region Person
@@ -76,6 +77,7 @@
         public const string VALIDATION_ERROR_NOT_Valid_FollowerStateSanadNumber = nameof(VALIDATION_ERROR_NOT_Valid_FollowerStateSanadNumber);
         public const string VALIDATION_ERROR_Sahmie_NOT_Created_In_CompletionInfo = nameof(VALIDATION_ERROR_Sahmie_NOT_Created_In_CompletionInfo);
         public const string VALIDATION_ERROR_Sahmie_Is_Duplicate = nameof(VALIDATION_ERROR_Sahmie_Is_Duplicate);
+        public const string VALIDATION_ERROR_Sahmie_FOUND = nameof(VALIDATION_ERROR_Sahmie_FOUND);
 
         public const string KargroupId = nameof(KargroupId);
 

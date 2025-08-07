@@ -41,10 +41,12 @@ public class ExceptionQueryRepository : BaseQueryRepository<SahmieQueryDbContext
                 FirstName = q.FirstName,
                 LastName = q.LastName,
                 Father = q.FatherName,
-                Sex = (byte)q.Sex,
+                SexId = (byte)q.Sex,
+                Sex = q.SexString,
                 LetterNo = q.LetterNo,
                 Description = q.Description,
-                Type = (byte)q.Type,
+                TypeId = (byte)q.Type,
+                Type = q.TypeString,
                 Year = q.Year
             })
             .FirstOrDefaultAsync();
@@ -59,6 +61,9 @@ public class ExceptionQueryRepository : BaseQueryRepository<SahmieQueryDbContext
     {
         var list = from q in _dbContext.Exceptions
                    where q.IsDeleted == false
+                    && (query.PeriodType == null || q.Type == query.PeriodType)
+                    && (query.Year == null || q.Year == query.Year)
+                    && (query.NationalCode == null || q.NationalCode == query.NationalCode)
                    select new GetExceptionsResponse()
                    {
                        Id = q.Id,
@@ -67,10 +72,12 @@ public class ExceptionQueryRepository : BaseQueryRepository<SahmieQueryDbContext
                        FirstName = q.FirstName,
                        LastName = q.LastName,
                        Father = q.FatherName,
-                       Sex = (byte)q.Sex,
+                       SexId = (byte)q.Sex,
+                       Sex = q.SexString,
                        LetterNo = q.LetterNo,
                        Description = q.Description,
-                       Type = (byte)q.Type,
+                       TypeId = (byte)q.Type,
+                       Type = q.TypeString,
                        Year = q.Year
                    };
 
@@ -96,10 +103,12 @@ public class ExceptionQueryRepository : BaseQueryRepository<SahmieQueryDbContext
                         FirstName = q.FirstName,
                         LastName = q.LastName,
                         Father = q.FatherName,
-                        Sex = (byte)q.Sex,
+                        SexId = (byte)q.Sex,
+                        Sex = q.SexString,
                         LetterNo = q.LetterNo,
                         Description = q.Description,
-                        Type = (byte)q.Type,
+                        TypeId = (byte)q.Type,
+                        Type = q.TypeString,
                         Year = q.Year
                     };
 

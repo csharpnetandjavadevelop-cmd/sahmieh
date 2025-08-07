@@ -21,7 +21,7 @@ namespace Sahmie.Infra.Sql.Command.Periods.Repositories
         public async Task<Period?> GetGraph(GetPeriodGraphInputModel model)
         {
             var query = _dbContext.Periods
-                //.Where(s => !s.)
+                .Where(s => !s.IsDeleted)
                 .AsQueryable();
 
             if (model.Id.HasValue)
@@ -46,7 +46,7 @@ namespace Sahmie.Infra.Sql.Command.Periods.Repositories
 
                     var needAllSubPeriods = subPeriodModel.NeedAll ?? false;
                     query = query.Include(s => s.SubPeriods.Where(c =>
-                        //!c.IsDeleted &&
+                        !c.IsDeleted &&
                         (needAllSubPeriods ||
                          (subPeriodModel.Id.HasValue && c.Id == subPeriodModel.Id) ||
                          (!string.IsNullOrWhiteSpace(subPeriodModel.Title) && c.Title == subPeriodModel.Title)
@@ -72,10 +72,10 @@ namespace Sahmie.Infra.Sql.Command.Periods.Repositories
                             var needAllSarfasls = sarfaslModel.NeedAll ?? false;
                             query = ((IIncludableQueryable<Period, IEnumerable<SubPeriod>>)query)
                                 .ThenInclude(c => c.Sarfasls.Where(a =>
-                                    //!a.IsDeleted &&
+                                    !a.IsDeleted &&
                                     (needAllSarfasls ||
                                      (sarfaslModel.Id.HasValue && a.Id == sarfaslModel.Id) ||
-                                     (!string.IsNullOrWhiteSpace(sarfaslModel.Title) && a.Title == sarfaslModel.Title)
+                                     (!string.IsNullOrWhiteSpace(sarfaslModel.Title) && a.Title.Value == sarfaslModel.Title)
                                      || a.OrganId == sarfaslModel.OrganId
                                      //|| a.KargroupId == sarfaslModel.KargroupId
                                      || a.ManagerUserId == sarfaslModel.ManagerUserId
@@ -98,17 +98,17 @@ namespace Sahmie.Infra.Sql.Command.Periods.Repositories
 
                             if (hasOrganSarfaslFilters)
                             {
-                                var needAllOrganSarfasl = organSarfaslModel.NeedAll ?? false; 
+                                var needAllOrganSarfasl = organSarfaslModel.NeedAll ?? false;
                                 query = ((IIncludableQueryable<Period, IEnumerable<Sarfasl>>)query)
                                     .ThenInclude(c => c.OrganSarfasls.Where(a =>
-                                        //!a.IsDeleted &&
+                                        !a.IsDeleted &&
                                         (needAllOrganSarfasl ||
                                          (organSarfaslModel.Id.HasValue && a.Id == organSarfaslModel.Id)
                                          || (organSarfaslModel.BusinessId != null && a.BusinessId == organSarfaslModel.BusinessId)
                                          || a.OrganId == organSarfaslModel.OrganId
                                          || a.ProvinceId == organSarfaslModel.ProvinceId
                                          || a.ManagerUserId == organSarfaslModel.ManagerUserId
-                                         || a.SarfaslId == organSarfaslModel.SarfaslId 
+                                         || a.SarfaslId == organSarfaslModel.SarfaslId
                                          )))
                                     ;
                             }

@@ -145,18 +145,27 @@
         public const string PeriodTitle = "نام دوره";
         public const string PeriodDescription = "توضیحات دوره";
         public const string PeriodDuration = "محدوده تاریخ  دوره";
+        public const string PeriodType = "عملیات دوره";
 
         public const string SubPeriod = "زیر دوره";
         public const string SubPeriodId = "شناسه زیردوره";
-        public const string SubPeriodFromDate = "تاریخ زیر شروع دوره";
-        public const string SubPeriodToDate = "تاریخ زیر پایان دوره";
+        public const string SubPeriodFromDate = "تاریخ شروع زیر دوره";
+        public const string SubPeriodToDate = "تاریخ پایان زیر دوره";
         public const string SubPeriodTitle = "نام زیر دوره";
         public const string SubPeriodDescription = "توضیحات زیر دوره";
         public const string SubPeriodDuration = "محدوده تاریخ زیر دوره";
         public const string VALIDATION_ERROR_Overlaps_WithAnotherSubPeriod = "در این بازه زمانی زیر دوره وجود دارد";
         public const string BonyadShahid = "بنیاد شهید";
 
-
+        public const string IsFollowParent = "به تبع";
+        public const string TypeRegistry = "نوع سهمیه";
+        public const string IsActive = "فعال";
+        public const string SahmiehCount = "تعداد سهمیه";
+        public const string ManagerUserId = "شناسه کاربر";
+        public const string ManagerUserFirstName = "نام کاربر";
+        public const string ManagerUserLastName = "نام خانوادگی کاربر";
+        public const string ManagerUserNationalCode = "کدملی کاربر";
+        public const string ManagerUserMobileNo = "موبایل کاربر";
         #endregion Person
 
         #endregion ValidationMessage

@@ -17,33 +17,33 @@ namespace Sahmie.Core.RequestResponse.Periods.Commands.Periods.UpdatePeriod
         {
             RuleFor(q => q.Id)
              .NotEmpty()
-             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdatePeriodCommand.Id)])
+             .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdatePeriodCommand.Id)])
              .GreaterThan(0)
-             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdatePeriodCommand.Id)]);
+             .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdatePeriodCommand.Id)]);
 
             RuleFor(q => q.FromDate)
             .NotEmpty()
-            .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdatePeriodCommand.FromDate)])
+            .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, TranslatorKeys.PeriodFromDate])
             .Must(IsValidDate)
-            .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_VALID, nameof(UpdatePeriodCommand.FromDate)]);
+            .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.PeriodFromDate]);
 
             RuleFor(q => q.Title)
              .NotEmpty()
-             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdatePeriodCommand.Title)]);
+             .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, TranslatorKeys.PeriodTitle]);
 
             RuleFor(q => q.ToDate)
              .NotEmpty()
-             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdatePeriodCommand.ToDate)])
+             .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, TranslatorKeys.PeriodToDate])
              .Must(IsValidDate)
-             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_VALID, nameof(UpdatePeriodCommand.ToDate)]);
+             .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.PeriodToDate]);
 
             RuleFor(q => q.Type)
              .NotEmpty()
-             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(UpdatePeriodCommand.Type)]);
+             .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, TranslatorKeys.PeriodType]);
 
             RuleFor(q => q)
               .Must(q => q.FromDate <= q.ToDate)
-              .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_VALID, nameof(UpdatePeriodCommand.ToDate)]);
+              .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_VALID, TranslatorKeys.PeriodToDate]);
         }
 
         private bool IsValidDate(DateTime date)

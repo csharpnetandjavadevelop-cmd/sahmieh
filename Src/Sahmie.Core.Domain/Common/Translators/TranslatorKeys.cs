@@ -142,6 +142,7 @@
         public const string PeriodTitle = nameof(PeriodTitle);
         public const string PeriodDescription = nameof(PeriodDescription);
         public const string PeriodDuration = nameof(PeriodDuration);
+        public const string PeriodType = nameof(PeriodType);
 
         public const string SubPeriod = nameof(SubPeriod);
         public const string SubPeriodId = nameof(SubPeriodId);
@@ -156,6 +157,15 @@
         public const string Sarfasl = nameof(Sarfasl);
         public const string BonyadShahid = nameof(BonyadShahid);
 
+        public const string IsFollowParent = nameof(IsFollowParent);
+        public const string TypeRegistry = nameof(TypeRegistry);
+        public const string IsActive = nameof(IsActive);
+        public const string SahmiehCount = nameof(SahmiehCount);
+        public const string ManagerUserId = nameof(ManagerUserId);
+        public const string ManagerUserFirstName = nameof(ManagerUserFirstName);
+        public const string ManagerUserLastName = nameof(ManagerUserLastName);
+        public const string ManagerUserNationalCode = nameof(ManagerUserNationalCode);
+        public const string ManagerUserMobileNo = nameof(ManagerUserMobileNo);
 
 
         #endregion

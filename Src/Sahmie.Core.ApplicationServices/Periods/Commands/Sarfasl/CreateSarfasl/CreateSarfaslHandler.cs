@@ -114,13 +114,13 @@ IPeriodQueryRepository periodQueryRepository) : base(maadServices)
                 return Result(0, ApplicationServiceStatus.ValidationError);
             }
 
-            var sarfaslTitleDup = await _periodQueryRepository.GetSarfaslsAsync(new RequestResponse.Periods.Queries.Sarfasl.GetSarfasls.GetSarfaslsQuery()
-            { Title = request.Title });
-            if (sarfaslTitleDup != null && sarfaslTitleDup.Data.Any())
-            {
-                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_IS_DUPLICATED, TranslatorKeys.SarfaslTitle]);
-                return Result(0, ApplicationServiceStatus.ValidationError);
-            }
+            //var sarfaslTitleDup = await _periodQueryRepository.GetSarfaslsAsync(new RequestResponse.Periods.Queries.Sarfasl.GetSarfasls.GetSarfaslsQuery()
+            //{ Title = request.Title });
+            //if (sarfaslTitleDup != null && sarfaslTitleDup.Data.Any())
+            //{
+            //    AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_IS_DUPLICATED, TranslatorKeys.SarfaslTitle]);
+            //    return Result(0, ApplicationServiceStatus.ValidationError);
+            //}
 
             var getUser_ssn = await _userQueryRepository.GetUsersAsync(new RequestResponse.Users.Queries.Users.GetUsers.GetUsersQuery()
             { NationalCode = request.ManagerUser.NationalCode });
@@ -307,7 +307,7 @@ IPeriodQueryRepository periodQueryRepository) : base(maadServices)
 
             var organ_ = _organQueryRepository.GetOrganByIdAsync(request.OrganId).Result;
             var sarfasl_ = await _periodQueryRepository.GetSarfaslByIdAsync(sarfasl.Id);
-            if (organ_.TypeOrganId == 3)//HajoZiarat
+            if (organ_.TypeOrganId == 1)//HajoZiarat
             {
                 var resOrganSarfasl = await periodDomainService.CreateOrganSarFasl(new RequestResponse.Periods.Commands.OrganSarfasl.CreateOrganSarfasl.CreateOrganSarfaslCommand()
                 {

@@ -184,12 +184,12 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
                     return Result(0, ApplicationServiceStatus.ValidationError);
                 }
 
-                List<StateSanadUmrah> stateValid = [StateSanadUmrah.Paid, StateSanadUmrah.Reserved];
-                if (stateValid.Any(a => a != completion.UmrahSanaddetail.StateSanad))
-                {
-                    AddMessage(_translator[TranslatorKeys.VALIDATION_ERROR_NOT_Valid_FollowerStateSanadNumber]);
-                    return Result(0, ApplicationServiceStatus.ValidationError);
-                }
+                //List<StateSanadUmrah> stateValid = [StateSanadUmrah.Paid, StateSanadUmrah.Reserved];
+                //if (stateValid.Any(a => a != completion.UmrahSanaddetail.StateSanad))
+                //{
+                //    AddMessage(_translator[TranslatorKeys.VALIDATION_ERROR_NOT_Valid_FollowerStateSanadNumber]);
+                //    return Result(0, ApplicationServiceStatus.ValidationError);
+                //}
 
             }
             #region BonyadShahid service

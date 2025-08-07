@@ -108,11 +108,11 @@ IPeriodQueryRepository periodQueryRepository) : base(maadServices)
                 return Result(0, ApplicationServiceStatus.ValidationError);
             }
 
-            if (period.SubPeriods.First().Sarfasls.Any())
-            {
-                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_IS_DUPLICATED, TranslatorKeys.Sarfasl]);
-                return Result(0, ApplicationServiceStatus.ValidationError);
-            }
+            //if (period.SubPeriods.First().Sarfasls.Any())
+            //{
+            //    AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_IS_DUPLICATED, TranslatorKeys.Sarfasl]);
+            //    return Result(0, ApplicationServiceStatus.ValidationError);
+            //}
 
             //var sarfaslTitleDup = await _periodQueryRepository.GetSarfaslsAsync(new RequestResponse.Periods.Queries.Sarfasl.GetSarfasls.GetSarfaslsQuery()
             //{ Title = request.Title });

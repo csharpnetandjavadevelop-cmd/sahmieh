@@ -249,7 +249,7 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
                 return Result(0, ApplicationServiceStatus.ValidationError);
             }
 
-            var PrvOrgansarfasl = organSarfasl.Data.SingleOrDefault(s => s.OrganId == request.OrganId && s.ProvinceId == request.ProvinceId);
+            var PrvOrgansarfasl = organSarfasl.Data.SingleOrDefault(s => s.OrganId == request.OrganId && s.ProvinceId == request.ProvinceId && s.SarfaslId == sarfasl.Id);
 
             if (PrvOrgansarfasl is null)
             {
@@ -356,9 +356,9 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
                 {
                     InviteNumber = sahmie_.InviteNo,
                     CityDispatchId = sahmie_.CityDispatchId,
-                    //FollowingNationalCode = sarfasl.IsFollowParent ? sahmie_.NationalCodeFollower : null,
+                    FollowingNationalCode = sarfasl.IsFollowParent ? sahmie_.NationalCodeFollower : null,
                     FollowingSanadNumber = sarfasl.IsFollowParent ? sahmie_.SanadNumberFollower : null,
-                    KargroupId = sahmie_.KargroupId,
+                    KargroupId = sahmie_.KargroupId.HasValue ? sahmie_.KargroupId : 0,
                     SahmieType = SingleWindow.CompletionInfo.GrpcClientService.Protos.sahmieh.SahmieType.Normal,
                     FromDate = Timestamp.FromDateTime(DateTime.SpecifyKind(subperiod.FromDate, DateTimeKind.Utc)),
                     ToDate = Timestamp.FromDateTime(DateTime.SpecifyKind(subperiod.ToDate, DateTimeKind.Utc)),
@@ -380,15 +380,10 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
                         NationalCode = sahmie_.NationalCode,
                         PostalCode = sahmie_.PostalCode.Value,
                         Religion = sahmie_.Religion,
-                        SanadNumber = sahmie_.SanadNumber.Value,
+                        SanadNumber = sahmie_.SanadNumber.HasValue ? sahmie_.SanadNumber.Value : null,
                         Sex = (Sex)sahmie_.Sex
                     }
                 };
-                if (sarfasl.IsFollowParent)
-                {
-                    request.NationalCode = sahmie_.NationalCodeFollower;
-                }
-
 
                 var createSahmieResult = await _umrahCompletionInfoRepository.CreateSahmie(reqeust);
 
@@ -401,7 +396,7 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
             }
             catch (RpcException ex)
             {
-                AddMessage(ex.Status.Detail);
+                AddMessage(_translator.GetString(ex.Status.Detail));
                 return Result(0, ApplicationServiceStatus.ValidationError);
             }
 

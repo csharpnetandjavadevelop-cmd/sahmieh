@@ -78,6 +78,7 @@
         public const string VALIDATION_ERROR_Sahmie_NOT_Created_In_CompletionInfo = nameof(VALIDATION_ERROR_Sahmie_NOT_Created_In_CompletionInfo);
         public const string VALIDATION_ERROR_Sahmie_Is_Duplicate = nameof(VALIDATION_ERROR_Sahmie_Is_Duplicate);
         public const string VALIDATION_ERROR_Sahmie_FOUND = nameof(VALIDATION_ERROR_Sahmie_FOUND);
+        public const string VALIDATION_ERROR_FORUPDATE_ISNotActive = nameof(VALIDATION_ERROR_FORUPDATE_ISNotActive);
 
         public const string KargroupId = nameof(KargroupId);
 

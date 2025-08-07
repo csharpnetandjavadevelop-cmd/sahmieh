@@ -48,6 +48,7 @@
         public const string VALIDATION_ERROR_INVALID_STATE = "وضعیت {0} نا معتبر است.";
         public const string VALIDATION_ERROR_INVALID_ServiceData = "جواب سرویس  {0} نا معتبر است.";
         public const string VALIDATION_ERROR_Sarfasl_Has_Organ = "به علت تخصیص سرفصل به استان امکان تعییر ارگان وجود ندارد.";
+        public const string VALIDATION_ERROR_FORUPDATE_ISNotActive = "سامانه در حال بروزرسانی نسخه جدید میباشد، لطفا تا 15 دقیقه دیگر مراجعه نفرمائید.";
 
         #endregion Commom
 

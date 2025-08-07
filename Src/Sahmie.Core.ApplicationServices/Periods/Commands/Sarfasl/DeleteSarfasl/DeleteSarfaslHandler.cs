@@ -93,12 +93,6 @@ public class DeleteSarfaslHandler : CommandHandler<DeleteSarfaslCommand>
             AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.Sarfasl]);
             return Result(ApplicationServiceStatus.ValidationError);
         }
-        if (sarfasl.OrganSarfasls.Count() > 0)
-        {
-            AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_CANNOTDELETE_ENTITYFOUND, nameof(sarfasl), nameof(sarfasl.OrganSarfasls)]);
-            return Result(ApplicationServiceStatus.ValidationError);
-        }
-
 
         var organ = _organQueryRepository.GetOrganByIdAsync(sarfasl.OrganId).Result;
 
@@ -116,8 +110,16 @@ public class DeleteSarfaslHandler : CommandHandler<DeleteSarfaslCommand>
                 }
             }
         }
+        else
+        {
+            if (sarfasl.OrganSarfasls.Count() > 0)
+            {
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_CANNOTDELETE_ENTITYFOUND, nameof(sarfasl), nameof(sarfasl.OrganSarfasls)]);
+                return Result(ApplicationServiceStatus.ValidationError);
+            }
+        }
 
-        sarfasl.Delete();
+            sarfasl.Delete();
         #endregion
         _logger.Information("DeleteSarfaslCommand :   {@response}  ", period);
 

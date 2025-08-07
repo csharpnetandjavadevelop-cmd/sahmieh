@@ -67,7 +67,7 @@ public class DeletePeriodHandler : CommandHandler<DeletePeriodCommand>
 
         if (period.SubPeriods.Count() > 0)
         {
-            AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_CANNOTDELETE_ENTITYFOUND, nameof(Period), nameof(period.SubPeriods)]);
+            AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_CANNOTDELETE_ENTITYFOUND, nameof(Period), TranslatorKeys.SubPeriod]);
             return Result(ApplicationServiceStatus.ValidationError);
         }
 

@@ -44,6 +44,7 @@ message GetSahmieByNationalCodeGrpcResponse {
   optional int64 Kargroupid = 23;
   optional int64 SanadNumberFollower = 24;
   optional string NationalCodeFollower = 25;
+  optional  string Religion = 26;
 }
 
 

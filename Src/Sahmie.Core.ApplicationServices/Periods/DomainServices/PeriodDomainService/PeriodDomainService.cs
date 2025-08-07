@@ -170,7 +170,7 @@ namespace Sahmie.Core.ApplicationServices.Periods.DomainServices.PeriodDomainSer
 
                 var organ = _organQueryRepository.GetOrganByIdAsync(command.OrganId).Result;
 
-                if (organ.TypeOrganId == 3)//HajoZiarat
+                if (organ.TypeOrganId == 1)//HajoZiarat
                 {
                     resUser.Result.AssignRole(3);//RoleOperator
                 }

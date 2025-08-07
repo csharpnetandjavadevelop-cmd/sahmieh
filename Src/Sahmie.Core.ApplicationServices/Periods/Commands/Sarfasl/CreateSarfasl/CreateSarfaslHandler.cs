@@ -145,7 +145,7 @@ IPeriodQueryRepository periodQueryRepository) : base(maadServices)
 
                     //1=admin,2=organ,3=operator
 
-                    if (organ.TypeOrganId == 3)//HajoZiarat
+                    if (organ.TypeOrganId == 1)//HajoZiarat
                     {
                         user.updateUserInRoles(3);//RoleOperator
                     }
@@ -233,7 +233,7 @@ IPeriodQueryRepository periodQueryRepository) : base(maadServices)
 
                 //1=admin,2=organ,3=operator
 
-                if (organ.TypeOrganId == 3)//HajoZiarat
+                if (organ.TypeOrganId == 1)//HajoZiarat
                 {
                     res.Result.AssignRole(3);//RoleOperator
                 }

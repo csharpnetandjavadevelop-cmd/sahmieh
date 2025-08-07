@@ -72,7 +72,7 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Sarfasl.UpdateSarfasl
 
             var organ = _organQueryRepository.GetOrganByIdAsync(request.OrganId).Result;
 
-            bool organIsHajoZiarat = organ.TypeOrganId == 3;
+            bool organIsHajoZiarat = organ.TypeOrganId == 1;
 
             var organSarfasls = await _periodQueryRepository.GetOrganSarfaslsAsync(new RequestResponse.Periods.Queries.OrganSarfasl.GetOrganSarfasls.GetOrganSarfaslsQuery()
             { SarfaslId = request.Id });
@@ -255,7 +255,7 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Sarfasl.UpdateSarfasl
 
             SarfaslUpdateParameter updateParameter = new SarfaslUpdateParameter(request.Id, request.SubPeriodId, request.Title, request.OrganId, request.IsActive, request.SahmiehCount, userid, request.TypeRegistry, request.NotDispatchYears/*, request.KargroupId*/, request.IsFollowParent, request.IsKarevanMandetory);
 
-            if (organ.TypeOrganId == 3)//HajoZiarat
+            if (organ.TypeOrganId == 1)//HajoZiarat
             {
                 var organSarfasl = period.SubPeriods.Where(sp => sp.Id == request.SubPeriodId).Select(p => p.Sarfasls.Where(s => s.Id == request.Id).Select(s => s.OrganSarfasls.Where(os => os.OrganId == organ.Id && os.ProvinceId == organ.ProvinceId).FirstOrDefault()).FirstOrDefault()).FirstOrDefault();
                 var resUpdateOrganSarfasl = period.UpdateOrganSarfasl(new OrganSarfaslUpdateParameter(organSarfasl.Id, request.PeriodId, request.SubPeriodId, request.OrganId, request.SahmiehCount, userid, request.Id));

@@ -96,7 +96,7 @@ public class DeleteSarfaslHandler : CommandHandler<DeleteSarfaslCommand>
 
         var organ = _organQueryRepository.GetOrganByIdAsync(sarfasl.OrganId).Result;
 
-        bool organIsHajoZiarat = organ.TypeOrganId == 3;
+        bool organIsHajoZiarat = organ.TypeOrganId == 1;
 
         if (organIsHajoZiarat)
         {
@@ -114,7 +114,7 @@ public class DeleteSarfaslHandler : CommandHandler<DeleteSarfaslCommand>
         {
             if (sarfasl.OrganSarfasls.Count() > 0)
             {
-                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_CANNOTDELETE_ENTITYFOUND, nameof(sarfasl), nameof(sarfasl.OrganSarfasls)]);
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_CANNOTDELETE_ENTITYFOUND, TranslatorKeys.Sarfasl, TranslatorKeys.OrganSarfasl]);
                 return Result(ApplicationServiceStatus.ValidationError);
             }
         }

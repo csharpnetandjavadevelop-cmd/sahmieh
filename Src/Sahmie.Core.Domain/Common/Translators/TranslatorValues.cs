@@ -130,7 +130,7 @@
         public const string VALIDATION_ERROR_SahmieCountSarfasl_IsOver = " ظرفیت سهمیه سرفصل تکمیل میباشد ";
 
         public const string OrganSarfaslSahmiehCount = "تعداد سهمیه تخصیصی یافته به استان";
-        public const string OrganSarfasl = "ارگان سرفصل";
+        public const string OrganSarfasl = "ارگان سرفصل";        
         public const string SarfaslSahmiehCount = "تعداد سهمیه سرفصل";
 
         public const string VALIDATION_ERROR_OrganHasOrganSarfasl = "به این ارگان و استان سهمیه تخصیص داده شده";

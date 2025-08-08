@@ -28,7 +28,7 @@ public class UserQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, IU
                    from p in pr.DefaultIfEmpty()
                    join organ in _dbContext.Organs on u.OrganId equals organ.Id into org
                    from o in org.DefaultIfEmpty()
-                   where //u.Deleted == false &&
+                   where !o.IsDeleted &&
                         (query.Id == null || u.Id == query.Id)
                      && (string.IsNullOrEmpty(query.Mobile) || u.MobileNo == query.Mobile)
                      && (string.IsNullOrEmpty(query.NationalCode) || u.NationalCode == query.NationalCode)
@@ -57,18 +57,18 @@ public class UserQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, IU
     public async Task<List<GetUsersInRolesResponse>> GetUsersInRolesAsync(string nationalCode)
     {
         var list = (from u in _dbContext.Users
-                   join uir in _dbContext.UsersInRoles on u.Id equals uir.UserId
-                   join r in _dbContext.Roles on uir.RoleId equals r.Id
-                   where //u.Deleted == false &&
-                     u.NationalCode == nationalCode
-                   select new GetUsersInRolesResponse()
-                   {
-                       UserId = u.Id,
-                       RoleId = uir.RoleId,
-                       RoleTitle = r.Title
-                   }).ToList();
+                    join uir in _dbContext.UsersInRoles on u.Id equals uir.UserId
+                    join r in _dbContext.Roles on uir.RoleId equals r.Id
+                    where !uir.IsDeleted &&
+                      u.NationalCode == nationalCode
+                    select new GetUsersInRolesResponse()
+                    {
+                        UserId = u.Id,
+                        RoleId = uir.RoleId,
+                        RoleTitle = r.Title
+                    }).ToList();
 
-        
+
         return list;
     }
 }

@@ -145,7 +145,7 @@ IPeriodQueryRepository periodQueryRepository) : base(maadServices)
 
                     //1=admin,2=organ,3=operator
 
-                    if (organ.TypeOrganId == 1)//HajoZiarat
+                    if (organ.TypeOrganEngTitle == "HajoZiarat")//HajoZiarat
                     {
                         user.updateUserInRoles(3);//RoleOperator
                     }
@@ -233,7 +233,7 @@ IPeriodQueryRepository periodQueryRepository) : base(maadServices)
 
                 //1=admin,2=organ,3=operator
 
-                if (organ.TypeOrganId == 1)//HajoZiarat
+                if (organ.TypeOrganEngTitle == "HajoZiarat")//HajoZiarat
                 {
                     res.Result.AssignRole(3);//RoleOperator
                 }
@@ -307,7 +307,7 @@ IPeriodQueryRepository periodQueryRepository) : base(maadServices)
 
             var organ_ = _organQueryRepository.GetOrganByIdAsync(request.OrganId).Result;
             var sarfasl_ = await _periodQueryRepository.GetSarfaslByIdAsync(sarfasl.Id);
-            if (organ_.TypeOrganId == 1)//HajoZiarat
+            if (organ_.TypeOrganEngTitle == "HajoZiarat")//HajoZiarat
             {
                 var resOrganSarfasl = await periodDomainService.CreateOrganSarFasl(new RequestResponse.Periods.Commands.OrganSarfasl.CreateOrganSarfasl.CreateOrganSarfaslCommand()
                 {

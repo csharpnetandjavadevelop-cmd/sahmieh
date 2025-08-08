@@ -48,7 +48,7 @@ public class SahmieQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                              join ci in _dbContext.Cities on s.CityDispatchId equals ci.Id
                              join pr in _dbContext.Provinces on ci.ProvinceId equals pr.Id
                              join o in _dbContext.Organs on sarf.OrganId equals o.Id
-                             where (!s.IsDeleted && !p.IsDeleted && !sp.IsDeleted && !sarf.IsDeleted
+                             where (!s.IsDeleted && !p.IsDeleted && !sp.IsDeleted && !sarf.IsDeleted && !o.IsDeleted
                                      && (query.SarfaslId == null || s.SarfaslId == query.SarfaslId)
                                      && (query.Id == null || s.Id == query.Id)
                                      && (string.IsNullOrEmpty(query.NationalCode) || s.NationalCode == query.NationalCode))
@@ -118,7 +118,7 @@ public class SahmieQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                              join ci in _dbContext.Cities on s.CityDispatchId equals ci.Id
                              join pr in _dbContext.Provinces on ci.ProvinceId equals pr.Id
                              join o in _dbContext.Organs on sarf.OrganId equals o.Id
-                             where (!s.IsDeleted && !p.IsDeleted && !sp.IsDeleted && !sarf.IsDeleted
+                             where (!s.IsDeleted && !p.IsDeleted && !sp.IsDeleted && !sarf.IsDeleted && !o.IsDeleted
                                      && (query.SarfaslId == null || s.SarfaslId == query.SarfaslId)
                                      && (string.IsNullOrEmpty(query.NationalCode) || s.NationalCode == query.NationalCode))
                                      && p.Type == (PeriodType)query.PeriodTypeId
@@ -186,7 +186,7 @@ public class SahmieQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                              join ci in _dbContext.Cities on s.CityDispatchId equals ci.Id
                              join pr in _dbContext.Provinces on ci.ProvinceId equals pr.Id
                              join o in _dbContext.Organs on sarf.OrganId equals o.Id
-                             where (!s.IsDeleted && !p.IsDeleted && !sp.IsDeleted && !sarf.IsDeleted
+                             where (!s.IsDeleted && !p.IsDeleted && !sp.IsDeleted && !sarf.IsDeleted && !o.IsDeleted
                                      && (query.SarfaslId == null || s.SarfaslId == query.SarfaslId)
                                      && (string.IsNullOrEmpty(query.NationalCode) || s.NationalCode == query.NationalCode))
                                      && p.Type == (PeriodType)query.PeriodTypeId
@@ -253,7 +253,7 @@ public class SahmieQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                             join sarfasl in _dbContext.Sarfasls.AsNoTracking() on s.SarfaslId equals sarfasl.Id into sar
                             from sarf in sar.DefaultIfEmpty()
                             join ci in _dbContext.Cities.AsNoTracking() on s.CityDispatchId equals ci.Id
-                            where (s.NationalCode == query.NationalCode && s.IsDeleted != false)
+                            where (s.NationalCode == query.NationalCode && !s.IsDeleted && !p.IsDeleted && !sp.IsDeleted && !sarf.IsDeleted )
                             select new GetSahmieByNationalCodeResponce()
                             {
 

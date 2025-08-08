@@ -96,7 +96,7 @@ public class DeleteSarfaslHandler : CommandHandler<DeleteSarfaslCommand>
 
         var organ = _organQueryRepository.GetOrganByIdAsync(sarfasl.OrganId).Result;
 
-        bool organIsHajoZiarat = organ.TypeOrganId == 1;
+        bool organIsHajoZiarat = organ.TypeOrganEngTitle == "HajoZiarat";
 
         if (organIsHajoZiarat)
         {

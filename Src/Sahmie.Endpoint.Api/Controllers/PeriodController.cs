@@ -24,6 +24,7 @@ using Sahmie.Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfaslByTitle;
 using Sahmie.Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfasls;
 using Sahmie.Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfaslsByOrganIdDropDown;
 using Sahmie.Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfaslsBySubPeriodId;
+using Sahmie.Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfaslsForExcel;
 using Sahmie.Core.RequestResponse.Periods.Queries.SubPeriods.GetSubPeriodById;
 using Sahmie.Core.RequestResponse.Periods.Queries.SubPeriods.GetSubPeriodByTitle;
 using Sahmie.Core.RequestResponse.Periods.Queries.SubPeriods.GetSubPeriodsByPeriodId;
@@ -170,6 +171,11 @@ namespace Sahmie.Endpoint.Api.Controllers
         [HttpGet("GetSarfasls")]
         public async Task<IActionResult> GetSarfasls([FromQuery] GetSarfaslsQuery query)
             => await Query<GetSarfaslsQuery, DataResult<List<GetSarfaslsResponse>>>(query);
+        
+        [RoleRequirement("Admin")]
+        [HttpGet("GetSarfaslsForExcel")]
+        public async Task<IActionResult> GetSarfaslsForExcel([FromQuery] GetSarfaslsForExcelQuery query)
+            => await Query<GetSarfaslsForExcelQuery, DataResult<List<GetSarfaslsForExcelResponse>>>(query);
 
         [RoleRequirement("Admin, Organ, Operator")]
         [HttpGet("GetSarfaslsByOrganIdDropDown")]

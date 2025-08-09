@@ -109,7 +109,7 @@ public class OrganQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, I
         var Organ = from o in _dbContext.Organs
                     join pr in _dbContext.Provinces on o.ProvinceId equals pr.Id into pro
                     from p in pro.DefaultIfEmpty()
-                    join to in _dbContext.TypesOrgans on o.TypeOrganId equals to.Id
+                    //join to in _dbContext.TypesOrgans on o.TypeOrganId equals to.Id
                     where !o.IsDeleted && o.Id == id
                     select new GetOrganByIdResponse
                     {

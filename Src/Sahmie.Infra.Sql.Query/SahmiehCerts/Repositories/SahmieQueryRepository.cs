@@ -253,7 +253,7 @@ public class SahmieQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                             join sarfasl in _dbContext.Sarfasls.AsNoTracking() on s.SarfaslId equals sarfasl.Id into sar
                             from sarf in sar.DefaultIfEmpty()
                             join ci in _dbContext.Cities.AsNoTracking() on s.CityDispatchId equals ci.Id
-                            where (s.NationalCode == query.NationalCode && !s.IsDeleted && !p.IsDeleted && !sp.IsDeleted && !sarf.IsDeleted )
+                            where (s.NationalCode == query.NationalCode && !s.IsDeleted && !p.IsDeleted && !sp.IsDeleted && !sarf.IsDeleted)
                             select new GetSahmieByNationalCodeResponce()
                             {
 
@@ -324,7 +324,8 @@ public class SahmieQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                                 JobId = q.JobId,
                                 EducationId = q.EducationId,
                                 MaritalStatus = (MaritalStatus)q.MaritalStatus,
-                                Religion = q.ReligionString
+                                Religion = q.ReligionString,
+                                ReligionId = (byte)q.Religion
                             })
                             .FirstOrDefaultAsync();
 

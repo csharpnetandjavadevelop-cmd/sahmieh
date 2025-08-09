@@ -37,4 +37,5 @@ public class GetSahmieByIdResponse
     public long EducationId { get; set; }
     public MaritalStatus MaritalStatus { get; set; }
     public string Religion { get; set; }
+    public byte ReligionId { get; set; }
 }

@@ -26,6 +26,7 @@ using Sahmie.Core.Domain.Common.ValueObjects.PersonNames;
 using Sahmie.Core.Domain.Common.ValueObjects.Phones;
 using Sahmie.Core.RequestResponse.Users.Queries.Users.GetUsers;
 using Sahmie.Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfaslsByOrganIdDropDown;
+using Sahmie.Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfaslsForExcel;
 
 namespace Sahmie.Infra.Sql.Query.Periods.Repositories;
 
@@ -639,6 +640,131 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                 .Skip(query.PageSize * (query.PageNumber - 1))
                 .Take(query.PageSize)
                 .ToList()
+        };
+
+        return result;
+
+        #endregion
+    }
+    #endregion
+
+    #region GetSarfaslsForExcelAsync
+    public async Task<DataResult<List<GetSarfaslsForExcelResponse>>> GetSarfaslsForExcelAsync(GetSarfaslsForExcelQuery query)
+    {
+        #region ReFactored
+        var baseSarfasls = (from s in _dbContext.Sarfasls
+                            join subperiods in _dbContext.SubPeriods on s.SubPeriodId equals subperiods.Id into subp
+                            from sp in subp.DefaultIfEmpty()
+                            join periods in _dbContext.Periods on sp.PeriodId equals periods.Id into period
+                            from p in period.DefaultIfEmpty()
+                            join organs in _dbContext.Organs on s.OrganId equals organs.Id into organ
+                            from o in organ.DefaultIfEmpty()
+                            join users in _dbContext.Users on s.ManagerUserId equals users.Id into user
+                            from u in user.DefaultIfEmpty()
+                            where !s.IsDeleted && !sp.IsDeleted && !p.IsDeleted && !o.IsDeleted
+                                  && (query.Title == null || s.Title.Contains(query.Title))
+                                  && (query.SubPeriodId == null || s.SubPeriodId == query.SubPeriodId)
+                                  && (query.OrganId == null || s.OrganId == query.OrganId)
+                                  && (query.TypeRegister == null || s.TypeRegistry == (TypeRegister)query.TypeRegister)
+                                  && (query.PeriodId == null || sp.PeriodId == query.PeriodId)
+                            select new GetSarfaslsForExcelResponse
+                            {
+                                Id = s.Id,
+                                Title = s.Title,
+                                IsActive = s.IsActive,
+                                ManagerUser = new Core.RequestResponse.Periods.Queries.Sarfasl.GetSarfaslsForExcel.userForExcel
+                                {
+                                    FirstName = u.FirstName,
+                                    LastName = u.LastName,
+                                    MobileNo = u.MobileNo,
+                                    NationalCode = u.NationalCode
+                                },
+                                NotDispatchYears = s.NotDispatchYears, 
+                                SahmiehCount = s.SahmiehCount,
+                                //TypeRegistry = s.TypeRegistry,
+                                TypeRegistryTitle = s.TypeRegistryString,
+                                OrganTitle = o.Title,
+                                SubPeriodTitle = sp.Title,
+                                IsFollowParent = s.IsFollowParent,
+                                PeriodTitle = p.Title,
+                                IsKarevanMandetory = s.IsKarevanMandetory
+                            }).ToList();
+
+        var sarfaslIds = baseSarfasls.Select(s => s.Id).ToList();
+
+        // --------------------
+        // OrganSarfasls Batch
+        // --------------------
+        var organSarfaslsMap = (from os in _dbContext.OrganSarfasls
+                               join o in _dbContext.Organs on os.OrganId equals o.Id
+                               join s in _dbContext.Sarfasls on os.SarfaslId equals s.Id
+                               join p in _dbContext.Provinces on o.ProvinceId equals p.Id
+                               join u in _dbContext.Users on os.ManagerUserId equals u.Id
+                               where !os.IsDeleted && !o.IsDeleted && sarfaslIds.Contains(os.SarfaslId)
+                               select new
+                               {
+                                   os.SarfaslId,
+                                   Item = new OrganSarfaslsForExcelResponse
+                                   {
+                                       ProvinceTitle = p.Title,
+                                       SahmiehCount = os.SahmiehCount,
+                                       ManagerUserName = string.Concat(u.FirstName, " ", u.LastName),
+                                       SarfaslTitle = s.Title,
+                                       OrganTitle = o.Title
+                                   }
+                               })
+             .GroupBy(x => x.SarfaslId)
+            .ToDictionary(g => g.Key, g => g.Select(x => x.Item).ToList());
+
+        // --------------------
+        // Sahmies Batch
+        // --------------------
+        var sahmieGroups = _dbContext.Sahmies
+            .Where(s => sarfaslIds.Contains(s.SarfaslId))
+            .GroupBy(s => s.SarfaslId)
+            .Select(g => new
+            {
+                SarfaslId = g.Key,
+                Total = g.Count(),
+                RegisteredInKarevan = g.Where(s => s.KarevanDetail != "").Count()
+            })
+            .ToList()
+            .ToDictionary(g => g.SarfaslId);
+
+        // --------------------
+        // Final Aggregation
+        // --------------------
+        foreach (var sarfasl in baseSarfasls)
+        {
+            // OrganSarfasls
+            if (organSarfaslsMap.TryGetValue(sarfasl.Id, out var organList))
+            {
+                sarfasl.OrganSarfasls = organList;
+                sarfasl.SumSahmiehCountDedicated = organList.Sum(x => x.SahmiehCount);
+            }
+            else
+            {
+                sarfasl.OrganSarfasls = new List<OrganSarfaslsForExcelResponse>();
+                sarfasl.SumSahmiehCountDedicated = 0;
+            }
+
+            // Sahmie stats
+            if (sahmieGroups.TryGetValue(sarfasl.Id, out var sahmieInfo))
+            {
+                sarfasl.SumSahmiehRegistered = sahmieInfo.Total;
+                sarfasl.SumRegisteredInKarevan = sahmieInfo.RegisteredInKarevan;
+            }
+            else
+            {
+                sarfasl.SumSahmiehRegistered = 0;
+                sarfasl.SumRegisteredInKarevan = 0;
+            }
+        }
+
+        var result = new DataResult<List<GetSarfaslsForExcelResponse>>
+        {
+            TotalCount = baseSarfasls.Count,
+            Data = baseSarfasls.ToList()
         };
 
         return result;

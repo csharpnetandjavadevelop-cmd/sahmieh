@@ -356,8 +356,8 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
                 {
                     InviteNumber = sahmie_.InviteNo,
                     CityDispatchId = sahmie_.CityDispatchId,
-                    FollowingNationalCode = sarfasl.IsFollowParent ? sahmie_.NationalCodeFollower : null,
-                    FollowingSanadNumber = sarfasl.IsFollowParent ? sahmie_.SanadNumberFollower : null,
+                    //FollowingNationalCode = sarfasl.IsFollowParent ? sahmie_.NationalCodeFollower : null,
+                    //FollowingSanadNumber = sarfasl.IsFollowParent ? sahmie_.SanadNumberFollower : null,
                     KargroupId = sahmie_.KargroupId.HasValue ? sahmie_.KargroupId : 0,
                     SahmieType = SingleWindow.CompletionInfo.GrpcClientService.Protos.sahmieh.SahmieType.Normal,
                     FromDate = Timestamp.FromDateTime(DateTime.SpecifyKind(subperiod.FromDate, DateTimeKind.Utc)),
@@ -384,6 +384,12 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
                         Sex = (Sex)sahmie_.Sex
                     }
                 };
+
+                if (sarfasl.IsFollowParent)
+                {
+                    reqeust.FollowingNationalCode = sahmie_.NationalCodeFollower;
+                    reqeust.FollowingSanadNumber = sahmie_.SanadNumberFollower;
+                }
 
                 var createSahmieResult = await _umrahCompletionInfoRepository.CreateSahmie(reqeust);
 

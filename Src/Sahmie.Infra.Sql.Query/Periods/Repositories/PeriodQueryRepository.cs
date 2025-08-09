@@ -397,7 +397,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                        select new GetSarfaslsByOrganIdDropDownResponse()
                        {
                            Value = s.Id,
-                           Label = query.OrganId == 0 ? string.Concat(s.Title, " - ", o.Description) : s.Title,
+                           Label = query.OrganId == 0 ? string.Concat(s.Title, " - ", o.Title) : s.Title,
                        };
             return list.ToList();
         }
@@ -414,7 +414,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                        select new GetSarfaslsByOrganIdDropDownResponse()
                        {
                            Value = s.Id,
-                           Label = query.OrganId == 0 ? string.Concat(s.Title, " - ", o.Description) : s.Title,
+                           Label = query.OrganId == 0 ? string.Concat(s.Title, " - ", o.Title) : s.Title,
                        };
             return list.ToList();
         }
@@ -432,7 +432,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                        select new GetSarfaslsByOrganIdDropDownResponse()
                        {
                            Value = s.Id,
-                           Label = query.OrganId == 0 ? string.Concat(s.Title, " - ", o.Description) : s.Title,
+                           Label = query.OrganId == 0 ? string.Concat(s.Title, " - ", o.Title) : s.Title,
                        };
             return list.ToList();
         }
@@ -679,7 +679,7 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                                     MobileNo = u.MobileNo,
                                     NationalCode = u.NationalCode
                                 },
-                                NotDispatchYears = s.NotDispatchYears, 
+                                NotDispatchYears = s.NotDispatchYears,
                                 SahmiehCount = s.SahmiehCount,
                                 //TypeRegistry = s.TypeRegistry,
                                 TypeRegistryTitle = s.TypeRegistryString,
@@ -696,23 +696,23 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
         // OrganSarfasls Batch
         // --------------------
         var organSarfaslsMap = (from os in _dbContext.OrganSarfasls
-                               join o in _dbContext.Organs on os.OrganId equals o.Id
-                               join s in _dbContext.Sarfasls on os.SarfaslId equals s.Id
-                               join p in _dbContext.Provinces on o.ProvinceId equals p.Id
-                               join u in _dbContext.Users on os.ManagerUserId equals u.Id
-                               where !os.IsDeleted && !o.IsDeleted && sarfaslIds.Contains(os.SarfaslId)
-                               select new
-                               {
-                                   os.SarfaslId,
-                                   Item = new OrganSarfaslsForExcelResponse
-                                   {
-                                       ProvinceTitle = p.Title,
-                                       SahmiehCount = os.SahmiehCount,
-                                       ManagerUserName = string.Concat(u.FirstName, " ", u.LastName),
-                                       SarfaslTitle = s.Title,
-                                       OrganTitle = o.Title
-                                   }
-                               })
+                                join o in _dbContext.Organs on os.OrganId equals o.Id
+                                join s in _dbContext.Sarfasls on os.SarfaslId equals s.Id
+                                join p in _dbContext.Provinces on o.ProvinceId equals p.Id
+                                join u in _dbContext.Users on os.ManagerUserId equals u.Id
+                                where !os.IsDeleted && !o.IsDeleted && sarfaslIds.Contains(os.SarfaslId)
+                                select new
+                                {
+                                    os.SarfaslId,
+                                    Item = new OrganSarfaslsForExcelResponse
+                                    {
+                                        ProvinceTitle = p.Title,
+                                        SahmiehCount = os.SahmiehCount,
+                                        ManagerUserName = string.Concat(u.FirstName, " ", u.LastName),
+                                        SarfaslTitle = s.Title,
+                                        OrganTitle = o.Title
+                                    }
+                                })
              .GroupBy(x => x.SarfaslId)
             .ToDictionary(g => g.Key, g => g.Select(x => x.Item).ToList());
 

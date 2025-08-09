@@ -1,13 +1,14 @@
 ﻿using Maad.Core.Domain.Entities;
 using Maad.Core.Domain.Toolkits.ValueObjects;
 using Sahmie.Core.Domain.Common.DomainBusiness;
-using Sahmie.Core.Domain.Common.Enums.Sex;
+using Sahmie.Core.Domain.Common.Enums.MaritalStatus; 
 using Sahmie.Core.Domain.Common.Translators;
 using Sahmie.Core.Domain.Common.ValueObjects.Addresses;
 using Sahmie.Core.Domain.Common.ValueObjects.PersonNames;
 using Sahmie.Core.Domain.Common.ValueObjects.Phones;
 using Sahmie.Core.Domain.Periods.Entities;
 using Sahmie.Core.Domain.SahmiehCerts.Parameters;
+using SingelWindow.CompletionInfo.GrpcClientService.protos.CompletionInfoUmrah;
 using System.Net;
 
 namespace Sahmie.Core.Domain.SahmiehCerts.Entities
@@ -30,11 +31,18 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Entities
         public PostalCode PostalCode { get; private set; }
         //public string Iban { get; private set; }
         public string Address { get; private set; }
-        public bool IsRegisteredInKarevan { get; private set; }
+        //public bool IsRegisteredInKarevan { get; private set; }
+        public string KarevanDetail { get; set; } = string.Empty;
         public long? KargroupId { get; private set; }
         public bool IsDeleted { get; private set; }
         public long? SanadNumberFollower { get; private set; }
         public NationalCode? NationalCodeFollower { get; private set; }
+        public long InviteNo { get; private set; }
+        public long JobId { get; private set; }
+        public long EducationId { get; private set; }
+        public MaritalStatus MaritalStatus { get; private set; }
+        public Religion Religion { get; private set; }
+
 
 
         public SahmieCertificate(SahmieCreateParameter parameters)
@@ -59,9 +67,30 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Entities
             IsDeleted = false;
             SanadNumberFollower = parameters.SanadNumberFollower;
             NationalCodeFollower = parameters.NationalCodeFollower is null ? null : NationalCode.FromString(parameters.NationalCodeFollower);
+            InviteNo = GenerateInviteNo();
+            Sex = parameters.Sex;
+            JobId = parameters.JobId;
+            EducationId = parameters.EducationId;
+            MaritalStatus = parameters.MaritalStatus;
+            Religion = parameters.Religion;
         }
         private SahmieCertificate() { }
 
+        public static long GenerateInviteNo()
+        {
+            long baseNumber = long.Parse(DateTime.UtcNow.ToString("yyMMddHHmmssfff"));
+            if (baseNumber % 2 == 0)
+            {
+                baseNumber++;
+            }
+
+            string baseString = baseNumber.ToString();
+            if (baseString.Length > 7)
+            {
+                baseString = baseString.Substring(baseString.Length - 7);
+            }
+            return long.Parse(baseString);
+        }
         public static DomainBusinessResult<SahmieCertificate> Create(SahmieCreateParameter parameters)
         {
             DomainBusinessResult<SahmieCertificate> businessResult = new();
@@ -147,6 +176,21 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Entities
             CityDispatchId = parameters.CityDispatchId;
             Address = parameters.Address;
             KargroupId = parameters.KargroupId;
+            JobId = parameters.JobId;
+            EducationId = parameters.EducationId;
+            MaritalStatus = parameters.MaritalStatus;
+        }
+
+        public void AddKarevanDetail(string karevanDetail)
+        {
+            //IsRegisteredInKarevan = true;
+            KarevanDetail = karevanDetail;
+        }
+
+        public void RemoveKarevanDetail()
+        {
+            //IsRegisteredInKarevan = false;
+            KarevanDetail = string.Empty;
         }
 
         public void Delete()

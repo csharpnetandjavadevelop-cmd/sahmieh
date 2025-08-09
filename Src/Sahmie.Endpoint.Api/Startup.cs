@@ -8,10 +8,12 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Caching.StackExchangeRedis;
 using Microsoft.OpenApi.Models;
+using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetAllKarevanOmreh;
 using Sahmie.Endpoint.Api.Attributes;
 using Sahmie.Infra.Sql.Command.Common;
 using Sahmie.Infra.Sql.Command.ParrotTranslatorinitializers;
 using Sahmie.Infra.Sql.Query.Common;
+using Sahmie.Infra.Sql.Query.Mapper;
 using Sahmie.Shared.GrpcConfig.Authentication;
 using Serilog;
 using Serilog.Sinks.Elasticsearch;
@@ -19,7 +21,8 @@ using SingelWindow.CompletionInfo.GrpcClientService.protos.CompletionInfoUmrah;
 using SingelWindow.ExternalApiGrpcClientService.ExternalApi.BankMellat.Interface;
 using SingelWindow.ExternalApiGrpcClientService.ExternalApi.BankMellat.Repository;
 using SingelWindow.ExternalApiGrpcClientService.ExternalApi.Interface;
-
+using SingelWindow.ExternalApiGrpcClientService.ExternalApi.RegisterOmreh.Interface;
+using SingelWindow.ExternalApiGrpcClientService.ExternalApi.RegisterOmreh.Repository;
 using SingelWindow.ExternalApiGrpcClientService.ExternalApi.Repository;
 using SingelWindow.GrpcService.protos.ExternalApi;
 using SingleWindow.CompletionInfo.GrpcClientService.umrah.Interface;
@@ -126,13 +129,16 @@ public class Startup
         services.AddDbContext<SahmieCommandDbContext>(c =>
             c.UseSqlServer(Configuration.GetConnectionString("SahmieCommandCnn")));
         services.AddDbContext<SahmieQueryDbContext>(c =>
-            c.UseSqlServer(Configuration.GetConnectionString("SahmieQueryCnn")));
+            c.UseSqlServer(Configuration.GetConnectionString("SahmieQueryCnn"),
+                   options => options.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery))
+                .UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking)); 
         #endregion
 
         #region GRPC Config
         services.AddScoped<IDispatchMelliRepositry, DispatchMelliRepositry>();
         services.AddScoped<IBankingserviserOmereMellatRepository, BankingserviserOmereMellatRepository>();
         services.AddScoped<IServiceExternalRepository, ServiceExternalRepository>();
+        services.AddScoped<IRegisterOmrehRepository, RegisterOmrehRepository>();
         services.AddGrpcClient<ExternalApiProtoService.ExternalApiProtoServiceClient>
                 (options =>
                 {
@@ -151,7 +157,7 @@ public class Startup
         services.AddTransient<AuthInterceptor>();
         services.Configure<GrpcApiKeySettings>(Configuration.GetSection("GrpcSettings:ApiKeySettings"));
         services.Configure<GrpcSettings>(Configuration.GetSection("GrpcSettings"));
-        
+
         #endregion
 
         #region CacheKeys
@@ -161,14 +167,14 @@ public class Startup
         #endregion
 
         #region AutoMapper
-        //services.AddAutoMapper(typeof(SahmieMapConfig));
-        //var mapperConfig = new MapperConfiguration(mc =>
-        //{
-        //    mc.AddProfile(new SahmieMapConfig());
-        //});
-        //IMapper mapper = mapperConfig.CreateMapper();
-        //services.AddSingleton(mapper);
-        //mapperConfig.AssertConfigurationIsValid();
+        services.AddAutoMapper(typeof(SahmieOmrehApiMapQueryConfig));
+        var mapperConfig = new MapperConfiguration(mc =>
+        {
+            mc.AddProfile(new SahmieOmrehApiMapQueryConfig());
+        });
+        IMapper mapper = mapperConfig.CreateMapper();
+        services.AddSingleton(mapper);
+        mapperConfig.AssertConfigurationIsValid();
         #endregion
 
         #region RedisCache

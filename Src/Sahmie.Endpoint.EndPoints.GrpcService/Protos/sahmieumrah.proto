@@ -8,38 +8,52 @@ import "google/protobuf/wrappers.proto";
 
 service SahmieUmrahProtoService {
   rpc GetSahmieByNationalCode(GetSahmieByNationalCodeGrpcRequest) returns (GetSahmieByNationalCodeGrpcResponse);
+  rpc AddKarevanDetail(AddKarevanDetailGrpcRequest) returns (google.protobuf.Empty);
+  rpc RemoveKarevanDetail(RemoveKarevanDetailGrpcRequest) returns (google.protobuf.Empty);
 }
 
 
 message GetSahmieByNationalCodeGrpcRequest {
-  string national_code = 1;
+  string NationalCode = 1;
 }
 
 
 message GetSahmieByNationalCodeGrpcResponse {
-  int64 period_id = 1;
-  string period_title = 2;
-  int64 sub_period_id = 3;
-  string sub_period_title = 4;
-  int64 sarfasl_id = 5;
-  string sarfasl_title = 6;
-  int64 organ_sarfasl_id = 7;
-  string national_code = 8;
-  string first_name = 9;
-  string last_name = 10;
-  string father_name = 11;
-  optional int64 sanad_number = 12;
-  string mobile = 13;
-  google.protobuf.Timestamp birth_date = 14;
-  string birth_date_shamsi = 15;
-  int64 province_birth_place_id = 16;
-  int64 city_birth_place_id = 17;
-  int64 city_dispatch_id = 18;
-  string city_dispatch_title = 19;
-  string postal_code = 20;
-  string address = 21;
-  bool is_registered_in_karevan = 22;
-  optional int64 kargroup_id = 23;
-  optional int64 sanad_number_follower = 24;
-  optional string national_code_follower = 25;
+  int64 Periodid = 1;
+  string PeriodTitle = 2;
+  int64 SubPeriodid = 3;
+  string Subperiodtitle = 4;
+  int64 Sarfaslid = 5;
+  string Sarfasltitle = 6;
+  int64 OrganSarfaslid = 7;
+  string NationalCode = 8;
+  string FirstName = 9;
+  string LastName = 10;
+  string FatherName = 11;
+  optional int64 SanadNumber = 12;
+  string Mobile = 13;
+  google.protobuf.Timestamp BirthDate = 14;
+  string BirthDateShamsi = 15;
+  int64 ProvinceBirthPlaceid = 16;
+  int64 CityBirthPlaceid = 17;
+  int64 CityDispatchid = 18;
+  string CityDispatchTitle = 19;
+  string Postalcode = 20;
+  string Address = 21;
+  string KarevanDetail = 22;
+  optional int64 Kargroupid = 23;
+  optional int64 SanadNumberFollower = 24;
+  optional string NationalCodeFollower = 25;
+  optional  string Religion = 26;
+}
+
+
+message AddKarevanDetailGrpcRequest {
+  string Nationalcode = 1;
+  int64 InviteNo = 2;
+  string KarevanDetail = 3 ;
+}
+message RemoveKarevanDetailGrpcRequest {
+  string Nationalcode = 1;
+  int64 InviteNo = 2;
 }

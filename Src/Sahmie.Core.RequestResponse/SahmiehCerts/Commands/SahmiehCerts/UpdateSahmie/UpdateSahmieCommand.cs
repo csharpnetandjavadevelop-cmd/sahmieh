@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Sahmie.Core.Domain.Common.Enums.MaritalStatus;
 
 namespace Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.UpdateSahmie
 {
@@ -37,6 +38,9 @@ namespace Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.UpdateS
         //public string Address { get; set; }
         //public bool IsRegisteredInKarevan { get; set; }
         public long? KargroupId { get; set; }
+        public long JobId { get; set; }
+        public long EducationId { get; set; }
+        public MaritalStatus MaritalStatus { get; set; }
 
     }
 }

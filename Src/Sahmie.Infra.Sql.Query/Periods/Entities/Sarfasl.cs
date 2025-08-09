@@ -28,7 +28,7 @@ namespace Sahmie.Infra.Sql.Query.Periods.Entities
                 {
                     TypeRegister.WithSanad => "با سند",
                     TypeRegister.WithoutSanad => "بدون سند",
-                    TypeRegister.All => "همه",
+                    //TypeRegister.All => "همه",
                     _ => ""
                 };
             }

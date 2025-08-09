@@ -1,5 +1,7 @@
-﻿using Sahmie.Core.Domain.Common.ValueObjects.Addresses;
+﻿using Sahmie.Core.Domain.Common.Enums.MaritalStatus; 
+using Sahmie.Core.Domain.Common.ValueObjects.Addresses;
 using Sahmie.Core.Domain.Periods.Entities;
+using SingelWindow.CompletionInfo.GrpcClientService.protos.CompletionInfoUmrah;
 
 namespace Sahmie.Core.Domain.SahmiehCerts.Parameters
 {
@@ -21,5 +23,10 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Parameters
                                            string Address,
                                            long? KargroupId,
                                            long? SanadNumberFollower,
-                                           string NationalCodeFollower);
+                                           string NationalCodeFollower,
+                                           Sex Sex,
+                                           long JobId,
+                                           long EducationId,
+                                           MaritalStatus MaritalStatus,
+                                           Religion Religion);
 }

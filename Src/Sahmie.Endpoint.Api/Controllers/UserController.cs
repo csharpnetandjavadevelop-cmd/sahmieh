@@ -83,8 +83,8 @@ namespace Sahmie.Endpoint.Api.Controllers
 
                 var userRoles = _userQueryRepository.GetUsersInRolesAsync(natioalId).Result;
 
-                string adminAllows = "GetOrgans,GetTypesOrgans,GetPeriods,GetSarfasls,GetUsers";
-                string organAllows = "GetOrganSarfasls";
+                string adminAllows = "GetOrgans,GetTypesOrgans,GetPeriods,GetSarfasls,GetUsers,GetExceptions,ReportSahmies";
+                string organAllows = "GetOrganSarfasls,ReportSahmies";
                 string operatorAllows = "GetSahmies";
 
                 foreach (var role in userRoles)
@@ -127,7 +127,7 @@ namespace Sahmie.Endpoint.Api.Controllers
                     new Claim("ProvinceIdSahmie", user.Data.First().ProvinceId.ToString()),
                     new Claim("UserIdSahmie", userRoles.Any(r=>r.RoleTitle.ToLower()=="admin") ? "0" : user.Data.First().Id.ToString()),
 
-                }; 
+                };
                     ssoClaim.AddRange(userclaims);
                 }
                 else

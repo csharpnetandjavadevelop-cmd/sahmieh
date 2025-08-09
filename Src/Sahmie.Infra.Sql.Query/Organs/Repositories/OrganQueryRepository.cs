@@ -92,7 +92,7 @@ public class OrganQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, I
     {
         var list = await _dbContext.TypesOrgans
             .AsNoTracking()
-            .Where(q => query.Id == null || q.Id == query.Id)
+            .Where(q => (query.Id == null || q.Id == query.Id) && (string.IsNullOrEmpty(query.Title) || query.Title == query.Title))
             .Select(q => new GetTypesOrgansResponse()
             {
                 value = q.Id,
@@ -107,8 +107,10 @@ public class OrganQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, I
     public async Task<GetOrganByIdResponse> GetOrganByIdAsync(long id)
     {
         var Organ = from o in _dbContext.Organs
-                    join p in _dbContext.Provinces on o.ProvinceId equals p.Id
-                    where o.IsDeleted == false && o.Id == id
+                    join pr in _dbContext.Provinces on o.ProvinceId equals pr.Id into pro
+                    from p in pro.DefaultIfEmpty()
+                    join to in _dbContext.TypesOrgans on o.TypeOrganId equals to.Id
+                    where !o.IsDeleted && o.Id == id
                     select new GetOrganByIdResponse
                     {
                         Id = o.Id,

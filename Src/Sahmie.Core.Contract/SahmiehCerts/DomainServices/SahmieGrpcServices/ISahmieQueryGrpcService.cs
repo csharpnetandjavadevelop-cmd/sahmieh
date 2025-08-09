@@ -1,5 +1,5 @@
 ﻿using Maad.Core.Domain.Data;
-using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmiesByNationalCode;
+using Sahmie.Core.RequestResponse.SahmiehCerts.DomainServices.GetSahmiesByNationalCode;
 
 namespace Sahmie.Core.Contract.SahmiehCerts.DomainServices.SahmieGrpcServices
 {

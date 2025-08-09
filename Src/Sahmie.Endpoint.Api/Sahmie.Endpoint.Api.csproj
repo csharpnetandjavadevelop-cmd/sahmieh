@@ -29,6 +29,9 @@
 		<PackageReference Include="Maad.Infra.Tools.Caching.Microsoft" Version="8.6.6" />
 
 
+		<PackageReference Include="Microsoft.AspNetCore.Mvc" Version="2.1.0" />
+
+
 		<PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
 		<PackageReference Include="AutoMapper" Version="13.0.1" />
 

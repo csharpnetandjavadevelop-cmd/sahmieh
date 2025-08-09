@@ -9,6 +9,8 @@ using Sahmie.Core.RequestResponse.Periods.Commands.SubPeriods.DeleteSubPeriod;
 using Sahmie.Core.RequestResponse.Periods.Commands.Sarfasl.DeleteSarfasl;
 using Sahmie.Core.Domain.Common.Translators;
 using Sahmie.Core.Domain.Periods.Entities;
+using Sahmie.Core.Contract.Organs.Queries;
+using Sahmie.Core.Contract.SahmiehCerts.Queries;
 
 namespace Sahmie.Core.ApplicationServices.Periods.Commands.Sarfasl.DeleteSarfasl;
 
@@ -16,19 +18,25 @@ public class DeleteSarfaslHandler : CommandHandler<DeleteSarfaslCommand>
 {
     #region DI & Ctor
     private static readonly ILogger _logger = Log.ForContext(typeof(DeleteSarfaslHandler));
-    private readonly IGetPeriodGraph _getSericeGraph;
+    private readonly ISahmieQueryRepository _sahmieQueryRepository;
     private readonly IPeriodCommandRepository _commandRepository;
+    private readonly IOrganQueryRepository _organQueryRepository;
+    private readonly IGetPeriodGraph _getSericeGraph;
     private readonly ITranslator translator;
 
     public DeleteSarfaslHandler(MaadServices maadServices,
                                      IGetPeriodGraph getServiceGraph,
                                      IPeriodCommandRepository commandRepository,
-                                     ITranslator translator)
+                                     ITranslator translator,
+                                     IOrganQueryRepository organQueryRepository,
+                                     ISahmieQueryRepository sahmieQueryRepository)
         : base(maadServices)
     {
         _getSericeGraph = getServiceGraph;
         _commandRepository = commandRepository;
         this.translator = translator;
+        _organQueryRepository = organQueryRepository;
+        _sahmieQueryRepository = sahmieQueryRepository;
     }
 
     public override bool Equals(object? obj)
@@ -43,7 +51,7 @@ public class DeleteSarfaslHandler : CommandHandler<DeleteSarfaslCommand>
     {
         _logger.Information("DeleteSarfaslCommand :   {@request}  ", request);
 
-        #region Get SubPeriod Graph
+        #region Get Period Graph
         GetPeriodGraphInputModel getSubPeriodGraphModle = new()
         {
             Id = request.PeriodId,
@@ -51,7 +59,11 @@ public class DeleteSarfaslHandler : CommandHandler<DeleteSarfaslCommand>
             {
                 Id = request.SubPeriodId,
                 IncludeSarfaslModel = new Contract.Periods.DomainServices.GetPeriodGraph.Model.IncludeSarfaslModel()
-                { Id = request.Id, IncludeOrganSarfaslModel = new Contract.Periods.DomainServices.GetPeriodGraph.Model.IncludeOrganSarfaslModel() { NeedAll = true } }
+                {
+                    Id = request.Id,
+                    IncludeOrganSarfaslModel = new Contract.Periods.DomainServices.GetPeriodGraph.Model.IncludeOrganSarfaslModel()
+                    { NeedAll = true }
+                }
             }
         };
         var periodResult = await _getSericeGraph.GetGraph(model: getSubPeriodGraphModle);
@@ -81,12 +93,33 @@ public class DeleteSarfaslHandler : CommandHandler<DeleteSarfaslCommand>
             AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_FOUND, TranslatorKeys.Sarfasl]);
             return Result(ApplicationServiceStatus.ValidationError);
         }
-        if (sarfasl.OrganSarfasls.Count() > 0)
+
+        var organ = _organQueryRepository.GetOrganByIdAsync(sarfasl.OrganId).Result;
+
+        bool organIsHajoZiarat = organ.TypeOrganEngTitle == "HajoZiarat";
+
+        if (organIsHajoZiarat)
         {
-            AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_CANNOTDELETE_ENTITYFOUND, nameof(sarfasl), nameof(sarfasl.OrganSarfasls)]);
-            return Result(ApplicationServiceStatus.ValidationError);
+            var sahmies = _sahmieQueryRepository.GetSahmiesAsync(new RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmies.GetSahmiesQuery()
+            { SarfaslId = sarfasl.Id }).Result;
+            if (sahmies.Data.Count() == 0)
+            {
+                foreach (var organSarfasl in sarfasl.OrganSarfasls)
+                {
+                    organSarfasl.Delete();
+                }
+            }
         }
-        sarfasl.Delete();
+        else
+        {
+            if (sarfasl.OrganSarfasls.Count() > 0)
+            {
+                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_CANNOTDELETE_ENTITYFOUND, TranslatorKeys.Sarfasl, TranslatorKeys.OrganSarfasl]);
+                return Result(ApplicationServiceStatus.ValidationError);
+            }
+        }
+
+            sarfasl.Delete();
         #endregion
         _logger.Information("DeleteSarfaslCommand :   {@response}  ", period);
 

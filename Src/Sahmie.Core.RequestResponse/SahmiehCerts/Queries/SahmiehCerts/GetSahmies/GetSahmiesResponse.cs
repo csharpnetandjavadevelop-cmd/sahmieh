@@ -2,6 +2,7 @@
 using Sahmie.Core.Domain.Common.ValueObjects.Addresses;
 using Sahmie.Core.Domain.Common.ValueObjects.PersonNames;
 using Sahmie.Core.Domain.Common.ValueObjects.Phones;
+using Sahmie.Core.Domain.Periods.Enums;
 
 namespace Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmies;
 
@@ -30,8 +31,14 @@ public class GetSahmiesResponse
     public string PostalCode { get; set; }
     //public string Iban { get; set; }
     public string Address { get; set; }
-    public bool IsRegisteredInKarevan { get; set; }
+    //public bool IsRegisteredInKarevan { get; set; }
+    public string KarevanDetail { get; set; }
     public long? KargroupId { get; set; }
     public long? SanadNumberFollower { get; set; }
     public string? NationalCodeFollower { get; set; }
+    public string OrganTitle { get; set; }
+    public string SahmieCreatePersianDate { get; set; }
+    public string ProvinecTitle { get; set; }
+    public string TypeRegister { get; set; } 
+    public string Religion { get; set; } 
 }

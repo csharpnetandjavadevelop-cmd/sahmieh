@@ -68,6 +68,13 @@ namespace Sahmie.Core.Domain.Periods.Entities
         public DomainBusinessResult<Sarfasl> Update(SarfaslUpdateParameter parameters)
         {
             DomainBusinessResult<Sarfasl> businessResult = new();
+
+            if (GetAllocatedCount() > parameters.SahmiehCount)
+            {
+                businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_Not_MAX_VALUE, TranslatorKeys.OrganSarfaslSahmiehCount, TranslatorKeys.SarfaslSahmiehCount);
+                return businessResult;
+            }
+
             if (parameters.SahmiehCount <= 0)
             {
                 businessResult.AddError(TranslatorKeys.VALIDATION_ERROR_FORM_VALUE_GREATER_THAN_TO_VALUE, TranslatorKeys.SarfaslSahmiehCount, "0");
@@ -97,7 +104,7 @@ namespace Sahmie.Core.Domain.Periods.Entities
         {
             DomainBusinessResult<OrganSarfasl> organSarfaslResult = new();
 
-            if (GetAllocatedCount() + parameters.SahmiehCount > SahmiehCount)
+            if (GetAllocatedCount() > parameters.SahmiehCount)
                 organSarfaslResult.AddError(TranslatorKeys.VALIDATION_ERROR_Not_MAX_VALUE, TranslatorKeys.OrganSarfaslSahmiehCount, TranslatorKeys.SarfaslSahmiehCount);
 
 
@@ -134,8 +141,8 @@ namespace Sahmie.Core.Domain.Periods.Entities
         {
             DomainBusinessResult organSarfaslResult = new();
 
-            if (GetAllocatedCount() + parameters.SahmiehCount > SahmiehCount)
-                organSarfaslResult.AddError(TranslatorKeys.VALIDATION_ERROR_Not_MAX_VALUE, TranslatorKeys.OrganSarfaslSahmiehCount, TranslatorKeys.SarfaslSahmiehCount);
+            //if (GetAllocatedCount() > parameters.SahmiehCount)
+            //    organSarfaslResult.AddError(TranslatorKeys.VALIDATION_ERROR_Not_MAX_VALUE, TranslatorKeys.OrganSarfaslSahmiehCount, TranslatorKeys.SarfaslSahmiehCount);
 
 
             if (_organSarfasls.Any(a => a.OrganId == parameters.OrganId /*&& a.ProvinceId == parameters.ProvinceId*/ && a.Id != parameters.Id))

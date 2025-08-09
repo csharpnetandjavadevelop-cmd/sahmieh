@@ -7,12 +7,14 @@ using Microsoft.Extensions.Configuration;
 using Sahmie.Core.ApplicationServices.Users.DomainServices.SSO;
 using Sahmie.Core.Contract.Periods.Commands;
 using Sahmie.Core.Contract.Periods.DomainServices.GetPeriodGraph;
+using Sahmie.Core.Contract.Periods.DomainServices.PeriodDomainService;
 using Sahmie.Core.Contract.Periods.Queries;
 using Sahmie.Core.Contract.Users.Commands;
 using Sahmie.Core.Contract.Users.DomainServices.GetUserGraph;
 using Sahmie.Core.Contract.Users.Queries;
 using Sahmie.Core.Domain.Common.DomainBusiness;
 using Sahmie.Core.Domain.Common.Translators;
+using Sahmie.Core.Domain.Organs.Entities;
 using Sahmie.Core.Domain.Periods.Entities;
 using Sahmie.Core.Domain.Periods.Parameters;
 using Sahmie.Core.Domain.Users.Entities;
@@ -33,6 +35,7 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.OrganSarfasl.CreateOr
         private readonly IPeriodQueryRepository _periodQueryRepository;
         private readonly IPeriodCommandRepository _commandRepository;
         private readonly IUserQueryRepository _userQueryRepository;
+        private readonly IPeriodDomainService periodDomainService;
         private readonly IGetPeriodGraph _getServiceGraph;
         private readonly IConfiguration _configuration;
         private readonly IGetUserGraph _getUserGraph;
@@ -46,7 +49,8 @@ IUserQueryRepository userQueryRepository,
 IGetUserGraph getUserGraph,
 IUserCommandRepository userCommandRepository,
 IConfiguration configuration,
-IPeriodQueryRepository periodQueryRepository) : base(maadServices)
+IPeriodQueryRepository periodQueryRepository,
+IPeriodDomainService periodDomainService) : base(maadServices)
         {
             _commandRepository = commandRepository;
             _getServiceGraph = getServiceGraph;
@@ -56,6 +60,7 @@ IPeriodQueryRepository periodQueryRepository) : base(maadServices)
             _userCommandRepository = userCommandRepository;
             _configuration = configuration;
             _periodQueryRepository = periodQueryRepository;
+            this.periodDomainService = periodDomainService;
         }
 
         #endregion
@@ -63,6 +68,31 @@ IPeriodQueryRepository periodQueryRepository) : base(maadServices)
         {
             _logger.Information("CreateOrganSarfaslCommand : {@request} ", request);
 
+            var resOrganSarfasl = await periodDomainService.CreateOrganSarFasl(new RequestResponse.Periods.Commands.OrganSarfasl.CreateOrganSarfasl.CreateOrganSarfaslCommand()
+            {
+                ProvinceId = request.ProvinceId,
+                SahmiehCount = request.SahmiehCount,
+                SarfaslId = request.SarfaslId,
+                ManagerUser = new RequestResponse.Periods.Commands.OrganSarfasl.CreateOrganSarfasl.CreateOrganSarfaslUser()
+                {
+                    FirstName = request.ManagerUser.FirstName,
+                    LastName = request.ManagerUser.LastName,
+                    Id = request.ManagerUser.Id,
+                    MobileNo = request.ManagerUser.MobileNo,
+                    NationalCode = request.ManagerUser.NationalCode,
+                }
+            });
+
+            if (!resOrganSarfasl.IsSuccess)
+            {
+                foreach (var error in resOrganSarfasl.Errors)
+                {
+                    AddMessage(error.Message, error.Parameters);
+                }
+                return Result(0, ApplicationServiceStatus.ValidationError);
+            }
+
+            return Ok(resOrganSarfasl.Result.Id);
 
             var sarfasl_ = await _periodQueryRepository.GetSarfaslByIdAsync(request.SarfaslId);
             var subperiod_ = await _periodQueryRepository.GetSubPeriodByIdAsync(sarfasl_.SubPeriodId);
@@ -128,14 +158,14 @@ IPeriodQueryRepository periodQueryRepository) : base(maadServices)
                 return Result(0, ApplicationServiceStatus.ValidationError);
             }
 
-            var Organsargasl = sarfasl.OrganSarfasls.Single(o => o.ProvinceId == request.ProvinceId);
-            if(Organsargasl != null)
-            {
-                AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_IS_DUPLICATED, TranslatorKeys.OrganSarfasl]);
-                return Result(0, ApplicationServiceStatus.ValidationError);
-            }
+            //var Organsargasl = sarfasl.OrganSarfasls.Single(o => o.ProvinceId == request.ProvinceId);
+            //if(Organsargasl != null)
+            //{
+            //    AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_IS_DUPLICATED, TranslatorKeys.OrganSarfasl]);
+            //    return Result(0, ApplicationServiceStatus.ValidationError);
+            //}
 
-           var SumSahmiehCountORganSarfasl= sarfasl.OrganSarfasls.Sum(s => s.SahmiehCount);
+            var SumSahmiehCountORganSarfasl = sarfasl.OrganSarfasls.Sum(s => s.SahmiehCount);
             if (SumSahmiehCountORganSarfasl + request.SahmiehCount > sarfasl.SahmiehCount)
             {
                 AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_SahmieCountSarfasl_IsOver]);

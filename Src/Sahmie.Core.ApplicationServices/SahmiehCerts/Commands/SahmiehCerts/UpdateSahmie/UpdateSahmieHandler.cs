@@ -73,7 +73,8 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Upd
             }
             #endregion
 
-            if (sahmie.IsRegisteredInKarevan)
+            //if (sahmie.IsRegisteredInKarevan)
+            if (!string.IsNullOrEmpty(sahmie.KarevanDetail))
             {
                 AddMessage(translator[TranslatorKeys.VALIDATION_ERROR_SahmieIsRegisteredInKarevan]);
                 return Result(ApplicationServiceStatus.ValidationError);
@@ -115,7 +116,7 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Upd
                 return Result(ApplicationServiceStatus.ValidationError);
             }
 
-            SahmieUpdateParameter updateParameter = new SahmieUpdateParameter(request.CityBirthPlaceId, request.CityDispatchId, request.PostalCode, postalCodeResponse.Address, request.KargroupId);
+            SahmieUpdateParameter updateParameter = new SahmieUpdateParameter(request.CityBirthPlaceId, request.CityDispatchId, request.PostalCode, postalCodeResponse.Address, request.KargroupId, request.JobId, request.EducationId, request.MaritalStatus);
             //Validate validate = new Validate();
 
             sahmie.Update(updateParameter);

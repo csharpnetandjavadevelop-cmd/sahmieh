@@ -109,7 +109,7 @@ namespace Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.CreateS
              .NotEmpty()
              .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSahmieCommand.PostalCode)]);
 
-            
+
 
 
             #region CityDispatchId
@@ -169,9 +169,36 @@ namespace Sahmie.Core.RequestResponse.SahmiehCerts.Commands.SahmiehCerts.CreateS
                 .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_VALID,
                                         nameof(CreateSahmieCommand.Sex)]);
             #endregion
+
+            #region MaritalStatus
+            RuleFor(c => c.MaritalStatus)
+                .NotEmpty()
+                .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY,
+                                        nameof(CreateSahmieCommand.MaritalStatus)])
+                .IsInEnum()
+                .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_NOT_VALID,
+                                        nameof(CreateSahmieCommand.MaritalStatus)]);
+            #endregion
+
+
             //RuleFor(q => q.IsRegisteredInKarevan)
             // .NotNull()
             // .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSahmieCommand.IsRegisteredInKarevan)]);
+
+            RuleFor(q => q.JobId)
+             .NotEmpty()
+             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSahmieCommand.JobId)])
+            .GreaterThan(0)
+                .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_MIN_VALUE,
+                                        nameof(CreateSahmieCommand.JobId), "0"]);
+
+            RuleFor(q => q.EducationId)
+             .NotEmpty()
+             .WithMessage(translator[Domain.Common.Translators.TranslatorKeys.VALIDATION_ERROR_NOT_EMPTY, nameof(CreateSahmieCommand.EducationId)])
+             .GreaterThan(0)
+                .WithMessage(translator[TranslatorKeys.VALIDATION_ERROR_MIN_VALUE,
+                                        nameof(CreateSahmieCommand.EducationId), "0"]);
+
         }
     }
 }

@@ -27,8 +27,9 @@ namespace Sahmie.Infra.Sql.Command.Users.Repositories
             if (model.Id.HasValue)
                 query = query.Where(s => s.Id == model.Id);
             if (model.BusinessId != null)
-                query = query.Where(s => s.BusinessId == model.BusinessId); 
-             
+                query = query.Where(s => s.BusinessId == model.BusinessId);
+
+            query = query.Include(s => s.Roles.Where(c => c.IsDeleted == false));
 
             return await query.AsSplitQuery().FirstOrDefaultAsync();
         }

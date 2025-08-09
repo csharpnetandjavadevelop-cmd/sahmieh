@@ -13,6 +13,7 @@ namespace Sahmie.Infra.Sql.Query.Users.Entities
         public Guid BusinessId { get; set; }
         public long RoleId { get; set; }
         public long UserId { get; set; }
+        public bool IsDeleted { get; set; }
         public string? CreatedByUserId { get; set; }
         public DateTime? CreatedDateTime { get; set; }
         public string? ModifiedByUserId { get; set; }

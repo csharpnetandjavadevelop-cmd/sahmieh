@@ -1,6 +1,8 @@
 ﻿using AutoMapper;
 using Google.Protobuf.WellKnownTypes;
-using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmiesByNationalCode;
+using Sahmie.Core.RequestResponse.SahmiehCerts.DomainServices.GetSahmiesByNationalCode;
+using Sahmie.Core.RequestResponse.SahmiehCerts.DomainServices.RemoveKarevanDetail;
+using Sahmie.Core.RequestResponse.SahmiehCerts.DomainServices.AddKarevanDetail;
 using Sahmie.Endpoint.EndPoints.GrpcService.Protos;
 
 
@@ -32,5 +34,10 @@ public class SahmieUmrahGrpcMapConfig : Profile
                        opt.AllowNull();
                        opt.Condition((src, dest, srcMember) => srcMember != null);
                    });
+
+        CreateMap<AddKarevanDetailGrpcRequest, AddKarevanDetailCommand>().ReverseMap();
+        CreateMap<RemoveKarevanDetailGrpcRequest, RemoveKarevanDetailCommand>().ReverseMap();
+
+
     }
 }

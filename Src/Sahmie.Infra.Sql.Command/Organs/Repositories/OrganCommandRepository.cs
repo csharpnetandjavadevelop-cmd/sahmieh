@@ -22,7 +22,7 @@ namespace Sahmie.Infra.Sql.Command.Organs.Repositories
         public async Task<Organ?> GetGraph(GetOrganGraphInputModel model)
         {
             var query = _dbContext.Organs
-                //.Where(s => !s.)
+                .Where(s => !s.IsDeleted)
                 .AsQueryable();
 
             if (model.Id.HasValue)

@@ -59,6 +59,11 @@ public class GetSahmieBankStatusHandler : QueryHandler<GetSahmieBankStatusQuery,
                 NationalCode = request.NationalCode
             });
 
+            if (sabtAhvalResponse is null)
+            {
+                res.AddError(_translator[TranslatorKeys.VALIDATION_ERROR_NOT_EXIST]);
+                return Result(res);
+            }
 
 
             _logger.Information("serviceExternalRepository GetSabtAhaval response : {@sabtAhvalResponse} ", sabtAhvalResponse);
@@ -67,11 +72,6 @@ public class GetSahmieBankStatusHandler : QueryHandler<GetSahmieBankStatusQuery,
 
             GetSahmieBankStatusResponse bankData = new();
 
-            if (sabtAhvalResponse is null)
-            {
-                res.AddError(_translator[TranslatorKeys.VALIDATION_ERROR_NOT_EXIST]);
-                return Result(res);
-            }
 
             if (request.Bank == Bank.Melli)
             {

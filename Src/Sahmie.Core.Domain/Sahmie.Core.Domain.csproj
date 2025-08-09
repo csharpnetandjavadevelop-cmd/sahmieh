@@ -13,7 +13,7 @@
 	  <PackageReference Include="Maad.Core.Domain" Version="8.6.6" />
     <PackageReference Include="Maad.Utilities" Version="8.7.0.5" />
     <PackageReference Include="SingleWindow.CompletionInfo.GrpcClientService" Version="1.0.34.1" />
-    <PackageReference Include="SingleWindow.ExternalApiGrpcClientService" Version="2.0.25" />
+    <PackageReference Include="SingleWindow.ExternalApiGrpcClientService" Version="2.0.27" />
 
   </ItemGroup>
 	<ItemGroup>

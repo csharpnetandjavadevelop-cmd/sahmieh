@@ -12,7 +12,7 @@ namespace Sahmie.Infra.Sql.Command.SahmiehCerts.Configurations
     public class SahmieConfiguration : IEntityTypeConfiguration<SahmieCertificate>
     {
         public void Configure(EntityTypeBuilder<SahmieCertificate> builder)
-        {  
+        {
             builder.Property(x => x.FatherName).HasConversion(x => x.Value, y => Title.FromString(y)).HasMaxLength(500).IsRequired();
             builder.OwnsOne(p => p.FullName, buildAction: buildAction =>
             {
@@ -42,6 +42,9 @@ namespace Sahmie.Infra.Sql.Command.SahmiehCerts.Configurations
                 builderAction.Property(p1 => p1.Value).HasMaxLength(10).HasColumnName("NationalCodeFollower").IsRequired();
             });
 
+            builder.HasIndex(e => e.InviteNo, "PK_InviteNo").IsUnique();
+            builder.Property(p => p.InviteNo).HasColumnName("InviteNo").IsRequired();
+            builder.Property(p => p.KarevanDetail).HasColumnName("KarevanDetail").HasMaxLength(25);
         }
     }
 }

@@ -47,6 +47,7 @@
         public const string VALIDATION_ERROR_ZaerHasSanad = nameof(VALIDATION_ERROR_ZaerHasSanad);
         public const string VALIDATION_ERROR_OrganWithOrganTypeCannotBeDeletedOrUpdated = nameof(VALIDATION_ERROR_ZaerHasSanad);
         public const string VALIDATION_ERROR_INVALID_ServiceData = nameof(VALIDATION_ERROR_INVALID_ServiceData);
+        public const string VALIDATION_ERROR_Sarfasl_Has_Organ = nameof(VALIDATION_ERROR_Sarfasl_Has_Organ);
         #endregion
 
         #region Person
@@ -58,6 +59,7 @@
         public const string VALIDATION_ERROR_INVALID_BANK_SANAD_UMRAH = nameof(VALIDATION_ERROR_INVALID_BANK_SANAD_UMRAH);
         public const string VALIDATION_ERROR_NOT_Exist_NationalCodeANDSANADNUMBER = nameof(VALIDATION_ERROR_NOT_Exist_NationalCodeANDSANADNUMBER);
         public const string VALIDATION_ERROR_PERSON_IS_IN_PASSENGER_GROUP = nameof(VALIDATION_ERROR_PERSON_IS_IN_PASSENGER_GROUP);
+        public const string VALIDATION_ERROR_PERSON_Has_Dispatched_In_Recent_Years = nameof(VALIDATION_ERROR_PERSON_Has_Dispatched_In_Recent_Years);
         public const string VALIDATION_ERROR_FollowNationalCodeNotFoundInSingleWindow = nameof(VALIDATION_ERROR_FollowNationalCodeNotFoundInSingleWindow);
         public const string VALIDATION_ERROR_FollowSanadNotFoundInSingleWindow = nameof(VALIDATION_ERROR_FollowSanadNotFoundInSingleWindow);
         public const string VALIDATION_ERROR_DueToRegistrationInCaravanNotPossibleToCancelQuota = nameof(VALIDATION_ERROR_DueToRegistrationInCaravanNotPossibleToCancelQuota);
@@ -69,9 +71,14 @@
         public const string VALIDATION_ERROR_InvalidInviteNumber = nameof(VALIDATION_ERROR_InvalidInviteNumber);
         public const string VALIDATION_ERROR_SahmieHasSanad = nameof(VALIDATION_ERROR_SahmieHasSanad);
         public const string VALIDATION_ERROR_SahmieIsRegisteredInKarevan = nameof(VALIDATION_ERROR_SahmieIsRegisteredInKarevan);
+        public const string VALIDATION_ERROR_SahmieSubPeriodDateIsOver = nameof(VALIDATION_ERROR_SahmieSubPeriodDateIsOver);
         public const string VALIDATION_ERROR_NOT_Exist_NationalCodeANDSANADNUMBERFollower = nameof(VALIDATION_ERROR_NOT_Exist_NationalCodeANDSANADNUMBERFollower);
         public const string VALIDATION_ERROR_NOT_EMPTY_NationalCodeANDSANADNUMBERFollower = nameof(VALIDATION_ERROR_NOT_EMPTY_NationalCodeANDSANADNUMBERFollower);
         public const string VALIDATION_ERROR_NOT_Valid_FollowerStateSanadNumber = nameof(VALIDATION_ERROR_NOT_Valid_FollowerStateSanadNumber);
+        public const string VALIDATION_ERROR_Sahmie_NOT_Created_In_CompletionInfo = nameof(VALIDATION_ERROR_Sahmie_NOT_Created_In_CompletionInfo);
+        public const string VALIDATION_ERROR_Sahmie_Is_Duplicate = nameof(VALIDATION_ERROR_Sahmie_Is_Duplicate);
+        public const string VALIDATION_ERROR_Sahmie_FOUND = nameof(VALIDATION_ERROR_Sahmie_FOUND);
+        public const string VALIDATION_ERROR_FORUPDATE_ISNotActive = nameof(VALIDATION_ERROR_FORUPDATE_ISNotActive);
 
         public const string KargroupId = nameof(KargroupId);
 
@@ -136,6 +143,7 @@
         public const string PeriodTitle = nameof(PeriodTitle);
         public const string PeriodDescription = nameof(PeriodDescription);
         public const string PeriodDuration = nameof(PeriodDuration);
+        public const string PeriodType = nameof(PeriodType);
 
         public const string SubPeriod = nameof(SubPeriod);
         public const string SubPeriodId = nameof(SubPeriodId);
@@ -150,6 +158,15 @@
         public const string Sarfasl = nameof(Sarfasl);
         public const string BonyadShahid = nameof(BonyadShahid);
 
+        public const string IsFollowParent = nameof(IsFollowParent);
+        public const string TypeRegistry = nameof(TypeRegistry);
+        public const string IsActive = nameof(IsActive);
+        public const string SahmiehCount = nameof(SahmiehCount);
+        public const string ManagerUserId = nameof(ManagerUserId);
+        public const string ManagerUserFirstName = nameof(ManagerUserFirstName);
+        public const string ManagerUserLastName = nameof(ManagerUserLastName);
+        public const string ManagerUserNationalCode = nameof(ManagerUserNationalCode);
+        public const string ManagerUserMobileNo = nameof(ManagerUserMobileNo);
 
 
         #endregion

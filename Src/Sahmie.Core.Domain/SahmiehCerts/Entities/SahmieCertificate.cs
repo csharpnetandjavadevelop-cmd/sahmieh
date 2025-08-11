@@ -85,10 +85,10 @@ namespace Sahmie.Core.Domain.SahmiehCerts.Entities
             }
 
             string baseString = baseNumber.ToString();
-            if (baseString.Length > 7)
-            {
-                baseString = baseString.Substring(baseString.Length - 7);
-            }
+            //if (baseString.Length > 7)
+            //{
+            //    baseString = baseString.Substring(baseString.Length - 7);
+            //}
             return long.Parse(baseString);
         }
         public static DomainBusinessResult<SahmieCertificate> Create(SahmieCreateParameter parameters)

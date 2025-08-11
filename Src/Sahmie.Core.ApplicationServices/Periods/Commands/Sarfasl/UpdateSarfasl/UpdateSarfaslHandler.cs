@@ -154,6 +154,15 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Sarfasl.UpdateSarfasl
                     var userResult = await _getUserGraph.GetGraph(model: getUserGraphInputModel);
                     var user = userResult.Result;
                     user.update(new Domain.Users.Parameters.UserUpdateParameter(request.ManagerUser.MobileNo, request.OrganId, organ.ProvinceId));
+
+                    if (organ.TypeOrganEngTitle != "HajoZiarat")
+                    {
+                        user.AssignRole(2);
+                    }
+                    else
+                    {
+                        user.AssignRole(3);
+                    }
                 }
                 else
                 {

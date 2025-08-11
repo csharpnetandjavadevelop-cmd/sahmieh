@@ -87,7 +87,7 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Sarfasl.UpdateSarfasl
 
             }
 
-            
+
 
             #region Get Period Graph
             GetPeriodGraphInputModel getPeriodGraphInputModel = new()
@@ -153,7 +153,7 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Sarfasl.UpdateSarfasl
                     };
                     var userResult = await _getUserGraph.GetGraph(model: getUserGraphInputModel);
                     var user = userResult.Result;
-                    user.update(new Domain.Users.Parameters.UserUpdateParameter(request.ManagerUser.MobileNo, request.OrganId, 0));
+                    user.update(new Domain.Users.Parameters.UserUpdateParameter(request.ManagerUser.MobileNo, request.OrganId, organ.ProvinceId));
                 }
                 else
                 {
@@ -238,7 +238,14 @@ namespace Sahmie.Core.ApplicationServices.Periods.Commands.Sarfasl.UpdateSarfasl
                     return Result(ApplicationServiceStatus.ValidationError);
                 }
 
-                res.Result.AssignRole(2);
+                if (organ.TypeOrganEngTitle != "HajoZiarat")
+                {
+                    res.Result.AssignRole(2);
+                }
+                else
+                {
+                    res.Result.AssignRole(3);
+                }
 
                 _userCommandRepository.Insert(res.Result);
                 _userCommandRepository.Commit();

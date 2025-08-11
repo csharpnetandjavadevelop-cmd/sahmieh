@@ -421,20 +421,43 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
 
         if (query.Role.ToLower() == "operator")
         {
-            var list = from s in _dbContext.Sarfasls
-                       join o in _dbContext.Organs on s.OrganId equals o.Id
-                       join os in _dbContext.OrganSarfasls on new { s.OrganId, SarfaslId = s.Id } equals new { os.OrganId, os.SarfaslId }
-                       //join user in _dbContext.Users on s.ManagerUserId equals user.Id
-                       where !s.IsDeleted && !o.IsDeleted && !os.IsDeleted
-                           && (os.OrganId == query.OrganId)
-                           && (os.ProvinceId == query.ProvinceId)
-                           && (os.ManagerUserId == query.UserId)
-                       select new GetSarfaslsByOrganIdDropDownResponse()
-                       {
-                           Value = s.Id,
-                           Label = query.OrganId == 0 ? string.Concat(s.Title, " - ", o.Title) : s.Title,
-                       };
-            return list.ToList();
+            var sahmies = (from sa in _dbContext.Sahmies
+                           join os in _dbContext.OrganSarfasls on sa.OrganSarfaslId equals os.Id
+                           where !sa.IsDeleted && !os.IsDeleted
+                               && (os.OrganId == query.OrganId)
+                               && (os.ProvinceId == query.ProvinceId)
+                               && (os.ManagerUserId == query.UserId)
+                           select new
+                           {
+                               SarfaslId = sa.SarfaslId
+                           }).ToList();
+
+            var sahmieCounts = sahmies.GroupBy(x => x.SarfaslId).ToDictionary(g => g.Key, g => g.Count());
+
+            var list = (from s in _dbContext.Sarfasls
+                        join o in _dbContext.Organs on s.OrganId equals o.Id
+                        join os in _dbContext.OrganSarfasls on new { s.OrganId, SarfaslId = s.Id } equals new { os.OrganId, os.SarfaslId }
+                        //join user in _dbContext.Users on s.ManagerUserId equals user.Id 
+                        where !s.IsDeleted && !o.IsDeleted && !os.IsDeleted
+                            && (os.OrganId == query.OrganId)
+                            && (os.ProvinceId == query.ProvinceId)
+                            && (os.ManagerUserId == query.UserId)
+                        select new
+                        {
+                            SarfaslId = s.Id,
+                            SarfaslTitle = s.Title,
+                            OrganTitle = o.Title,
+                            SahmiehCount = os.SahmiehCount.ToString()// /*query.OrganId == 0 ? string.Concat(s.Title, " - ", o.Title) :*/ string.Concat(s.Title, " - تعداد سهمیه : ", os.SahmiehCount, " - باقیمانده : ", os.SahmiehCount - (sahmieCounts.TryGetValue(s.Id,out var cnt) ? cnt : 0))
+                        }).ToList();
+
+            var result = list.Select(r => new GetSarfaslsByOrganIdDropDownResponse
+            {
+                Value = r.SarfaslId,
+                Label = string.Concat(r.SarfaslTitle, " - تعداد سهمیه : ", r.SahmiehCount, " - باقیمانده : ", int.Parse(r.SahmiehCount) - (sahmieCounts.TryGetValue(r.SarfaslId, out var cnt) ? cnt : 0))
+            });
+
+
+            return result.ToList();
         }
 
         return null;

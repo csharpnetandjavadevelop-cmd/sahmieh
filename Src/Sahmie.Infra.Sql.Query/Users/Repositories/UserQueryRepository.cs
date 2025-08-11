@@ -27,8 +27,8 @@ public class UserQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, IU
                    join province in _dbContext.Provinces on u.ProvinceId equals province.Id into pr
                    from p in pr.DefaultIfEmpty()
                    join organ in _dbContext.Organs on u.OrganId equals organ.Id into org
-                   from o in org.DefaultIfEmpty()
-                   where !o.IsDeleted &&
+                   from o in org.Where(o => !o.IsDeleted).DefaultIfEmpty()
+                   where //!o.IsDeleted &&
                         (query.Id == null || u.Id == query.Id)
                      && (string.IsNullOrEmpty(query.Mobile) || u.MobileNo == query.Mobile)
                      && (string.IsNullOrEmpty(query.NationalCode) || u.NationalCode == query.NationalCode)

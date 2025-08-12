@@ -22,6 +22,7 @@ using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.GetSahmiesFo
 using SingelWindow.CompletionInfo.GrpcClientService.protos.CompletionInfoUmrah;
 using Sahmie.Core.Domain.Common.Enums.MaritalStatus;
 using Sahmie.Core.RequestResponse.SahmiehCerts.Queries.SahmiehCerts.ReportSahmies;
+using Sahmie.Core.Domain.Periods.Entities;
 
 namespace Sahmie.Infra.Sql.Query.SahmiehCerts.Repositories;
 
@@ -54,6 +55,7 @@ public class SahmieQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                                      && (string.IsNullOrEmpty(query.NationalCode) || s.NationalCode == query.NationalCode))
                                      && p.Type == (PeriodType)query.PeriodTypeId
                                      && pr.Id == query.ProvinceId
+                                     && (query.OrganId == null || sarf.OrganId == query.OrganId)
                              select new GetSahmiesResponse()
                              {
                                  Id = s.Id,

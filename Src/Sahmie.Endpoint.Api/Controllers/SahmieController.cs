@@ -157,6 +157,16 @@ namespace Sahmie.Endpoint.Api.Controllers
                 return Unauthorized();
             }
 
+            string organId = "0";
+            try
+            {
+                organId = claims.Claims.Where(c => c.Type.ToLower() == "organid").First().Value;
+            }
+            catch (Exception)
+            {
+
+            }
+
             string provinceId = "0";
             try
             {
@@ -167,6 +177,7 @@ namespace Sahmie.Endpoint.Api.Controllers
 
             }
             query.ProvinceId = long.Parse(provinceId);
+            query.OrganId = long.Parse(organId);
             return await Query<GetSahmiesQuery, DataResult<List<GetSahmiesResponse>>>(query);
         }
 

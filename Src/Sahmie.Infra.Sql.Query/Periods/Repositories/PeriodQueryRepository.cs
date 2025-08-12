@@ -859,7 +859,8 @@ public class PeriodQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
         {
             var listSahmies = (from s in _dbContext.Sahmies
                                join os in _dbContext.OrganSarfasls on s.OrganSarfaslId equals os.Id
-                               where !os.IsDeleted && !s.IsDeleted && os.Id == organSarfasl.Id
+                               where !os.IsDeleted && !s.IsDeleted
+                               /*&& os.Id == organSarfasl.Id */&& os.ProvinceId == organSarfasl.ProvinceId && s.SarfaslId == organSarfasl.SarfaslId && os.OrganId == organSarfasl.OrganId
                                select new
                                {
                                    sahmieId = s.Id,

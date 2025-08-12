@@ -11,6 +11,7 @@ public class ReportSahmiesQuery : PageQuery<DataResult<List<ReportSahmiesRespons
     //[bindnever]
     //public long ProvinceId { get; set; }
     public long? SarfaslId { get; set; }
+    public long? OrganId { get; set; }
     public string? NationalCode { get; set; }
     public PeriodType PeriodTypeId { get; set; }
 }

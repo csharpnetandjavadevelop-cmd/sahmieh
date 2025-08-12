@@ -126,7 +126,7 @@
         
         public const string Sahmie = nameof(Sahmie);
         public const string VALIDATION_ERROR_SahmieCountIsOver = nameof(VALIDATION_ERROR_SahmieCountIsOver);
-        public const string VALIDATION_ERROR_SahmieCountSarfasl_IsOver = nameof(VALIDATION_ERROR_SahmieCountIsOver);
+        public const string VALIDATION_ERROR_SahmieCountSarfasl_IsOver = nameof(VALIDATION_ERROR_SahmieCountSarfasl_IsOver);
 
         public const string SarfaslTitle = nameof(SarfaslTitle);
 

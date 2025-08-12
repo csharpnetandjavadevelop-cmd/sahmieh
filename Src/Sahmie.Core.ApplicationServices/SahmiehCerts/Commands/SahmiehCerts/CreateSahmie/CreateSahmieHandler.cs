@@ -275,7 +275,7 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
                 var inquiryMellatResponse = await _paydariMellatRepository.HajRegInqueryMellat(inquiryMellatRequest);
                 foreach (var item in inquiryMellatResponse.HajRegResult)
                 {
-                    if (item.SettleDate != 0)
+                    if (item.SettleDate == 0)
                     {
                         AddMessage(_translator[TranslatorKeys.VALIDATION_ERROR_ZaerHasSanad]);
                         return Result(0, ApplicationServiceStatus.ValidationError);
@@ -291,7 +291,7 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
 
                 foreach (var item in responseInquiryMelli.SanadMellies)
                 {
-                    if (item.ZaerStatus == "70")
+                    if (item.ZaerStatus != "70")
                     {
                         AddMessage(_translator[TranslatorKeys.VALIDATION_ERROR_ZaerHasSanad]);
                         return Result(0, ApplicationServiceStatus.ValidationError);

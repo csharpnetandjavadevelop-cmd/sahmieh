@@ -312,7 +312,7 @@ namespace Sahmie.Core.ApplicationServices.SahmiehCerts.Commands.SahmiehCerts.Cre
             SahmieCreateParameter createParameter = new SahmieCreateParameter(sarfasl.PeriodId,
                                                                               sarfasl.SubPeriodId,
                                                                               request.SarfaslId,
-                                                                              organSarfasl.Data.First().Id,
+                                                                              PrvOrgansarfasl.Id,
                                                                               request.NationalCode,
                                                                               request.FirstName,
                                                                               request.LastName,

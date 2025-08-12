@@ -183,8 +183,34 @@ namespace Sahmie.Endpoint.Api.Controllers
 
         [RoleRequirement("Admin, Organ")]
         [HttpGet("ReportSahmies")]
-        public async Task<IActionResult> ReportSahmies([FromQuery] ReportSahmiesQuery query) 
-            => await Query<ReportSahmiesQuery, DataResult<List<ReportSahmiesResponse>>>(query);
+        public async Task<IActionResult> ReportSahmies([FromQuery] ReportSahmiesQuery query)
+        {
+            var token = Request.Headers["Authorization"].ToString();
+            if (string.IsNullOrWhiteSpace(token))
+                return Unauthorized();
+
+            if (string.IsNullOrEmpty(Request.Headers["Authorization"]))
+                return Unauthorized();
+            ClaimsPrincipal principal = new ClaimsPrincipal();
+            var claims = TokenService.IsValidTokenExternal("JwtSettings", token, HttpContext, _configuration, out principal);
+            if (claims is null)
+            {
+
+                return Unauthorized();
+            }
+
+            string organId = "0";
+            try
+            {
+                organId = claims.Claims.Where(c => c.Type.ToLower() == "organid").First().Value;
+            }
+            catch (Exception)
+            {
+
+            }
+            query.OrganId = long.Parse(organId);
+            return await Query<ReportSahmiesQuery, DataResult<List<ReportSahmiesResponse>>>(query);
+        }
 
         [RoleRequirement("Admin, Organ")]
         [HttpGet("GetSahmiesForExcel")]

@@ -124,6 +124,7 @@ public class SahmieQueryRepository : BaseQueryRepository<SahmieQueryDbContext>, 
                                      && (query.SarfaslId == null || s.SarfaslId == query.SarfaslId)
                                      && (string.IsNullOrEmpty(query.NationalCode) || s.NationalCode == query.NationalCode))
                                      && p.Type == (PeriodType)query.PeriodTypeId
+                                     && (query.OrganId == null || sarf.OrganId == query.OrganId)
                              select new ReportSahmiesResponse()
                              {
                                  Id = s.Id,

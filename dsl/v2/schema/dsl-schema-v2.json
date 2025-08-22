@@ -1,0 +1,1245 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://sahmie.com/schemas/dsl/v2.0.0/schema.json",
+  "title": "Sahmie DSL Schema",
+  "description": "JSON Schema for Sahmie Domain Specific Language (DSL) v2.0",
+  "type": "object",
+  "required": ["version", "metadata", "configuration"],
+  
+  "definitions": {
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-((?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$",
+      "description": "Semantic version number"
+    },
+    
+    "identifier": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+      "description": "Valid identifier name"
+    },
+    
+    "namespace": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9]*(\\.[A-Za-z][A-Za-z0-9]*)*$",
+      "description": "Valid namespace format"
+    },
+    
+    "dataType": {
+      "type": "string",
+      "enum": [
+        "string", "int", "long", "decimal", "double", "float", "bool", "byte",
+        "DateTime", "DateTime?", "DateOnly", "TimeOnly", "TimeSpan", "Guid",
+        "byte[]", "object", "dynamic"
+      ],
+      "description": "Supported data types"
+    },
+    
+    "httpMethod": {
+      "type": "string",
+      "enum": ["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"],
+      "description": "HTTP methods"
+    },
+    
+    "entityType": {
+      "type": "string",
+      "enum": ["aggregateRoot", "entity", "valueObject"],
+      "description": "Domain entity types"
+    },
+    
+    "relationshipType": {
+      "type": "string",
+      "enum": ["oneToOne", "oneToMany", "manyToOne", "manyToMany"],
+      "description": "Entity relationship types"
+    },
+    
+    "cascadeAction": {
+      "type": "string",
+      "enum": ["cascade", "restrict", "setNull", "noAction"],
+      "description": "Cascade delete actions"
+    },
+    
+    "property": {
+      "type": "object",
+      "required": ["name", "type"],
+      "properties": {
+        "name": {"$ref": "#/definitions/identifier"},
+        "type": {
+          "oneOf": [
+            {"$ref": "#/definitions/dataType"},
+            {"$ref": "#/definitions/identifier"}
+          ]
+        },
+        "description": {"type": "string"},
+        "isPrimaryKey": {"type": "boolean", "default": false},
+        "isForeignKey": {"type": "boolean", "default": false},
+        "isRequired": {"type": "boolean", "default": false},
+        "isUnique": {"type": "boolean", "default": false},
+        "isIndexed": {"type": "boolean", "default": false},
+        "isGenerated": {"type": "boolean", "default": false},
+        "isValueObject": {"type": "boolean", "default": false},
+        "isEnum": {"type": "boolean", "default": false},
+        "isSensitive": {"type": "boolean", "default": false},
+        "isComputed": {"type": "boolean", "default": false},
+        "searchable": {"type": "boolean", "default": false},
+        "maxLength": {"type": "integer", "minimum": 1},
+        "minLength": {"type": "integer", "minimum": 0},
+        "defaultValue": {"type": "string"},
+        "references": {"$ref": "#/definitions/identifier"},
+        "strategy": {
+          "type": "string",
+          "enum": ["identity", "sequence", "guid", "custom"]
+        },
+        "access": {
+          "type": "string",
+          "enum": ["public", "private", "protected", "internal"]
+        },
+        "get": {"type": "boolean"},
+        "set": {"type": "boolean"}
+      }
+    },
+    
+    "method": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": {"$ref": "#/definitions/identifier"},
+        "description": {"type": "string"},
+        "static": {"type": "boolean", "default": false},
+        "abstract": {"type": "boolean", "default": false},
+        "virtual": {"type": "boolean", "default": false},
+        "override": {"type": "boolean", "default": false},
+        "async": {"type": "boolean", "default": true},
+        "generic": {"type": "string"},
+        "constraint": {"type": "string"},
+        "returns": {"type": "string"},
+        "parameters": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {"type": "string"},
+              {
+                "type": "object",
+                "required": ["name", "type"],
+                "properties": {
+                  "name": {"type": "string"},
+                  "type": {"type": "string"},
+                  "required": {"type": "boolean", "default": true},
+                  "default": {}
+                }
+              }
+            ]
+          }
+        },
+        "access": {
+          "type": "string",
+          "enum": ["public", "private", "protected", "internal"]
+        },
+        "businessRules": {
+          "type": "array",
+          "items": {"$ref": "#/definitions/businessRule"}
+        },
+        "implementation": {
+          "type": "string",
+          "enum": ["auto", "custom", "template"]
+        },
+        "template": {"type": "string"},
+        "includes": {
+          "type": "array",
+          "items": {"type": "string"}
+        }
+      }
+    },
+    
+    "relationship": {
+      "type": "object",
+      "required": ["type", "target"],
+      "properties": {
+        "type": {"$ref": "#/definitions/relationshipType"},
+        "target": {"$ref": "#/definitions/identifier"},
+        "navigationProperty": {"type": "string"},
+        "foreignKey": {"type": "string"},
+        "principalKey": {"type": "string"},
+        "cascade": {"$ref": "#/definitions/cascadeAction"},
+        "lazy": {"type": "boolean", "default": true},
+        "isRequired": {"type": "boolean", "default": false},
+        "isPrivate": {"type": "boolean", "default": false}
+      }
+    },
+    
+    "businessRule": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["uniqueness", "required", "format", "range", "dateRange", "custom"]
+        },
+        "field": {"type": "string"},
+        "fields": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "collection": {"type": "string"},
+        "scope": {
+          "type": "string",
+          "enum": ["global", "local", "periodYear"]
+        },
+        "format": {"type": "string"},
+        "min": {"type": ["number", "string"]},
+        "max": {"type": ["number", "string"]},
+        "pattern": {"type": "string"},
+        "errorKey": {"type": "string"},
+        "message": {"type": "string"}
+      }
+    },
+    
+    "validation": {
+      "type": "object",
+      "properties": {
+        "rule": {
+          "type": "string",
+          "enum": [
+            "required", "email", "phone", "mobile", "url", "regex", "pattern",
+            "minLength", "maxLength", "length", "min", "max", "range",
+            "unique", "exists", "date", "dateRange", "nationalCode",
+            "postalCode", "creditCard", "iban", "custom"
+          ]
+        },
+        "value": {},
+        "min": {"type": ["number", "string"]},
+        "max": {"type": ["number", "string"]},
+        "pattern": {"type": "string"},
+        "message": {"type": "string"},
+        "property": {"type": "string"},
+        "properties": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "when": {"type": "string"},
+        "entity": {"type": "string"},
+        "method": {"type": "string"}
+      }
+    },
+    
+    "entity": {
+      "type": "object",
+      "required": ["name", "type"],
+      "properties": {
+        "name": {"$ref": "#/definitions/identifier"},
+        "type": {"$ref": "#/definitions/entityType"},
+        "description": {"type": "string"},
+        "tableName": {"type": "string"},
+        "schema": {"type": "string", "default": "dbo"},
+        "abstract": {"type": "boolean", "default": false},
+        "inherits": {"$ref": "#/definitions/identifier"},
+        "implements": {
+          "type": "array",
+          "items": {"$ref": "#/definitions/identifier"}
+        },
+        "features": {
+          "type": "object",
+          "properties": {
+            "softDelete": {"type": "boolean", "default": true},
+            "auditable": {"type": "boolean", "default": true},
+            "versionable": {"type": "boolean", "default": false},
+            "tenantAware": {"type": "boolean", "default": false},
+            "cacheable": {"type": "boolean", "default": false},
+            "searchable": {"type": "boolean", "default": false},
+            "hasValidator": {"type": "boolean", "default": true},
+            "hasRepository": {"type": "boolean", "default": true},
+            "hasCommandHandler": {"type": "boolean", "default": true},
+            "hasQueryHandler": {"type": "boolean", "default": true},
+            "hasController": {"type": "boolean", "default": true}
+          }
+        },
+        "properties": {
+          "type": "array",
+          "items": {"$ref": "#/definitions/property"}
+        },
+        "relationships": {
+          "type": "array",
+          "items": {"$ref": "#/definitions/relationship"}
+        },
+        "methods": {
+          "type": "array",
+          "items": {"$ref": "#/definitions/method"}
+        },
+        "businessRules": {
+          "type": "array",
+          "items": {"$ref": "#/definitions/businessRule"}
+        },
+        "domainEvents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": {"$ref": "#/definitions/identifier"},
+              "description": {"type": "string"},
+              "properties": {
+                "type": "array",
+                "items": {"$ref": "#/definitions/property"}
+              }
+            }
+          }
+        },
+        "invariants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "condition"],
+            "properties": {
+              "name": {"type": "string"},
+              "condition": {"type": "string"},
+              "message": {"type": "string"}
+            }
+          }
+        }
+      }
+    },
+    
+    "command": {
+      "type": "object",
+      "required": ["name", "entity"],
+      "properties": {
+        "name": {"$ref": "#/definitions/identifier"},
+        "domain": {"type": "string"},
+        "entity": {"$ref": "#/definitions/identifier"},
+        "type": {
+          "type": "string",
+          "enum": ["create", "update", "delete", "custom"]
+        },
+        "description": {"type": "string"},
+        "properties": {
+          "type": "array",
+          "items": {"$ref": "#/definitions/property"}
+        },
+        "returns": {"type": "string"},
+        "authorization": {
+          "type": "object",
+          "properties": {
+            "policies": {
+              "type": "array",
+              "items": {"type": "string"}
+            },
+            "roles": {
+              "type": "array",
+              "items": {"type": "string"}
+            },
+            "claims": {
+              "type": "array",
+              "items": {"type": "string"}
+            }
+          }
+        },
+        "validation": {
+          "type": "object",
+          "properties": {
+            "rules": {
+              "type": "array",
+              "items": {"$ref": "#/definitions/validation"}
+            }
+          }
+        },
+        "handler": {
+          "type": "object",
+          "properties": {
+            "dependencies": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["name", "type"],
+                "properties": {
+                  "name": {"type": "string"},
+                  "type": {"type": "string"}
+                }
+              }
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["action"],
+                "properties": {
+                  "action": {"type": "string"},
+                  "using": {"type": "string"},
+                  "field": {"type": "string"},
+                  "fields": {
+                    "type": "array",
+                    "items": {"type": "string"}
+                  },
+                  "method": {"type": "string"},
+                  "value": {"type": "string"},
+                  "level": {"type": "string"},
+                  "message": {"type": "string"}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    
+    "query": {
+      "type": "object",
+      "required": ["name", "entity"],
+      "properties": {
+        "name": {"$ref": "#/definitions/identifier"},
+        "domain": {"type": "string"},
+        "entity": {"$ref": "#/definitions/identifier"},
+        "type": {
+          "type": "string",
+          "enum": ["list", "single", "aggregate", "custom"]
+        },
+        "description": {"type": "string"},
+        "parameters": {
+          "type": "array",
+          "items": {"$ref": "#/definitions/property"}
+        },
+        "returns": {"type": "string"},
+        "authorization": {
+          "type": "object",
+          "properties": {
+            "policies": {
+              "type": "array",
+              "items": {"type": "string"}
+            },
+            "roles": {
+              "type": "array",
+              "items": {"type": "string"}
+            }
+          }
+        },
+        "caching": {
+          "type": "object",
+          "properties": {
+            "enabled": {"type": "boolean"},
+            "duration": {"type": "integer"},
+            "varyByParam": {
+              "type": "array",
+              "items": {"type": "string"}
+            },
+            "varyByQuery": {"type": "boolean"},
+            "varyByRoute": {"type": "boolean"}
+          }
+        },
+        "handler": {
+          "type": "object",
+          "properties": {
+            "dependencies": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["name", "type"],
+                "properties": {
+                  "name": {"type": "string"},
+                  "type": {"type": "string"}
+                }
+              }
+            },
+            "specification": {
+              "type": "object",
+              "properties": {
+                "filters": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "field": {"type": "string"},
+                      "operator": {"type": "string"},
+                      "target": {"type": "string"},
+                      "targets": {
+                        "type": "array",
+                        "items": {"type": "string"}
+                      }
+                    }
+                  }
+                },
+                "includes": {
+                  "type": "array",
+                  "items": {"type": "string"}
+                },
+                "orderBy": {"type": "string"},
+                "pagination": {"type": "boolean"}
+              }
+            }
+          }
+        }
+      }
+    },
+    
+    "controller": {
+      "type": "object",
+      "required": ["name", "route"],
+      "properties": {
+        "name": {"$ref": "#/definitions/identifier"},
+        "route": {"type": "string"},
+        "domain": {"type": "string"},
+        "version": {"type": "string"},
+        "baseClass": {"type": "string"},
+        "tags": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "authorization": {"type": "string"},
+        "endpoints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["method", "route", "name"],
+            "properties": {
+              "method": {"$ref": "#/definitions/httpMethod"},
+              "route": {"type": "string"},
+              "name": {"type": "string"},
+              "description": {"type": "string"},
+              "command": {"type": "string"},
+              "query": {"type": "string"},
+              "request": {"type": "string"},
+              "response": {"type": "string"},
+              "authorization": {
+                "type": "object",
+                "properties": {
+                  "policies": {
+                    "type": "array",
+                    "items": {"type": "string"}
+                  },
+                  "roles": {
+                    "type": "array",
+                    "items": {"type": "string"}
+                  }
+                }
+              },
+              "cache": {
+                "type": "object",
+                "properties": {
+                  "duration": {"type": "integer"},
+                  "varyByQuery": {"type": "boolean"},
+                  "varyByRoute": {"type": "boolean"}
+                }
+              },
+              "rateLimit": {
+                "type": "object",
+                "properties": {
+                  "period": {"type": "string"},
+                  "limit": {"type": "integer"}
+                }
+              },
+              "audit": {"type": "boolean"}
+            }
+          }
+        },
+        "documentation": {
+          "type": "object",
+          "properties": {
+            "swagger": {"type": "boolean"},
+            "examples": {"type": "boolean"},
+            "schemas": {"type": "boolean"}
+          }
+        }
+      }
+    }
+  },
+  
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Schema reference"
+    },
+    
+    "version": {
+      "$ref": "#/definitions/semver",
+      "description": "DSL version"
+    },
+    
+    "metadata": {
+      "type": "object",
+      "required": ["name", "description"],
+      "properties": {
+        "name": {"type": "string"},
+        "description": {"type": "string"},
+        "author": {"type": "string"},
+        "created": {"type": "string", "format": "date-time"},
+        "lastModified": {"type": "string", "format": "date-time"},
+        "tags": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "license": {"type": "string"},
+        "targetFramework": {"type": "string"},
+        "documentation": {"type": "string", "format": "uri"}
+      }
+    },
+    
+    "global": {
+      "type": "object",
+      "properties": {
+        "company": {"type": "string"},
+        "product": {"type": "string"},
+        "copyright": {"type": "string"},
+        "environment": {
+          "type": "object",
+          "patternProperties": {
+            "^[a-zA-Z]+$": {
+              "type": "object",
+              "properties": {
+                "apiUrl": {"type": "string"},
+                "connectionString": {"type": "string"},
+                "logLevel": {"type": "string"},
+                "enableSwagger": {"type": "boolean"},
+                "enableDetailedErrors": {"type": "boolean"}
+              }
+            }
+          }
+        }
+      }
+    },
+    
+    "configuration": {
+      "type": "object",
+      "required": ["architecture", "conventions", "defaults"],
+      "properties": {
+        "architecture": {
+          "type": "object",
+          "properties": {
+            "pattern": {
+              "type": "string",
+              "enum": ["clean-architecture", "onion", "hexagonal", "layered", "vertical-slice"]
+            },
+            "style": {
+              "type": "string",
+              "enum": ["vertical-slice", "feature-folders", "traditional"]
+            },
+            "layers": {
+              "type": "object",
+              "patternProperties": {
+                "^[a-zA-Z]+$": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {"type": "boolean"},
+                    "path": {"type": "string"},
+                    "namespace": {"type": "string"}
+                  }
+                }
+              }
+            }
+          }
+        },
+        
+        "conventions": {
+          "type": "object",
+          "properties": {
+            "naming": {
+              "type": "object",
+              "patternProperties": {
+                "^[a-zA-Z]+$": {"type": "string"}
+              }
+            },
+            "casing": {
+              "type": "object",
+              "patternProperties": {
+                "^[a-zA-Z]+$": {
+                  "type": "string",
+                  "enum": ["PascalCase", "camelCase", "snake_case", "UPPER_SNAKE_CASE", "kebab-case", "kebab-lower"]
+                }
+              }
+            },
+            "pluralization": {
+              "type": "object",
+              "properties": {
+                "enabled": {"type": "boolean"},
+                "tables": {"type": "boolean"},
+                "collections": {"type": "boolean"},
+                "routes": {"type": "boolean"},
+                "customRules": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["singular", "plural"],
+                    "properties": {
+                      "singular": {"type": "string"},
+                      "plural": {"type": "string"}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        
+        "defaults": {
+          "type": "object",
+          "properties": {
+            "database": {"type": "object"},
+            "entities": {"type": "object"},
+            "api": {"type": "object"},
+            "validation": {"type": "object"},
+            "caching": {"type": "object"},
+            "logging": {"type": "object"},
+            "messaging": {"type": "object"},
+            "security": {"type": "object"},
+            "performance": {"type": "object"},
+            "resilience": {"type": "object"},
+            "testing": {"type": "object"}
+          }
+        },
+        
+        "features": {
+          "type": "object",
+          "properties": {
+            "multiTenancy": {"type": "object"},
+            "eventSourcing": {"type": "object"},
+            "audit": {"type": "object"},
+            "healthChecks": {"type": "object"},
+            "localization": {"type": "object"},
+            "backgroundJobs": {"type": "object"},
+            "realtime": {"type": "object"},
+            "search": {"type": "object"},
+            "storage": {"type": "object"},
+            "notifications": {"type": "object"},
+            "workflow": {"type": "object"},
+            "reporting": {"type": "object"},
+            "analytics": {"type": "object"}
+          }
+        }
+      }
+    },
+    
+    "sharedKernel": {
+      "type": "object",
+      "properties": {
+        "baseClasses": {
+          "type": "array",
+          "items": {"$ref": "#/definitions/entity"}
+        },
+        "interfaces": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": {"$ref": "#/definitions/identifier"},
+              "inherits": {"$ref": "#/definitions/identifier"},
+              "generic": {"type": "string"},
+              "constraint": {"type": "string"},
+              "marker": {"type": "boolean"},
+              "properties": {
+                "type": "array",
+                "items": {"$ref": "#/definitions/property"}
+              },
+              "methods": {
+                "type": "array",
+                "items": {"$ref": "#/definitions/method"}
+              }
+            }
+          }
+        },
+        "valueObjects": {
+          "type": "array",
+          "items": {"$ref": "#/definitions/entity"}
+        },
+        "exceptions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": {"$ref": "#/definitions/identifier"},
+              "base": {"type": "string"},
+              "properties": {
+                "type": "array",
+                "items": {"$ref": "#/definitions/property"}
+              }
+            }
+          }
+        },
+        "services": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": {"$ref": "#/definitions/identifier"},
+              "methods": {
+                "type": "array",
+                "items": {"$ref": "#/definitions/method"}
+              }
+            }
+          }
+        },
+        "businessRules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": {"$ref": "#/definitions/identifier"},
+              "generic": {"type": "string"},
+              "constraint": {"type": "string"},
+              "interface": {"type": "string"},
+              "parameters": {
+                "type": "array",
+                "items": {"$ref": "#/definitions/property"}
+              }
+            }
+          }
+        },
+        "specifications": {
+          "type": "array",
+          "items": {"$ref": "#/definitions/entity"}
+        },
+        "results": {
+          "type": "array",
+          "items": {"$ref": "#/definitions/entity"}
+        },
+        "enums": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "values"],
+            "properties": {
+              "name": {"$ref": "#/definitions/identifier"},
+              "description": {"type": "string"},
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["name", "value"],
+                  "properties": {
+                    "name": {"type": "string"},
+                    "value": {"type": ["integer", "string"]},
+                    "description": {"type": "string"}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "translatorKeys": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["key", "value"],
+            "properties": {
+              "key": {"type": "string"},
+              "value": {"type": "string"},
+              "parameters": {
+                "type": "array",
+                "items": {"type": "string"}
+              }
+            }
+          }
+        }
+      }
+    },
+    
+    "domains": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "entities"],
+        "properties": {
+          "name": {"$ref": "#/definitions/identifier"},
+          "description": {"type": "string"},
+          "boundedContext": {"type": "string"},
+          "entities": {
+            "type": "array",
+            "items": {"$ref": "#/definitions/entity"}
+          }
+        }
+      }
+    },
+    
+    "entities": {
+      "type": "array",
+      "items": {"$ref": "#/definitions/entity"},
+      "deprecated": true,
+      "description": "Use 'domains' instead for better organization"
+    },
+    
+    "application": {
+      "type": "object",
+      "properties": {
+        "commands": {
+          "type": "array",
+          "items": {"$ref": "#/definitions/command"}
+        },
+        "queries": {
+          "type": "array",
+          "items": {"$ref": "#/definitions/query"}
+        },
+        "validators": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "validates"],
+            "properties": {
+              "name": {"$ref": "#/definitions/identifier"},
+              "validates": {"type": "string"},
+              "rules": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "property": {"type": "string"},
+                    "field": {"type": "string"},
+                    "validators": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "type": {"type": "string"},
+                          "message": {"type": "string"},
+                          "min": {"type": ["number", "string"]},
+                          "max": {"type": ["number", "string"]},
+                          "pattern": {"type": "string"},
+                          "when": {"type": "string"},
+                          "method": {"type": "string"}
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "mappings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "maps"],
+            "properties": {
+              "name": {"$ref": "#/definitions/identifier"},
+              "maps": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["source", "destination"],
+                  "properties": {
+                    "source": {"type": "string"},
+                    "destination": {"type": "string"},
+                    "rules": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "from": {"type": "string"},
+                          "to": {"type": "string"},
+                          "using": {"type": "string"}
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "services": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "interface"],
+            "properties": {
+              "name": {"$ref": "#/definitions/identifier"},
+              "interface": {"type": "string"},
+              "domain": {"type": "string"},
+              "methods": {
+                "type": "array",
+                "items": {"$ref": "#/definitions/method"}
+              }
+            }
+          }
+        }
+      }
+    },
+    
+    "infrastructure": {
+      "type": "object",
+      "properties": {
+        "persistence": {
+          "type": "object",
+          "properties": {
+            "contexts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {
+                  "name": {"$ref": "#/definitions/identifier"},
+                  "type": {
+                    "type": "string",
+                    "enum": ["readWrite", "readOnly", "writeOnly"]
+                  },
+                  "database": {"type": "string"},
+                  "schema": {"type": "string"},
+                  "configurations": {"type": "array"},
+                  "interceptors": {
+                    "type": "array",
+                    "items": {"type": "string"}
+                  },
+                  "migrations": {"type": "object"}
+                }
+              }
+            },
+            "repositories": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["name", "interface", "entity"],
+                "properties": {
+                  "name": {"$ref": "#/definitions/identifier"},
+                  "interface": {"type": "string"},
+                  "entity": {"type": "string"},
+                  "context": {"type": "string"},
+                  "baseClass": {"type": "string"},
+                  "methods": {
+                    "type": "array",
+                    "items": {"$ref": "#/definitions/method"}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "api": {
+          "type": "object",
+          "properties": {
+            "controllers": {
+              "type": "array",
+              "items": {"$ref": "#/definitions/controller"}
+            }
+          }
+        },
+        "integration": {
+          "type": "object",
+          "properties": {
+            "events": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {
+                  "name": {"$ref": "#/definitions/identifier"},
+                  "source": {"type": "string"},
+                  "exchange": {"type": "string"},
+                  "routingKey": {"type": "string"},
+                  "properties": {
+                    "type": "array",
+                    "items": {"$ref": "#/definitions/property"}
+                  }
+                }
+              }
+            },
+            "consumers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["name", "event", "handler"],
+                "properties": {
+                  "name": {"$ref": "#/definitions/identifier"},
+                  "event": {"type": "string"},
+                  "queue": {"type": "string"},
+                  "handler": {"type": "string"}
+                }
+              }
+            }
+          }
+        },
+        "jobs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "schedule", "handler"],
+            "properties": {
+              "name": {"$ref": "#/definitions/identifier"},
+              "schedule": {"type": "string"},
+              "description": {"type": "string"},
+              "handler": {"type": "string"},
+              "enabled": {"type": "boolean"},
+              "timeout": {"type": "integer"}
+            }
+          }
+        }
+      }
+    },
+    
+    "templates": {
+      "type": "object",
+      "properties": {
+        "baseUrl": {"type": "string", "format": "uri"},
+        "localPath": {"type": "string"},
+        "engine": {
+          "type": "string",
+          "enum": ["Scriban", "Liquid", "Razor", "Handlebars"]
+        },
+        "categories": {
+          "type": "object",
+          "patternProperties": {
+            "^[a-zA-Z]+$": {
+              "type": "object",
+              "patternProperties": {
+                "^[a-zA-Z]+$": {"type": "string"}
+              }
+            }
+          }
+        },
+        "customization": {
+          "type": "object",
+          "properties": {
+            "allowOverride": {"type": "boolean"},
+            "customPath": {"type": "string"},
+            "priority": {
+              "type": "string",
+              "enum": ["custom-first", "default-first"]
+            }
+          }
+        }
+      }
+    },
+    
+    "generation": {
+      "type": "object",
+      "properties": {
+        "output": {
+          "type": "object",
+          "properties": {
+            "clean": {"type": "boolean"},
+            "backup": {"type": "boolean"},
+            "timestampFormat": {"type": "string"}
+          }
+        },
+        "options": {
+          "type": "object",
+          "properties": {
+            "generateTests": {"type": "boolean"},
+            "generateDocumentation": {"type": "boolean"},
+            "generateMigrations": {"type": "boolean"},
+            "generateSeedData": {"type": "boolean"},
+            "generatePostmanCollection": {"type": "boolean"},
+            "generateOpenApiSpec": {"type": "boolean"}
+          }
+        },
+        "formatting": {
+          "type": "object",
+          "properties": {
+            "indentSize": {"type": "integer"},
+            "indentStyle": {
+              "type": "string",
+              "enum": ["space", "tab"]
+            },
+            "lineEnding": {
+              "type": "string",
+              "enum": ["lf", "crlf", "cr"]
+            },
+            "insertFinalNewline": {"type": "boolean"},
+            "trimTrailingWhitespace": {"type": "boolean"}
+          }
+        },
+        "validation": {
+          "type": "object",
+          "properties": {
+            "enabled": {"type": "boolean"},
+            "stopOnError": {"type": "boolean"},
+            "warnings": {"type": "boolean"}
+          }
+        }
+      }
+    },
+    
+    "extensions": {
+      "type": "object",
+      "properties": {
+        "custom": {
+          "type": "array",
+          "items": {"type": "object"}
+        },
+        "hooks": {
+          "type": "object",
+          "properties": {
+            "preGeneration": {
+              "type": "array",
+              "items": {"type": "string"}
+            },
+            "postGeneration": {
+              "type": "array",
+              "items": {"type": "string"}
+            },
+            "preEntityGeneration": {
+              "type": "array",
+              "items": {"type": "string"}
+            },
+            "postEntityGeneration": {
+              "type": "array",
+              "items": {"type": "string"}
+            }
+          }
+        },
+        "plugins": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "enabled"],
+            "properties": {
+              "name": {"type": "string"},
+              "enabled": {"type": "boolean"},
+              "configuration": {"type": "object"}
+            }
+          }
+        }
+      }
+    },
+    
+    "commands": {
+      "type": "array",
+      "items": {"$ref": "#/definitions/command"},
+      "deprecated": true,
+      "description": "Use 'application.commands' instead"
+    },
+    
+    "queries": {
+      "type": "array",
+      "items": {"$ref": "#/definitions/query"},
+      "deprecated": true,
+      "description": "Use 'application.queries' instead"
+    },
+    
+    "repositories": {
+      "type": "array",
+      "deprecated": true,
+      "description": "Use 'infrastructure.persistence.repositories' instead"
+    },
+    
+    "handlers": {
+      "type": "array",
+      "deprecated": true,
+      "description": "Handler configuration is now part of commands and queries"
+    },
+    
+    "controllers": {
+      "type": "array",
+      "items": {"$ref": "#/definitions/controller"},
+      "deprecated": true,
+      "description": "Use 'infrastructure.api.controllers' instead"
+    },
+    
+    "validators": {
+      "type": "array",
+      "deprecated": true,
+      "description": "Use 'application.validators' instead"
+    },
+    
+    "efConfigurations": {
+      "type": "array",
+      "deprecated": true,
+      "description": "Use 'infrastructure.persistence.contexts[].configurations' instead"
+    },
+    
+    "templateMappings": {
+      "type": "object",
+      "deprecated": true,
+      "description": "Use 'templates.categories' instead"
+    }
+  }
+}

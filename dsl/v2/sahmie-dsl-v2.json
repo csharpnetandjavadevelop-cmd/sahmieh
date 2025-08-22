@@ -1,0 +1,2079 @@
+{
+  "$schema": "./schema/dsl-schema-v2.json",
+  "version": "2.0.0",
+  "metadata": {
+    "name": "Sahmie",
+    "description": "Enterprise DSL for .NET Core CRUD Application Generation",
+    "author": "System Architect",
+    "created": "2024-01-01T00:00:00Z",
+    "lastModified": "2024-01-01T00:00:00Z",
+    "tags": ["DDD", "CQRS", "Clean Architecture", "Microservices-Ready"],
+    "license": "MIT",
+    "targetFramework": "net8.0",
+    "documentation": "https://docs.sahmie.com/dsl"
+  },
+  
+  "global": {
+    "company": "Sahmie",
+    "product": "Sahmie System",
+    "copyright": "Copyright © 2024 Sahmie. All rights reserved.",
+    "environment": {
+      "development": {
+        "apiUrl": "https://localhost:5001",
+        "connectionString": "Server=localhost;Database=SahmieDb_Dev;Trusted_Connection=true;",
+        "logLevel": "Debug",
+        "enableSwagger": true,
+        "enableDetailedErrors": true
+      },
+      "staging": {
+        "apiUrl": "https://staging-api.sahmie.com",
+        "connectionString": "${STAGING_CONNECTION_STRING}",
+        "logLevel": "Information",
+        "enableSwagger": true,
+        "enableDetailedErrors": false
+      },
+      "production": {
+        "apiUrl": "https://api.sahmie.com",
+        "connectionString": "${PRODUCTION_CONNECTION_STRING}",
+        "logLevel": "Warning",
+        "enableSwagger": false,
+        "enableDetailedErrors": false
+      }
+    }
+  },
+
+  "configuration": {
+    "architecture": {
+      "pattern": "clean-architecture",
+      "style": "vertical-slice",
+      "layers": {
+        "domain": {
+          "enabled": true,
+          "path": "src/Core/{Module}.Domain",
+          "namespace": "{Company}.{Product}.{Module}.Domain"
+        },
+        "application": {
+          "enabled": true,
+          "path": "src/Core/{Module}.Application",
+          "namespace": "{Company}.{Product}.{Module}.Application"
+        },
+        "infrastructure": {
+          "enabled": true,
+          "path": "src/Infrastructure/{Module}.Infrastructure",
+          "namespace": "{Company}.{Product}.{Module}.Infrastructure"
+        },
+        "presentation": {
+          "enabled": true,
+          "path": "src/Presentation/{Module}.Api",
+          "namespace": "{Company}.{Product}.{Module}.Api"
+        },
+        "shared": {
+          "enabled": true,
+          "path": "src/Shared/{Module}.Shared",
+          "namespace": "{Company}.{Product}.Shared"
+        },
+        "tests": {
+          "enabled": true,
+          "path": "tests/{Module}.Tests",
+          "namespace": "{Company}.{Product}.{Module}.Tests"
+        }
+      }
+    },
+    
+    "conventions": {
+      "naming": {
+        "interface": "I{Name}",
+        "implementation": "{Name}",
+        "asyncSuffix": "Async",
+        "command": "{Entity}{Action}Command",
+        "query": "Get{Entity}{Plurality}Query",
+        "commandHandler": "{Command}Handler",
+        "queryHandler": "{Query}Handler",
+        "repository": "{Entity}{Type}Repository",
+        "validator": "{Command}Validator",
+        "dto": "{Entity}Dto",
+        "request": "{Action}{Entity}Request",
+        "response": "{Entity}Response",
+        "event": "{Entity}{Action}Event",
+        "exception": "{Entity}{Type}Exception",
+        "specification": "{Entity}{Criteria}Specification"
+      },
+      "casing": {
+        "class": "PascalCase",
+        "interface": "PascalCase",
+        "property": "PascalCase",
+        "method": "PascalCase",
+        "parameter": "camelCase",
+        "privateField": "_camelCase",
+        "constant": "UPPER_SNAKE_CASE",
+        "enum": "PascalCase",
+        "enumValue": "PascalCase",
+        "namespace": "PascalCase",
+        "fileName": "PascalCase",
+        "route": "kebab-case",
+        "table": "PascalCase",
+        "column": "PascalCase",
+        "foreignKey": "{Entity}Id",
+        "index": "IX_{Table}_{Columns}"
+      },
+      "pluralization": {
+        "enabled": true,
+        "tables": true,
+        "collections": true,
+        "routes": true,
+        "customRules": [
+          {"singular": "Person", "plural": "People"},
+          {"singular": "Child", "plural": "Children"}
+        ]
+      }
+    },
+
+    "defaults": {
+      "database": {
+        "provider": "SqlServer",
+        "schema": "dbo",
+        "collation": "SQL_Latin1_General_CP1_CI_AS",
+        "commandTimeout": 30,
+        "enableSensitiveDataLogging": false,
+        "enableDetailedErrors": false,
+        "maxRetryCount": 3,
+        "maxRetryDelay": 30,
+        "migrationsAssembly": "Infrastructure.Persistence",
+        "migrationsTable": "__EFMigrationsHistory"
+      },
+      "entities": {
+        "idType": "long",
+        "idStrategy": "identity",
+        "softDelete": true,
+        "auditable": true,
+        "versionable": false,
+        "tenantAware": false,
+        "cacheable": false,
+        "timestamps": {
+          "created": "CreatedAt",
+          "createdBy": "CreatedBy",
+          "modified": "ModifiedAt",
+          "modifiedBy": "ModifiedBy",
+          "deleted": "DeletedAt",
+          "deletedBy": "DeletedBy"
+        }
+      },
+      "api": {
+        "version": "v1",
+        "routePrefix": "api",
+        "authentication": "Bearer",
+        "authorization": "Policy",
+        "cors": {
+          "enabled": true,
+          "origins": ["*"],
+          "methods": ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+          "headers": ["*"],
+          "credentials": true
+        },
+        "rateLimit": {
+          "enabled": true,
+          "window": "1m",
+          "limit": 100
+        },
+        "compression": true,
+        "documentation": {
+          "swagger": true,
+          "redoc": false,
+          "apiVersioning": true
+        }
+      },
+      "validation": {
+        "enabled": true,
+        "throwOnFailure": false,
+        "stopOnFirstFailure": false,
+        "framework": "FluentValidation"
+      },
+      "caching": {
+        "enabled": true,
+        "provider": "InMemory",
+        "defaultExpiration": 300,
+        "slidingExpiration": true
+      },
+      "logging": {
+        "enabled": true,
+        "provider": "Serilog",
+        "minimumLevel": "Information",
+        "outputTemplate": "[{Timestamp:HH:mm:ss} {Level:u3}] {Message:lj}{NewLine}{Exception}",
+        "sinks": ["Console", "File", "Seq"]
+      },
+      "messaging": {
+        "enabled": false,
+        "provider": "InMemory",
+        "retryPolicy": {
+          "maxRetries": 3,
+          "delay": 1000,
+          "backoffMultiplier": 2
+        }
+      },
+      "security": {
+        "authentication": {
+          "type": "JWT",
+          "issuer": "https://sahmie.com",
+          "audience": "https://sahmie.com",
+          "expiration": 3600,
+          "refreshExpiration": 86400,
+          "requireHttps": true
+        },
+        "authorization": {
+          "type": "RBAC",
+          "enablePolicies": true,
+          "enableRoles": true,
+          "enableClaims": true
+        },
+        "encryption": {
+          "algorithm": "AES256",
+          "keyRotation": true,
+          "keyRotationDays": 90
+        },
+        "headers": {
+          "enableHSTS": true,
+          "enableXSSProtection": true,
+          "enableContentTypeNosniff": true,
+          "enableFrameOptions": true,
+          "contentSecurityPolicy": "default-src 'self'"
+        }
+      },
+      "performance": {
+        "enableResponseCaching": true,
+        "enableRequestCompression": true,
+        "enableMinification": true,
+        "connectionPooling": {
+          "min": 10,
+          "max": 100
+        },
+        "queryOptimization": {
+          "enableQuerySplitting": true,
+          "enableLazyLoading": false,
+          "enableTracking": false,
+          "batchSize": 100
+        }
+      },
+      "resilience": {
+        "circuitBreaker": {
+          "enabled": true,
+          "failureThreshold": 5,
+          "samplingDuration": 10,
+          "minimumThroughput": 10,
+          "durationOfBreak": 30
+        },
+        "retry": {
+          "enabled": true,
+          "maxRetries": 3,
+          "delay": 1000,
+          "maxDelay": 10000,
+          "backoffType": "exponential"
+        },
+        "timeout": {
+          "enabled": true,
+          "duration": 30
+        },
+        "bulkhead": {
+          "enabled": false,
+          "maxConcurrency": 10,
+          "maxQueuedActions": 20
+        }
+      },
+      "testing": {
+        "unitTests": true,
+        "integrationTests": true,
+        "e2eTests": false,
+        "performanceTests": false,
+        "coverage": {
+          "minimum": 80,
+          "exclude": ["Migrations", "Program.cs", "Startup.cs"]
+        }
+      }
+    },
+
+    "features": {
+      "multiTenancy": {
+        "enabled": false,
+        "strategy": "Database",
+        "identifierType": "Header",
+        "identifierKey": "X-Tenant-Id"
+      },
+      "eventSourcing": {
+        "enabled": false,
+        "provider": "EventStore",
+        "snapshotFrequency": 10
+      },
+      "audit": {
+        "enabled": true,
+        "level": "Full",
+        "storage": "Database",
+        "includeRequestBody": true,
+        "includeResponseBody": false,
+        "sensitiveDataMasking": true
+      },
+      "healthChecks": {
+        "enabled": true,
+        "endpoint": "/health",
+        "ui": true,
+        "checks": ["Database", "Redis", "MessageBus", "Storage"]
+      },
+      "localization": {
+        "enabled": true,
+        "defaultCulture": "fa-IR",
+        "supportedCultures": ["fa-IR", "en-US"],
+        "resourcesPath": "Resources"
+      },
+      "backgroundJobs": {
+        "enabled": false,
+        "provider": "Hangfire",
+        "dashboard": true
+      },
+      "realtime": {
+        "enabled": false,
+        "provider": "SignalR",
+        "transport": ["WebSockets", "ServerSentEvents", "LongPolling"]
+      },
+      "search": {
+        "enabled": false,
+        "provider": "Elasticsearch",
+        "indexPrefix": "sahmie"
+      },
+      "storage": {
+        "enabled": false,
+        "provider": "Local",
+        "path": "Storage",
+        "maxFileSize": 10485760,
+        "allowedExtensions": [".pdf", ".jpg", ".png", ".docx"]
+      },
+      "notifications": {
+        "enabled": false,
+        "channels": ["Email", "SMS", "Push", "InApp"],
+        "templates": true
+      },
+      "workflow": {
+        "enabled": false,
+        "provider": "Elsa",
+        "persistence": "EntityFramework"
+      },
+      "reporting": {
+        "enabled": false,
+        "provider": "FastReport",
+        "exportFormats": ["PDF", "Excel", "Word"]
+      },
+      "analytics": {
+        "enabled": false,
+        "provider": "ApplicationInsights",
+        "sampling": 100
+      }
+    }
+  },
+
+  "sharedKernel": {
+    "baseClasses": [
+      {
+        "name": "Entity",
+        "abstract": true,
+        "properties": [
+          {"name": "Id", "type": "{IdType}", "access": "public"},
+          {"name": "DomainEvents", "type": "List<IDomainEvent>", "access": "private"}
+        ],
+        "methods": [
+          {"name": "AddDomainEvent", "parameters": ["IDomainEvent"], "access": "protected"},
+          {"name": "RemoveDomainEvent", "parameters": ["IDomainEvent"], "access": "protected"},
+          {"name": "ClearDomainEvents", "access": "public"}
+        ]
+      },
+      {
+        "name": "AggregateRoot",
+        "abstract": true,
+        "inherits": "Entity",
+        "properties": [
+          {"name": "Version", "type": "int", "access": "public"}
+        ]
+      },
+      {
+        "name": "ValueObject",
+        "abstract": true,
+        "methods": [
+          {"name": "GetEqualityComponents", "abstract": true, "returns": "IEnumerable<object>"},
+          {"name": "Equals", "override": true, "parameters": ["object"], "returns": "bool"},
+          {"name": "GetHashCode", "override": true, "returns": "int"}
+        ]
+      },
+      {
+        "name": "Enumeration",
+        "abstract": true,
+        "properties": [
+          {"name": "Id", "type": "int", "access": "public"},
+          {"name": "Name", "type": "string", "access": "public"}
+        ],
+        "methods": [
+          {"name": "GetAll", "static": true, "generic": "T", "returns": "IEnumerable<T>"},
+          {"name": "FromValue", "static": true, "generic": "T", "parameters": ["int"], "returns": "T"},
+          {"name": "FromName", "static": true, "generic": "T", "parameters": ["string"], "returns": "T"}
+        ]
+      },
+      {
+        "name": "Specification",
+        "abstract": true,
+        "generic": "T",
+        "properties": [
+          {"name": "Criteria", "type": "Expression<Func<T, bool>>", "access": "public"},
+          {"name": "Includes", "type": "List<Expression<Func<T, object>>>", "access": "public"},
+          {"name": "OrderBy", "type": "Expression<Func<T, object>>", "access": "public"},
+          {"name": "OrderByDescending", "type": "Expression<Func<T, object>>", "access": "public"}
+        ],
+        "methods": [
+          {"name": "AddInclude", "parameters": ["Expression<Func<T, object>>"], "access": "protected"},
+          {"name": "AddOrderBy", "parameters": ["Expression<Func<T, object>>"], "access": "protected"},
+          {"name": "ApplyPaging", "parameters": ["int skip", "int take"], "access": "protected"}
+        ]
+      }
+    ],
+
+    "interfaces": [
+      {
+        "name": "IEntity",
+        "properties": [
+          {"name": "Id", "type": "{IdType}", "get": true}
+        ]
+      },
+      {
+        "name": "IAggregateRoot",
+        "inherits": "IEntity"
+      },
+      {
+        "name": "IAuditable",
+        "properties": [
+          {"name": "CreatedAt", "type": "DateTime", "get": true, "set": true},
+          {"name": "CreatedBy", "type": "string", "get": true, "set": true},
+          {"name": "ModifiedAt", "type": "DateTime?", "get": true, "set": true},
+          {"name": "ModifiedBy", "type": "string", "get": true, "set": true}
+        ]
+      },
+      {
+        "name": "ISoftDelete",
+        "properties": [
+          {"name": "IsDeleted", "type": "bool", "get": true, "set": true},
+          {"name": "DeletedAt", "type": "DateTime?", "get": true, "set": true},
+          {"name": "DeletedBy", "type": "string", "get": true, "set": true}
+        ]
+      },
+      {
+        "name": "IVersionable",
+        "properties": [
+          {"name": "Version", "type": "byte[]", "get": true, "set": true}
+        ]
+      },
+      {
+        "name": "ITenantAware",
+        "properties": [
+          {"name": "TenantId", "type": "Guid", "get": true, "set": true}
+        ]
+      },
+      {
+        "name": "IRepository",
+        "generic": "T",
+        "constraint": "where T : IAggregateRoot",
+        "methods": [
+          {"name": "GetByIdAsync", "parameters": ["{IdType} id"], "returns": "Task<T>"},
+          {"name": "GetAllAsync", "returns": "Task<IReadOnlyList<T>>"},
+          {"name": "AddAsync", "parameters": ["T entity"], "returns": "Task<T>"},
+          {"name": "UpdateAsync", "parameters": ["T entity"], "returns": "Task"},
+          {"name": "DeleteAsync", "parameters": ["T entity"], "returns": "Task"}
+        ]
+      },
+      {
+        "name": "IUnitOfWork",
+        "methods": [
+          {"name": "SaveChangesAsync", "parameters": ["CancellationToken"], "returns": "Task<int>"},
+          {"name": "BeginTransactionAsync", "returns": "Task<IDbContextTransaction>"},
+          {"name": "CommitAsync", "returns": "Task"},
+          {"name": "RollbackAsync", "returns": "Task"}
+        ]
+      },
+      {
+        "name": "IDomainEvent",
+        "properties": [
+          {"name": "OccurredOn", "type": "DateTime", "get": true},
+          {"name": "EventId", "type": "Guid", "get": true}
+        ]
+      },
+      {
+        "name": "ICommand",
+        "marker": true
+      },
+      {
+        "name": "IQuery",
+        "marker": true
+      },
+      {
+        "name": "ICommandHandler",
+        "generic": "TCommand, TResult",
+        "constraint": "where TCommand : ICommand",
+        "methods": [
+          {"name": "Handle", "parameters": ["TCommand command", "CancellationToken"], "returns": "Task<TResult>"}
+        ]
+      },
+      {
+        "name": "IQueryHandler",
+        "generic": "TQuery, TResult",
+        "constraint": "where TQuery : IQuery",
+        "methods": [
+          {"name": "Handle", "parameters": ["TQuery query", "CancellationToken"], "returns": "Task<TResult>"}
+        ]
+      }
+    ],
+
+    "valueObjects": [
+      {
+        "name": "Money",
+        "properties": [
+          {"name": "Amount", "type": "decimal"},
+          {"name": "Currency", "type": "string", "maxLength": 3}
+        ],
+        "validations": [
+          {"rule": "range", "min": 0, "max": 999999999},
+          {"rule": "pattern", "pattern": "^[A-Z]{3}$", "property": "Currency"}
+        ],
+        "methods": [
+          {"name": "Add", "parameters": ["Money"], "returns": "Money"},
+          {"name": "Subtract", "parameters": ["Money"], "returns": "Money"},
+          {"name": "Multiply", "parameters": ["decimal"], "returns": "Money"}
+        ]
+      },
+      {
+        "name": "Email",
+        "baseType": "string",
+        "maxLength": 255,
+        "validations": [
+          {"rule": "email"},
+          {"rule": "required"}
+        ],
+        "methods": [
+          {"name": "FromString", "static": true, "parameters": ["string"], "returns": "Email"},
+          {"name": "GetDomain", "returns": "string"},
+          {"name": "GetLocalPart", "returns": "string"}
+        ]
+      },
+      {
+        "name": "PhoneNumber",
+        "baseType": "string",
+        "maxLength": 20,
+        "validations": [
+          {"rule": "phone"},
+          {"rule": "required"}
+        ],
+        "methods": [
+          {"name": "FromString", "static": true, "parameters": ["string"], "returns": "PhoneNumber"},
+          {"name": "GetCountryCode", "returns": "string"},
+          {"name": "GetAreaCode", "returns": "string"},
+          {"name": "Format", "parameters": ["PhoneFormat"], "returns": "string"}
+        ]
+      },
+      {
+        "name": "Address",
+        "properties": [
+          {"name": "Street", "type": "string", "maxLength": 200},
+          {"name": "City", "type": "string", "maxLength": 100},
+          {"name": "State", "type": "string", "maxLength": 100},
+          {"name": "PostalCode", "type": "string", "maxLength": 20},
+          {"name": "Country", "type": "string", "maxLength": 100}
+        ],
+        "validations": [
+          {"rule": "required", "properties": ["Street", "City", "Country"]}
+        ],
+        "methods": [
+          {"name": "ToString", "override": true, "returns": "string"}
+        ]
+      },
+      {
+        "name": "DateRange",
+        "properties": [
+          {"name": "Start", "type": "DateTime"},
+          {"name": "End", "type": "DateTime"}
+        ],
+        "validations": [
+          {"rule": "dateRange"}
+        ],
+        "methods": [
+          {"name": "Contains", "parameters": ["DateTime"], "returns": "bool"},
+          {"name": "Overlaps", "parameters": ["DateRange"], "returns": "bool"},
+          {"name": "GetDuration", "returns": "TimeSpan"}
+        ]
+      }
+    ],
+
+    "exceptions": [
+      {
+        "name": "DomainException",
+        "base": "Exception",
+        "properties": [
+          {"name": "Code", "type": "string"},
+          {"name": "Details", "type": "object"}
+        ]
+      },
+      {
+        "name": "BusinessRuleValidationException",
+        "base": "DomainException",
+        "properties": [
+          {"name": "BrokenRule", "type": "IBusinessRule"},
+          {"name": "Details", "type": "string"}
+        ]
+      },
+      {
+        "name": "EntityNotFoundException",
+        "base": "DomainException",
+        "properties": [
+          {"name": "EntityType", "type": "Type"},
+          {"name": "Id", "type": "object"}
+        ]
+      },
+      {
+        "name": "ConcurrencyException",
+        "base": "DomainException",
+        "properties": [
+          {"name": "EntityType", "type": "Type"},
+          {"name": "Id", "type": "object"}
+        ]
+      }
+    ],
+
+    "services": [
+      {
+        "name": "IDateTimeService",
+        "methods": [
+          {"name": "Now", "returns": "DateTime"},
+          {"name": "UtcNow", "returns": "DateTime"},
+          {"name": "Today", "returns": "DateTime"}
+        ]
+      },
+      {
+        "name": "ICurrentUserService",
+        "methods": [
+          {"name": "GetUserId", "returns": "string"},
+          {"name": "GetUserName", "returns": "string"},
+          {"name": "GetUserEmail", "returns": "string"},
+          {"name": "GetUserRoles", "returns": "IEnumerable<string>"},
+          {"name": "IsAuthenticated", "returns": "bool"}
+        ]
+      },
+      {
+        "name": "ICacheService",
+        "methods": [
+          {"name": "GetAsync", "generic": "T", "parameters": ["string key"], "returns": "Task<T>"},
+          {"name": "SetAsync", "generic": "T", "parameters": ["string key", "T value", "TimeSpan? expiration"], "returns": "Task"},
+          {"name": "RemoveAsync", "parameters": ["string key"], "returns": "Task"},
+          {"name": "ExistsAsync", "parameters": ["string key"], "returns": "Task<bool>"}
+        ]
+      },
+      {
+        "name": "IEventBus",
+        "methods": [
+          {"name": "PublishAsync", "generic": "T", "constraint": "where T : IIntegrationEvent", "parameters": ["T @event"], "returns": "Task"},
+          {"name": "SubscribeAsync", "generic": "T, TH", "constraint": "where T : IIntegrationEvent where TH : IIntegrationEventHandler<T>", "returns": "Task"}
+        ]
+      }
+    ],
+
+    "businessRules": [
+      {
+        "name": "UniqueRule",
+        "generic": "T",
+        "parameters": [
+          {"name": "predicate", "type": "Expression<Func<T, bool>>"},
+          {"name": "errorMessage", "type": "string"}
+        ],
+        "interface": "IBusinessRule"
+      },
+      {
+        "name": "RequiredRule",
+        "parameters": [
+          {"name": "value", "type": "object"},
+          {"name": "propertyName", "type": "string"}
+        ],
+        "interface": "IBusinessRule"
+      },
+      {
+        "name": "RangeRule",
+        "generic": "T",
+        "constraint": "where T : IComparable<T>",
+        "parameters": [
+          {"name": "value", "type": "T"},
+          {"name": "min", "type": "T"},
+          {"name": "max", "type": "T"}
+        ],
+        "interface": "IBusinessRule"
+      },
+      {
+        "name": "RegexRule",
+        "parameters": [
+          {"name": "value", "type": "string"},
+          {"name": "pattern", "type": "string"},
+          {"name": "errorMessage", "type": "string"}
+        ],
+        "interface": "IBusinessRule"
+      }
+    ],
+
+    "specifications": [
+      {
+        "name": "BaseSpecification",
+        "generic": "T",
+        "abstract": true,
+        "implements": "ISpecification<T>",
+        "properties": [
+          {"name": "Criteria", "type": "Expression<Func<T, bool>>"},
+          {"name": "Includes", "type": "List<Expression<Func<T, object>>>"},
+          {"name": "IncludeStrings", "type": "List<string>"},
+          {"name": "OrderBy", "type": "Expression<Func<T, object>>"},
+          {"name": "OrderByDescending", "type": "Expression<Func<T, object>>"},
+          {"name": "GroupBy", "type": "Expression<Func<T, object>>"},
+          {"name": "IsPagingEnabled", "type": "bool"},
+          {"name": "Skip", "type": "int"},
+          {"name": "Take", "type": "int"}
+        ]
+      }
+    ],
+
+    "results": [
+      {
+        "name": "Result",
+        "generic": "T",
+        "properties": [
+          {"name": "IsSuccess", "type": "bool"},
+          {"name": "Value", "type": "T"},
+          {"name": "Error", "type": "string"},
+          {"name": "Errors", "type": "List<string>"}
+        ],
+        "methods": [
+          {"name": "Success", "static": true, "parameters": ["T value"], "returns": "Result<T>"},
+          {"name": "Failure", "static": true, "parameters": ["string error"], "returns": "Result<T>"},
+          {"name": "Combine", "static": true, "parameters": ["params Result<T>[]"], "returns": "Result<T>"}
+        ]
+      },
+      {
+        "name": "PagedResult",
+        "generic": "T",
+        "properties": [
+          {"name": "Items", "type": "List<T>"},
+          {"name": "TotalCount", "type": "int"},
+          {"name": "PageNumber", "type": "int"},
+          {"name": "PageSize", "type": "int"},
+          {"name": "TotalPages", "type": "int"},
+          {"name": "HasPreviousPage", "type": "bool"},
+          {"name": "HasNextPage", "type": "bool"}
+        ]
+      }
+    ]
+  },
+
+  "domains": [
+    {
+      "name": "Users",
+      "description": "User management and authentication domain",
+      "boundedContext": "Identity",
+      "entities": [
+        {
+          "name": "User",
+          "type": "aggregateRoot",
+          "description": "System user entity",
+          "tableName": "Users",
+          "schema": "identity",
+          "features": {
+            "softDelete": false,
+            "auditable": true,
+            "versionable": true,
+            "cacheable": true,
+            "searchable": true
+          },
+          "properties": [
+            {
+              "name": "Id",
+              "type": "long",
+              "isPrimaryKey": true,
+              "isGenerated": true,
+              "strategy": "identity"
+            },
+            {
+              "name": "BusinessId",
+              "type": "Guid",
+              "isRequired": true,
+              "isGenerated": true,
+              "defaultValue": "Guid.NewGuid()",
+              "isIndexed": true,
+              "isUnique": true
+            },
+            {
+              "name": "NationalCode",
+              "type": "NationalCode",
+              "isValueObject": true,
+              "isRequired": true,
+              "isUnique": true,
+              "isIndexed": true,
+              "isSensitive": true
+            },
+            {
+              "name": "FullName",
+              "type": "FullName",
+              "isValueObject": true,
+              "isRequired": true,
+              "searchable": true
+            },
+            {
+              "name": "Email",
+              "type": "Email",
+              "isValueObject": true,
+              "isRequired": false,
+              "isUnique": true,
+              "isIndexed": true
+            },
+            {
+              "name": "MobileNo",
+              "type": "Mobile",
+              "isValueObject": true,
+              "isRequired": true,
+              "isIndexed": true,
+              "isSensitive": true
+            },
+            {
+              "name": "IsActive",
+              "type": "bool",
+              "defaultValue": true,
+              "isRequired": true
+            },
+            {
+              "name": "IsEmailConfirmed",
+              "type": "bool",
+              "defaultValue": false
+            },
+            {
+              "name": "IsMobileConfirmed",
+              "type": "bool",
+              "defaultValue": false
+            },
+            {
+              "name": "LastLoginDate",
+              "type": "DateTime?",
+              "isRequired": false
+            },
+            {
+              "name": "FailedLoginAttempts",
+              "type": "int",
+              "defaultValue": 0
+            },
+            {
+              "name": "LockoutEnd",
+              "type": "DateTime?",
+              "isRequired": false
+            },
+            {
+              "name": "RefreshToken",
+              "type": "string",
+              "maxLength": 500,
+              "isRequired": false,
+              "isSensitive": true
+            },
+            {
+              "name": "RefreshTokenExpiry",
+              "type": "DateTime?",
+              "isRequired": false
+            },
+            {
+              "name": "ProvinceId",
+              "type": "long",
+              "isRequired": true,
+              "isForeignKey": true,
+              "references": "Province"
+            },
+            {
+              "name": "OrganId",
+              "type": "long",
+              "isRequired": true,
+              "isForeignKey": true,
+              "references": "Organ"
+            }
+          ],
+          "relationships": [
+            {
+              "type": "oneToMany",
+              "target": "UserRole",
+              "navigationProperty": "UserRoles",
+              "foreignKey": "UserId",
+              "cascade": "restrict",
+              "lazy": false,
+              "isRequired": false
+            },
+            {
+              "type": "oneToMany",
+              "target": "UserClaim",
+              "navigationProperty": "Claims",
+              "foreignKey": "UserId",
+              "cascade": "cascade",
+              "lazy": true
+            },
+            {
+              "type": "oneToMany",
+              "target": "UserToken",
+              "navigationProperty": "Tokens",
+              "foreignKey": "UserId",
+              "cascade": "cascade",
+              "lazy": true
+            },
+            {
+              "type": "manyToOne",
+              "target": "Province",
+              "navigationProperty": "Province",
+              "foreignKey": "ProvinceId",
+              "isRequired": true
+            },
+            {
+              "type": "manyToOne",
+              "target": "Organ",
+              "navigationProperty": "Organ",
+              "foreignKey": "OrganId",
+              "isRequired": true
+            }
+          ],
+          "methods": [
+            {
+              "name": "Create",
+              "static": true,
+              "returns": "Result<User>",
+              "parameters": [
+                {"name": "nationalCode", "type": "string"},
+                {"name": "firstName", "type": "string"},
+                {"name": "lastName", "type": "string"},
+                {"name": "mobileNo", "type": "string"},
+                {"name": "email", "type": "string"},
+                {"name": "provinceId", "type": "long"},
+                {"name": "organId", "type": "long"}
+              ],
+              "businessRules": [
+                {"type": "uniqueness", "field": "NationalCode"},
+                {"type": "uniqueness", "field": "Email"},
+                {"type": "required", "fields": ["NationalCode", "FullName", "MobileNo"]},
+                {"type": "format", "field": "Email", "format": "email"},
+                {"type": "format", "field": "MobileNo", "format": "mobile"}
+              ]
+            },
+            {
+              "name": "Update",
+              "returns": "Result",
+              "parameters": [
+                {"name": "firstName", "type": "string"},
+                {"name": "lastName", "type": "string"},
+                {"name": "mobileNo", "type": "string"},
+                {"name": "email", "type": "string"},
+                {"name": "provinceId", "type": "long"},
+                {"name": "organId", "type": "long"}
+              ]
+            },
+            {
+              "name": "AssignRole",
+              "returns": "Result",
+              "parameters": [
+                {"name": "roleId", "type": "long"}
+              ],
+              "businessRules": [
+                {"type": "uniqueness", "field": "roleId", "collection": "UserRoles"}
+              ]
+            },
+            {
+              "name": "RemoveRole",
+              "returns": "Result",
+              "parameters": [
+                {"name": "roleId", "type": "long"}
+              ]
+            },
+            {
+              "name": "Activate",
+              "returns": "Result"
+            },
+            {
+              "name": "Deactivate",
+              "returns": "Result"
+            },
+            {
+              "name": "ResetPassword",
+              "returns": "Result",
+              "parameters": [
+                {"name": "newPasswordHash", "type": "string"}
+              ]
+            },
+            {
+              "name": "UpdateRefreshToken",
+              "returns": "void",
+              "parameters": [
+                {"name": "refreshToken", "type": "string"},
+                {"name": "expiry", "type": "DateTime"}
+              ]
+            },
+            {
+              "name": "RecordLogin",
+              "returns": "void",
+              "parameters": [
+                {"name": "ipAddress", "type": "string"},
+                {"name": "userAgent", "type": "string"}
+              ]
+            },
+            {
+              "name": "RecordFailedLogin",
+              "returns": "Result"
+            },
+            {
+              "name": "Unlock",
+              "returns": "Result"
+            }
+          ],
+          "domainEvents": [
+            {
+              "name": "UserCreatedEvent",
+              "properties": [
+                {"name": "UserId", "type": "long"},
+                {"name": "NationalCode", "type": "string"},
+                {"name": "Email", "type": "string"}
+              ]
+            },
+            {
+              "name": "UserUpdatedEvent",
+              "properties": [
+                {"name": "UserId", "type": "long"},
+                {"name": "Changes", "type": "Dictionary<string, object>"}
+              ]
+            },
+            {
+              "name": "UserActivatedEvent",
+              "properties": [
+                {"name": "UserId", "type": "long"}
+              ]
+            },
+            {
+              "name": "UserDeactivatedEvent",
+              "properties": [
+                {"name": "UserId", "type": "long"}
+              ]
+            },
+            {
+              "name": "UserRoleAssignedEvent",
+              "properties": [
+                {"name": "UserId", "type": "long"},
+                {"name": "RoleId", "type": "long"}
+              ]
+            },
+            {
+              "name": "UserRoleRemovedEvent",
+              "properties": [
+                {"name": "UserId", "type": "long"},
+                {"name": "RoleId", "type": "long"}
+              ]
+            },
+            {
+              "name": "UserPasswordResetEvent",
+              "properties": [
+                {"name": "UserId", "type": "long"}
+              ]
+            },
+            {
+              "name": "UserLoginEvent",
+              "properties": [
+                {"name": "UserId", "type": "long"},
+                {"name": "IpAddress", "type": "string"},
+                {"name": "UserAgent", "type": "string"}
+              ]
+            },
+            {
+              "name": "UserLoginFailedEvent",
+              "properties": [
+                {"name": "UserId", "type": "long"},
+                {"name": "Reason", "type": "string"}
+              ]
+            }
+          ],
+          "invariants": [
+            {
+              "name": "UserMustHaveValidNationalCode",
+              "condition": "NationalCode != null && NationalCode.IsValid()"
+            },
+            {
+              "name": "UserMustHaveAtLeastOneRole",
+              "condition": "UserRoles.Any(ur => !ur.IsDeleted)"
+            },
+            {
+              "name": "LockedUserCannotLogin",
+              "condition": "!IsActive || LockoutEnd == null || LockoutEnd < DateTime.UtcNow"
+            }
+          ]
+        },
+        {
+          "name": "Role",
+          "type": "entity",
+          "tableName": "Roles",
+          "schema": "identity",
+          "properties": [
+            {
+              "name": "Id",
+              "type": "long",
+              "isPrimaryKey": true,
+              "isGenerated": true
+            },
+            {
+              "name": "Name",
+              "type": "string",
+              "maxLength": 100,
+              "isRequired": true,
+              "isUnique": true
+            },
+            {
+              "name": "NormalizedName",
+              "type": "string",
+              "maxLength": 100,
+              "isRequired": true,
+              "isUnique": true,
+              "isIndexed": true
+            },
+            {
+              "name": "Description",
+              "type": "string",
+              "maxLength": 500
+            },
+            {
+              "name": "IsSystem",
+              "type": "bool",
+              "defaultValue": false
+            }
+          ],
+          "relationships": [
+            {
+              "type": "oneToMany",
+              "target": "UserRole",
+              "navigationProperty": "UserRoles",
+              "foreignKey": "RoleId",
+              "cascade": "restrict"
+            },
+            {
+              "type": "oneToMany",
+              "target": "RolePermission",
+              "navigationProperty": "Permissions",
+              "foreignKey": "RoleId",
+              "cascade": "cascade"
+            }
+          ]
+        },
+        {
+          "name": "UserRole",
+          "type": "entity",
+          "tableName": "UserRoles",
+          "schema": "identity",
+          "features": {
+            "softDelete": true
+          },
+          "properties": [
+            {
+              "name": "UserId",
+              "type": "long",
+              "isPrimaryKey": true,
+              "isForeignKey": true,
+              "references": "User"
+            },
+            {
+              "name": "RoleId",
+              "type": "long",
+              "isPrimaryKey": true,
+              "isForeignKey": true,
+              "references": "Role"
+            },
+            {
+              "name": "AssignedAt",
+              "type": "DateTime",
+              "defaultValue": "DateTime.UtcNow"
+            },
+            {
+              "name": "AssignedBy",
+              "type": "string",
+              "maxLength": 100
+            },
+            {
+              "name": "ExpiresAt",
+              "type": "DateTime?",
+              "isRequired": false
+            }
+          ]
+        },
+        {
+          "name": "Permission",
+          "type": "entity",
+          "tableName": "Permissions",
+          "schema": "identity",
+          "properties": [
+            {
+              "name": "Id",
+              "type": "long",
+              "isPrimaryKey": true,
+              "isGenerated": true
+            },
+            {
+              "name": "Name",
+              "type": "string",
+              "maxLength": 100,
+              "isRequired": true,
+              "isUnique": true
+            },
+            {
+              "name": "Category",
+              "type": "string",
+              "maxLength": 50,
+              "isRequired": true
+            },
+            {
+              "name": "Description",
+              "type": "string",
+              "maxLength": 500
+            }
+          ]
+        },
+        {
+          "name": "RolePermission",
+          "type": "entity",
+          "tableName": "RolePermissions",
+          "schema": "identity",
+          "properties": [
+            {
+              "name": "RoleId",
+              "type": "long",
+              "isPrimaryKey": true,
+              "isForeignKey": true,
+              "references": "Role"
+            },
+            {
+              "name": "PermissionId",
+              "type": "long",
+              "isPrimaryKey": true,
+              "isForeignKey": true,
+              "references": "Permission"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+
+  "application": {
+    "commands": [
+      {
+        "name": "CreateUserCommand",
+        "domain": "Users",
+        "entity": "User",
+        "type": "create",
+        "properties": [
+          {"name": "NationalCode", "type": "string", "required": true},
+          {"name": "FirstName", "type": "string", "required": true},
+          {"name": "LastName", "type": "string", "required": true},
+          {"name": "Email", "type": "string", "required": false},
+          {"name": "MobileNo", "type": "string", "required": true},
+          {"name": "ProvinceId", "type": "long", "required": true},
+          {"name": "OrganId", "type": "long", "required": true}
+        ],
+        "returns": "long",
+        "authorization": {
+          "policies": ["AdminPolicy"],
+          "roles": ["Admin", "UserManager"]
+        },
+        "validation": {
+          "rules": [
+            {"property": "NationalCode", "type": "required"},
+            {"property": "NationalCode", "type": "nationalCode"},
+            {"property": "FirstName", "type": "required"},
+            {"property": "FirstName", "type": "maxLength", "value": 100},
+            {"property": "LastName", "type": "required"},
+            {"property": "LastName", "type": "maxLength", "value": 100},
+            {"property": "Email", "type": "email"},
+            {"property": "MobileNo", "type": "required"},
+            {"property": "MobileNo", "type": "mobile"},
+            {"property": "ProvinceId", "type": "required"},
+            {"property": "ProvinceId", "type": "exists", "entity": "Province"},
+            {"property": "OrganId", "type": "required"},
+            {"property": "OrganId", "type": "exists", "entity": "Organ"}
+          ]
+        },
+        "handler": {
+          "dependencies": [
+            {"name": "userRepository", "type": "IUserRepository"},
+            {"name": "unitOfWork", "type": "IUnitOfWork"},
+            {"name": "eventBus", "type": "IEventBus"},
+            {"name": "logger", "type": "ILogger<CreateUserCommandHandler>"},
+            {"name": "currentUser", "type": "ICurrentUserService"}
+          ],
+          "steps": [
+            {"action": "validate", "using": "validator"},
+            {"action": "checkDuplicate", "field": "NationalCode"},
+            {"action": "checkDuplicate", "field": "Email"},
+            {"action": "createEntity", "method": "User.Create"},
+            {"action": "addToRepository"},
+            {"action": "saveChanges"},
+            {"action": "publishEvents"},
+            {"action": "log", "level": "Information", "message": "User created successfully"},
+            {"action": "return", "value": "entity.Id"}
+          ]
+        }
+      },
+      {
+        "name": "UpdateUserCommand",
+        "domain": "Users",
+        "entity": "User",
+        "type": "update",
+        "properties": [
+          {"name": "Id", "type": "long", "required": true},
+          {"name": "FirstName", "type": "string", "required": true},
+          {"name": "LastName", "type": "string", "required": true},
+          {"name": "Email", "type": "string", "required": false},
+          {"name": "MobileNo", "type": "string", "required": true},
+          {"name": "ProvinceId", "type": "long", "required": true},
+          {"name": "OrganId", "type": "long", "required": true}
+        ],
+        "returns": "void",
+        "authorization": {
+          "policies": ["AdminPolicy", "SelfUpdatePolicy"],
+          "roles": ["Admin", "UserManager"]
+        }
+      },
+      {
+        "name": "DeleteUserCommand",
+        "domain": "Users",
+        "entity": "User",
+        "type": "delete",
+        "properties": [
+          {"name": "Id", "type": "long", "required": true}
+        ],
+        "returns": "void",
+        "authorization": {
+          "policies": ["AdminPolicy"],
+          "roles": ["Admin"]
+        }
+      },
+      {
+        "name": "AssignRoleCommand",
+        "domain": "Users",
+        "entity": "User",
+        "type": "custom",
+        "properties": [
+          {"name": "UserId", "type": "long", "required": true},
+          {"name": "RoleId", "type": "long", "required": true}
+        ],
+        "returns": "void",
+        "authorization": {
+          "policies": ["AdminPolicy"],
+          "roles": ["Admin"]
+        }
+      }
+    ],
+
+    "queries": [
+      {
+        "name": "GetUsersQuery",
+        "domain": "Users",
+        "entity": "User",
+        "type": "list",
+        "parameters": [
+          {"name": "SearchTerm", "type": "string"},
+          {"name": "NationalCode", "type": "string"},
+          {"name": "Email", "type": "string"},
+          {"name": "MobileNo", "type": "string"},
+          {"name": "ProvinceId", "type": "long?"},
+          {"name": "OrganId", "type": "long?"},
+          {"name": "IsActive", "type": "bool?"},
+          {"name": "RoleId", "type": "long?"},
+          {"name": "PageNumber", "type": "int", "default": 1},
+          {"name": "PageSize", "type": "int", "default": 20},
+          {"name": "SortBy", "type": "string", "default": "Id"},
+          {"name": "SortDirection", "type": "string", "default": "Asc"}
+        ],
+        "returns": "PagedResult<UserDto>",
+        "authorization": {
+          "policies": ["AdminPolicy", "ReadUsersPolicy"],
+          "roles": ["Admin", "UserManager", "Viewer"]
+        },
+        "caching": {
+          "enabled": true,
+          "duration": 60,
+          "varyByParam": ["PageNumber", "PageSize", "SortBy", "SortDirection"]
+        },
+        "handler": {
+          "dependencies": [
+            {"name": "queryRepository", "type": "IUserQueryRepository"},
+            {"name": "mapper", "type": "IMapper"},
+            {"name": "cache", "type": "ICacheService"}
+          ],
+          "specification": {
+            "filters": [
+              {"field": "SearchTerm", "operator": "contains", "targets": ["FullName", "NationalCode", "Email", "MobileNo"]},
+              {"field": "NationalCode", "operator": "equals"},
+              {"field": "Email", "operator": "equals"},
+              {"field": "MobileNo", "operator": "equals"},
+              {"field": "ProvinceId", "operator": "equals"},
+              {"field": "OrganId", "operator": "equals"},
+              {"field": "IsActive", "operator": "equals"},
+              {"field": "RoleId", "operator": "in", "target": "UserRoles.RoleId"}
+            ],
+            "includes": ["Province", "Organ", "UserRoles.Role"],
+            "orderBy": "dynamic",
+            "pagination": true
+          }
+        }
+      },
+      {
+        "name": "GetUserByIdQuery",
+        "domain": "Users",
+        "entity": "User",
+        "type": "single",
+        "parameters": [
+          {"name": "Id", "type": "long", "required": true}
+        ],
+        "returns": "UserDetailDto",
+        "authorization": {
+          "policies": ["AdminPolicy", "SelfReadPolicy"],
+          "roles": ["Admin", "UserManager"]
+        },
+        "caching": {
+          "enabled": true,
+          "duration": 300,
+          "varyByParam": ["Id"]
+        }
+      },
+      {
+        "name": "GetUserByNationalCodeQuery",
+        "domain": "Users",
+        "entity": "User",
+        "type": "single",
+        "parameters": [
+          {"name": "NationalCode", "type": "string", "required": true}
+        ],
+        "returns": "UserDto",
+        "authorization": {
+          "policies": ["AdminPolicy"],
+          "roles": ["Admin", "UserManager"]
+        }
+      }
+    ],
+
+    "validators": [
+      {
+        "name": "CreateUserCommandValidator",
+        "validates": "CreateUserCommand",
+        "rules": [
+          {
+            "property": "NationalCode",
+            "validators": [
+              {"type": "notEmpty", "message": "National code is required"},
+              {"type": "length", "min": 10, "max": 10, "message": "National code must be 10 digits"},
+              {"type": "matches", "pattern": "^[0-9]{10}$", "message": "Invalid national code format"},
+              {"type": "custom", "method": "ValidateNationalCode", "message": "Invalid national code"}
+            ]
+          },
+          {
+            "property": "FirstName",
+            "validators": [
+              {"type": "notEmpty", "message": "First name is required"},
+              {"type": "length", "max": 100, "message": "First name cannot exceed 100 characters"}
+            ]
+          },
+          {
+            "property": "LastName",
+            "validators": [
+              {"type": "notEmpty", "message": "Last name is required"},
+              {"type": "length", "max": 100, "message": "Last name cannot exceed 100 characters"}
+            ]
+          },
+          {
+            "property": "Email",
+            "validators": [
+              {"type": "email", "message": "Invalid email format", "when": "Email != null"}
+            ]
+          },
+          {
+            "property": "MobileNo",
+            "validators": [
+              {"type": "notEmpty", "message": "Mobile number is required"},
+              {"type": "matches", "pattern": "^09[0-9]{9}$", "message": "Invalid mobile number format"}
+            ]
+          },
+          {
+            "property": "ProvinceId",
+            "validators": [
+              {"type": "notEmpty", "message": "Province is required"},
+              {"type": "exists", "entity": "Province", "message": "Province not found"}
+            ]
+          },
+          {
+            "property": "OrganId",
+            "validators": [
+              {"type": "notEmpty", "message": "Organization is required"},
+              {"type": "exists", "entity": "Organ", "message": "Organization not found"}
+            ]
+          }
+        ]
+      }
+    ],
+
+    "mappings": [
+      {
+        "name": "UserMappingProfile",
+        "maps": [
+          {
+            "source": "User",
+            "destination": "UserDto",
+            "rules": [
+              {"from": "FullName.FirstName", "to": "FirstName"},
+              {"from": "FullName.LastName", "to": "LastName"},
+              {"from": "NationalCode.Value", "to": "NationalCode"},
+              {"from": "Email.Value", "to": "Email"},
+              {"from": "MobileNo.Value", "to": "MobileNo"},
+              {"from": "Province.Title", "to": "ProvinceTitle"},
+              {"from": "Organ.Title", "to": "OrganTitle"},
+              {"from": "UserRoles", "to": "Roles", "using": "ConvertUserRolesToRoleNames"}
+            ]
+          },
+          {
+            "source": "CreateUserCommand",
+            "destination": "User",
+            "rules": [
+              {"from": "NationalCode", "to": "NationalCode", "using": "NationalCode.FromString"},
+              {"from": "FirstName,LastName", "to": "FullName", "using": "FullName.Create"},
+              {"from": "Email", "to": "Email", "using": "Email.FromString"},
+              {"from": "MobileNo", "to": "MobileNo", "using": "Mobile.FromString"}
+            ]
+          }
+        ]
+      }
+    ],
+
+    "services": [
+      {
+        "name": "UserService",
+        "interface": "IUserService",
+        "domain": "Users",
+        "methods": [
+          {
+            "name": "AuthenticateAsync",
+            "parameters": [
+              {"name": "username", "type": "string"},
+              {"name": "password", "type": "string"}
+            ],
+            "returns": "Task<AuthenticationResult>"
+          },
+          {
+            "name": "RefreshTokenAsync",
+            "parameters": [
+              {"name": "refreshToken", "type": "string"}
+            ],
+            "returns": "Task<AuthenticationResult>"
+          },
+          {
+            "name": "RegisterAsync",
+            "parameters": [
+              {"name": "request", "type": "RegisterRequest"}
+            ],
+            "returns": "Task<Result<long>>"
+          },
+          {
+            "name": "ConfirmEmailAsync",
+            "parameters": [
+              {"name": "userId", "type": "long"},
+              {"name": "token", "type": "string"}
+            ],
+            "returns": "Task<Result>"
+          },
+          {
+            "name": "ConfirmMobileAsync",
+            "parameters": [
+              {"name": "userId", "type": "long"},
+              {"name": "code", "type": "string"}
+            ],
+            "returns": "Task<Result>"
+          },
+          {
+            "name": "ForgotPasswordAsync",
+            "parameters": [
+              {"name": "email", "type": "string"}
+            ],
+            "returns": "Task<Result>"
+          },
+          {
+            "name": "ResetPasswordAsync",
+            "parameters": [
+              {"name": "email", "type": "string"},
+              {"name": "token", "type": "string"},
+              {"name": "newPassword", "type": "string"}
+            ],
+            "returns": "Task<Result>"
+          },
+          {
+            "name": "ChangePasswordAsync",
+            "parameters": [
+              {"name": "userId", "type": "long"},
+              {"name": "currentPassword", "type": "string"},
+              {"name": "newPassword", "type": "string"}
+            ],
+            "returns": "Task<Result>"
+          }
+        ]
+      }
+    ]
+  },
+
+  "infrastructure": {
+    "persistence": {
+      "contexts": [
+        {
+          "name": "ApplicationDbContext",
+          "type": "readWrite",
+          "database": "SqlServer",
+          "schema": "dbo",
+          "configurations": [
+            {
+              "entity": "User",
+              "table": "Users",
+              "schema": "identity",
+              "indexes": [
+                {
+                  "name": "IX_Users_BusinessId",
+                  "columns": ["BusinessId"],
+                  "isUnique": true
+                },
+                {
+                  "name": "IX_Users_NationalCode",
+                  "columns": ["NationalCode"],
+                  "isUnique": true
+                },
+                {
+                  "name": "IX_Users_Email",
+                  "columns": ["Email"],
+                  "isUnique": true,
+                  "filter": "Email IS NOT NULL"
+                },
+                {
+                  "name": "IX_Users_MobileNo",
+                  "columns": ["MobileNo"]
+                },
+                {
+                  "name": "IX_Users_ProvinceId",
+                  "columns": ["ProvinceId"]
+                },
+                {
+                  "name": "IX_Users_OrganId",
+                  "columns": ["OrganId"]
+                }
+              ],
+              "ownedTypes": [
+                {
+                  "property": "NationalCode",
+                  "columns": [
+                    {"name": "NationalCode", "type": "nvarchar(10)", "required": true}
+                  ]
+                },
+                {
+                  "property": "FullName",
+                  "columns": [
+                    {"name": "FirstName", "type": "nvarchar(100)", "required": true},
+                    {"name": "LastName", "type": "nvarchar(100)", "required": true}
+                  ]
+                },
+                {
+                  "property": "Email",
+                  "columns": [
+                    {"name": "Email", "type": "nvarchar(255)", "required": false}
+                  ]
+                },
+                {
+                  "property": "MobileNo",
+                  "columns": [
+                    {"name": "MobileNo", "type": "nvarchar(20)", "required": true}
+                  ]
+                }
+              ],
+              "relationships": [
+                {
+                  "property": "UserRoles",
+                  "foreignKey": "UserId",
+                  "deleteAction": "Restrict"
+                },
+                {
+                  "property": "Province",
+                  "foreignKey": "ProvinceId",
+                  "deleteAction": "Restrict"
+                },
+                {
+                  "property": "Organ",
+                  "foreignKey": "OrganId",
+                  "deleteAction": "Restrict"
+                }
+              ],
+              "conversions": [
+                {
+                  "property": "BusinessId",
+                  "converter": "GuidToStringConverter"
+                }
+              ],
+              "seedData": [
+                {
+                  "Id": 1,
+                  "BusinessId": "00000000-0000-0000-0000-000000000001",
+                  "NationalCode": "0000000000",
+                  "FirstName": "System",
+                  "LastName": "Administrator",
+                  "Email": "admin@sahmie.com",
+                  "MobileNo": "09123456789",
+                  "IsActive": true,
+                  "ProvinceId": 1,
+                  "OrganId": 1
+                }
+              ]
+            }
+          ],
+          "interceptors": [
+            "AuditableEntityInterceptor",
+            "SoftDeleteInterceptor",
+            "DomainEventDispatcherInterceptor"
+          ],
+          "migrations": {
+            "enabled": true,
+            "assembly": "Infrastructure.Persistence",
+            "table": "__EFMigrationsHistory",
+            "schema": "dbo"
+          }
+        }
+      ],
+
+      "repositories": [
+        {
+          "name": "UserRepository",
+          "interface": "IUserRepository",
+          "entity": "User",
+          "context": "ApplicationDbContext",
+          "baseClass": "RepositoryBase<User>",
+          "methods": [
+            {
+              "name": "GetByNationalCodeAsync",
+              "parameters": [
+                {"name": "nationalCode", "type": "string"}
+              ],
+              "returns": "Task<User?>",
+              "implementation": "custom"
+            },
+            {
+              "name": "GetByEmailAsync",
+              "parameters": [
+                {"name": "email", "type": "string"}
+              ],
+              "returns": "Task<User?>",
+              "implementation": "custom"
+            },
+            {
+              "name": "GetByMobileAsync",
+              "parameters": [
+                {"name": "mobile", "type": "string"}
+              ],
+              "returns": "Task<User?>",
+              "implementation": "custom"
+            },
+            {
+              "name": "GetWithRolesAsync",
+              "parameters": [
+                {"name": "id", "type": "long"}
+              ],
+              "returns": "Task<User?>",
+              "includes": ["UserRoles.Role"],
+              "implementation": "auto"
+            },
+            {
+              "name": "ExistsByNationalCodeAsync",
+              "parameters": [
+                {"name": "nationalCode", "type": "string"}
+              ],
+              "returns": "Task<bool>",
+              "implementation": "auto"
+            }
+          ]
+        }
+      ]
+    },
+
+    "api": {
+      "controllers": [
+        {
+          "name": "UsersController",
+          "route": "api/v{version:apiVersion}/users",
+          "domain": "Users",
+          "version": "1.0",
+          "tags": ["Users"],
+          "authorization": "Bearer",
+          "endpoints": [
+            {
+              "method": "GET",
+              "route": "",
+              "name": "GetUsers",
+              "description": "Get paginated list of users",
+              "query": "GetUsersQuery",
+              "response": "PagedResult<UserDto>",
+              "authorization": {
+                "policies": ["ReadUsersPolicy"],
+                "roles": ["Admin", "UserManager"]
+              },
+              "cache": {
+                "duration": 60,
+                "varyByQuery": true
+              },
+              "rateLimit": {
+                "period": "1m",
+                "limit": 100
+              }
+            },
+            {
+              "method": "GET",
+              "route": "{id:long}",
+              "name": "GetUserById",
+              "description": "Get user by ID",
+              "query": "GetUserByIdQuery",
+              "response": "UserDetailDto",
+              "authorization": {
+                "policies": ["ReadUsersPolicy"],
+                "roles": ["Admin", "UserManager"]
+              },
+              "cache": {
+                "duration": 300,
+                "varyByRoute": true
+              }
+            },
+            {
+              "method": "GET",
+              "route": "by-national-code/{nationalCode}",
+              "name": "GetUserByNationalCode",
+              "description": "Get user by national code",
+              "query": "GetUserByNationalCodeQuery",
+              "response": "UserDto",
+              "authorization": {
+                "policies": ["ReadUsersPolicy"],
+                "roles": ["Admin", "UserManager"]
+              }
+            },
+            {
+              "method": "POST",
+              "route": "",
+              "name": "CreateUser",
+              "description": "Create a new user",
+              "command": "CreateUserCommand",
+              "response": "CreatedResult<long>",
+              "authorization": {
+                "policies": ["CreateUsersPolicy"],
+                "roles": ["Admin", "UserManager"]
+              },
+              "audit": true
+            },
+            {
+              "method": "PUT",
+              "route": "{id:long}",
+              "name": "UpdateUser",
+              "description": "Update an existing user",
+              "command": "UpdateUserCommand",
+              "response": "NoContent",
+              "authorization": {
+                "policies": ["UpdateUsersPolicy"],
+                "roles": ["Admin", "UserManager"]
+              },
+              "audit": true
+            },
+            {
+              "method": "DELETE",
+              "route": "{id:long}",
+              "name": "DeleteUser",
+              "description": "Delete a user",
+              "command": "DeleteUserCommand",
+              "response": "NoContent",
+              "authorization": {
+                "policies": ["DeleteUsersPolicy"],
+                "roles": ["Admin"]
+              },
+              "audit": true
+            },
+            {
+              "method": "POST",
+              "route": "{userId:long}/roles/{roleId:long}",
+              "name": "AssignRole",
+              "description": "Assign a role to user",
+              "command": "AssignRoleCommand",
+              "response": "NoContent",
+              "authorization": {
+                "policies": ["ManageRolesPolicy"],
+                "roles": ["Admin"]
+              },
+              "audit": true
+            },
+            {
+              "method": "DELETE",
+              "route": "{userId:long}/roles/{roleId:long}",
+              "name": "RemoveRole",
+              "description": "Remove a role from user",
+              "command": "RemoveRoleCommand",
+              "response": "NoContent",
+              "authorization": {
+                "policies": ["ManageRolesPolicy"],
+                "roles": ["Admin"]
+              },
+              "audit": true
+            }
+          ],
+          "documentation": {
+            "swagger": true,
+            "examples": true,
+            "schemas": true
+          }
+        }
+      ]
+    },
+
+    "integration": {
+      "events": [
+        {
+          "name": "UserCreatedIntegrationEvent",
+          "source": "UserCreatedEvent",
+          "exchange": "users",
+          "routingKey": "user.created",
+          "properties": [
+            {"name": "UserId", "type": "long"},
+            {"name": "NationalCode", "type": "string"},
+            {"name": "Email", "type": "string"},
+            {"name": "FullName", "type": "string"},
+            {"name": "OccurredOn", "type": "DateTime"}
+          ]
+        }
+      ],
+      "consumers": [
+        {
+          "name": "OrganUpdatedEventConsumer",
+          "event": "OrganUpdatedIntegrationEvent",
+          "queue": "users.organ.updated",
+          "handler": "UpdateUserOrganInfoHandler"
+        }
+      ]
+    },
+
+    "jobs": [
+      {
+        "name": "CleanupInactiveUsersJob",
+        "schedule": "0 2 * * *",
+        "description": "Clean up inactive users older than 1 year",
+        "handler": "CleanupInactiveUsersJobHandler",
+        "enabled": true,
+        "timeout": 3600
+      }
+    ]
+  },
+
+  "templates": {
+    "baseUrl": "https://templates.sahmie.com/v2",
+    "localPath": "./templates",
+    "engine": "Scriban",
+    "categories": {
+      "domain": {
+        "aggregateRoot": "domain/aggregate-root.scriban",
+        "entity": "domain/entity.scriban",
+        "valueObject": "domain/value-object.scriban",
+        "domainEvent": "domain/domain-event.scriban",
+        "specification": "domain/specification.scriban",
+        "repository": "domain/repository-interface.scriban",
+        "service": "domain/service-interface.scriban"
+      },
+      "application": {
+        "command": "application/command.scriban",
+        "commandHandler": "application/command-handler.scriban",
+        "query": "application/query.scriban",
+        "queryHandler": "application/query-handler.scriban",
+        "validator": "application/validator.scriban",
+        "dto": "application/dto.scriban",
+        "mapping": "application/mapping.scriban",
+        "service": "application/service.scriban"
+      },
+      "infrastructure": {
+        "dbContext": "infrastructure/db-context.scriban",
+        "entityConfiguration": "infrastructure/entity-configuration.scriban",
+        "repository": "infrastructure/repository.scriban",
+        "migration": "infrastructure/migration.scriban",
+        "service": "infrastructure/service-implementation.scriban"
+      },
+      "api": {
+        "controller": "api/controller.scriban",
+        "request": "api/request.scriban",
+        "response": "api/response.scriban",
+        "middleware": "api/middleware.scriban",
+        "filter": "api/filter.scriban"
+      },
+      "tests": {
+        "unitTest": "tests/unit-test.scriban",
+        "integrationTest": "tests/integration-test.scriban",
+        "fixture": "tests/fixture.scriban",
+        "builder": "tests/builder.scriban"
+      }
+    },
+    "customization": {
+      "allowOverride": true,
+      "customPath": "./custom-templates",
+      "priority": "custom-first"
+    }
+  },
+
+  "generation": {
+    "output": {
+      "clean": false,
+      "backup": true,
+      "timestampFormat": "yyyyMMdd_HHmmss"
+    },
+    "options": {
+      "generateTests": true,
+      "generateDocumentation": true,
+      "generateMigrations": true,
+      "generateSeedData": true,
+      "generatePostmanCollection": true,
+      "generateOpenApiSpec": true
+    },
+    "formatting": {
+      "indentSize": 4,
+      "indentStyle": "space",
+      "lineEnding": "lf",
+      "insertFinalNewline": true,
+      "trimTrailingWhitespace": true
+    },
+    "validation": {
+      "enabled": true,
+      "stopOnError": true,
+      "warnings": true
+    }
+  },
+
+  "extensions": {
+    "custom": [],
+    "hooks": {
+      "preGeneration": [],
+      "postGeneration": [],
+      "preEntityGeneration": [],
+      "postEntityGeneration": []
+    },
+    "plugins": [
+      {
+        "name": "AuditPlugin",
+        "enabled": true,
+        "configuration": {
+          "auditTable": "AuditLogs",
+          "includeOldValues": true,
+          "includeNewValues": true
+        }
+      },
+      {
+        "name": "LocalizationPlugin",
+        "enabled": true,
+        "configuration": {
+          "defaultLanguage": "fa-IR",
+          "resourcePath": "Resources"
+        }
+      }
+    ]
+  }
+}

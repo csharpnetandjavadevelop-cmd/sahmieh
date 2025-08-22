@@ -1,0 +1,749 @@
+{
+  "$schema": "https://crud-dsl.org/schemas/v2.0.0/schema.json",
+  "version": "2.0.0",
+  "metadata": {
+    "project": "ProductCatalog",
+    "description": "Product Catalog Management System",
+    "author": "CTO Team",
+    "timestamp": "2024-01-01T00:00:00Z",
+    "license": "MIT",
+    "tags": ["ecommerce", "catalog", "products"],
+    "documentation": "https://docs.productcatalog.com"
+  },
+  "stack": {
+    "technology": "dotnet",
+    "version": "8.0",
+    "frameworks": {
+      "domain": "Clean Architecture",
+      "application": "MediatR",
+      "infrastructure": "Entity Framework Core",
+      "api": "ASP.NET Core",
+      "testing": "xUnit"
+    },
+    "packages": {
+      "orm": "Microsoft.EntityFrameworkCore",
+      "validation": "FluentValidation",
+      "logging": "Serilog",
+      "caching": "StackExchange.Redis",
+      "messaging": "MassTransit",
+      "security": "Microsoft.AspNetCore.Authentication.JwtBearer"
+    }
+  },
+  "architecture": {
+    "pattern": "clean-architecture",
+    "style": "domain-driven-design",
+    "layers": {
+      "domain": {
+        "enabled": true,
+        "namespace": "ProductCatalog.Domain",
+        "features": ["aggregates", "entities", "valueObjects", "domainEvents", "specifications", "repositories"]
+      },
+      "application": {
+        "enabled": true,
+        "namespace": "ProductCatalog.Application",
+        "features": ["commands", "queries", "handlers", "validators", "mappers", "services"]
+      },
+      "infrastructure": {
+        "enabled": true,
+        "namespace": "ProductCatalog.Infrastructure",
+        "features": ["persistence", "messaging", "caching", "logging", "security", "external"]
+      },
+      "presentation": {
+        "enabled": true,
+        "namespace": "ProductCatalog.Api",
+        "features": ["controllers", "middleware", "filters", "formatters", "documentation"]
+      }
+    },
+    "patterns": {
+      "cqrs": {
+        "enabled": true,
+        "separateModels": true,
+        "separateDatabases": false,
+        "eventSourcing": false
+      },
+      "eventDriven": {
+        "enabled": true,
+        "eventStore": false,
+        "eventBus": "rabbitmq",
+        "outbox": true,
+        "saga": false
+      },
+      "repository": {
+        "pattern": "generic",
+        "unitOfWork": true,
+        "specification": true
+      },
+      "caching": {
+        "strategy": "distributed",
+        "provider": "redis",
+        "levels": ["L1", "L2"],
+        "invalidation": "event-based"
+      }
+    }
+  },
+  "entities": [
+    {
+      "name": "Product",
+      "type": "aggregateRoot",
+      "domain": "Catalog",
+      "description": "Product entity representing items in the catalog",
+      "features": {
+        "softDelete": true,
+        "auditable": true,
+        "versioning": true,
+        "cacheable": true,
+        "searchable": true,
+        "hasValidator": true,
+        "hasRepository": true,
+        "hasSpecifications": true,
+        "hasCommandHandlers": true,
+        "hasQueryHandlers": true,
+        "hasEventHandlers": true,
+        "hasController": true,
+        "hasTests": true
+      },
+      "properties": [
+        {
+          "name": "Id",
+          "type": "Guid",
+          "isPrimaryKey": true,
+          "isGenerated": true
+        },
+        {
+          "name": "Sku",
+          "type": "string",
+          "isRequired": true,
+          "isUnique": true,
+          "isIndexed": true,
+          "maxLength": 50,
+          "validations": [
+            {"rule": "required"},
+            {"rule": "pattern", "pattern": "^[A-Z0-9-]+$"},
+            {"rule": "maxLength", "value": 50}
+          ]
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "isRequired": true,
+          "maxLength": 200,
+          "validations": [
+            {"rule": "required"},
+            {"rule": "maxLength", "value": 200}
+          ]
+        },
+        {
+          "name": "Description",
+          "type": "string",
+          "maxLength": 2000
+        },
+        {
+          "name": "Price",
+          "type": "Money",
+          "isValueObject": true,
+          "isRequired": true
+        },
+        {
+          "name": "CategoryId",
+          "type": "Guid",
+          "isForeignKey": true,
+          "references": "Category"
+        },
+        {
+          "name": "BrandId",
+          "type": "Guid",
+          "isForeignKey": true,
+          "references": "Brand"
+        },
+        {
+          "name": "Stock",
+          "type": "int",
+          "defaultValue": 0,
+          "validations": [
+            {"rule": "range", "min": 0, "max": 999999}
+          ]
+        },
+        {
+          "name": "Status",
+          "type": "ProductStatus",
+          "isEnum": true,
+          "defaultValue": "Draft"
+        },
+        {
+          "name": "Images",
+          "type": "List<ProductImage>",
+          "isCollection": true
+        },
+        {
+          "name": "Attributes",
+          "type": "List<ProductAttribute>",
+          "isCollection": true
+        },
+        {
+          "name": "Tags",
+          "type": "List<string>",
+          "isCollection": true
+        }
+      ],
+      "relationships": [
+        {
+          "type": "manyToOne",
+          "target": "Category",
+          "navigationProperty": "Category",
+          "foreignKey": "CategoryId",
+          "required": true
+        },
+        {
+          "type": "manyToOne",
+          "target": "Brand",
+          "navigationProperty": "Brand",
+          "foreignKey": "BrandId",
+          "required": false
+        },
+        {
+          "type": "oneToMany",
+          "target": "ProductImage",
+          "navigationProperty": "Images",
+          "foreignKey": "ProductId",
+          "cascade": "all"
+        },
+        {
+          "type": "oneToMany",
+          "target": "ProductAttribute",
+          "navigationProperty": "Attributes",
+          "foreignKey": "ProductId",
+          "cascade": "all"
+        },
+        {
+          "type": "oneToMany",
+          "target": "Review",
+          "navigationProperty": "Reviews",
+          "foreignKey": "ProductId",
+          "cascade": "restrict"
+        }
+      ],
+      "methods": [
+        {
+          "name": "Create",
+          "static": true,
+          "returns": "Result<Product>",
+          "parameters": [
+            {"name": "sku", "type": "string"},
+            {"name": "name", "type": "string"},
+            {"name": "price", "type": "Money"},
+            {"name": "categoryId", "type": "Guid"}
+          ],
+          "businessRules": ["SkuMustBeUnique", "CategoryMustExist"],
+          "domainEvents": ["ProductCreatedEvent"]
+        },
+        {
+          "name": "UpdatePrice",
+          "returns": "Result",
+          "parameters": [{"name": "newPrice", "type": "Money"}],
+          "businessRules": ["PriceMustBePositive"],
+          "domainEvents": ["ProductPriceUpdatedEvent"]
+        },
+        {
+          "name": "UpdateStock",
+          "returns": "Result",
+          "parameters": [{"name": "quantity", "type": "int"}],
+          "businessRules": ["StockCannotBeNegative"],
+          "domainEvents": ["ProductStockUpdatedEvent"]
+        },
+        {
+          "name": "Publish",
+          "returns": "Result",
+          "businessRules": ["ProductMustHaveImages", "ProductMustHaveValidPrice"],
+          "domainEvents": ["ProductPublishedEvent"]
+        },
+        {
+          "name": "AddImage",
+          "returns": "Result",
+          "parameters": [{"name": "image", "type": "ProductImage"}],
+          "businessRules": ["MaxImagesLimitNotExceeded"]
+        },
+        {
+          "name": "AddAttribute",
+          "returns": "Result",
+          "parameters": [
+            {"name": "name", "type": "string"},
+            {"name": "value", "type": "string"}
+          ],
+          "businessRules": ["AttributeNameMustBeUnique"]
+        }
+      ],
+      "businessRules": [
+        {
+          "name": "SkuMustBeUniqueRule",
+          "type": "uniqueness",
+          "field": "Sku",
+          "scope": "global",
+          "errorMessage": "Product SKU must be unique"
+        },
+        {
+          "name": "PriceMustBePositiveRule",
+          "type": "range",
+          "field": "Price.Amount",
+          "min": 0.01,
+          "errorMessage": "Product price must be greater than zero"
+        },
+        {
+          "name": "StockCannotBeNegativeRule",
+          "type": "range",
+          "field": "Stock",
+          "min": 0,
+          "errorMessage": "Stock quantity cannot be negative"
+        },
+        {
+          "name": "MaxImagesLimitRule",
+          "type": "count",
+          "collection": "Images",
+          "max": 10,
+          "errorMessage": "Product cannot have more than 10 images"
+        }
+      ],
+      "specifications": [
+        {
+          "name": "ActiveProductSpecification",
+          "expression": "p => p.Status == ProductStatus.Active && !p.IsDeleted"
+        },
+        {
+          "name": "InStockProductSpecification",
+          "expression": "p => p.Stock > 0"
+        },
+        {
+          "name": "ProductByCategorySpecification",
+          "parameters": [{"name": "categoryId", "type": "Guid"}],
+          "expression": "p => p.CategoryId == categoryId"
+        },
+        {
+          "name": "ProductByPriceRangeSpecification",
+          "parameters": [
+            {"name": "minPrice", "type": "decimal"},
+            {"name": "maxPrice", "type": "decimal"}
+          ],
+          "expression": "p => p.Price.Amount >= minPrice && p.Price.Amount <= maxPrice"
+        }
+      ]
+    },
+    {
+      "name": "Category",
+      "type": "aggregateRoot",
+      "domain": "Catalog",
+      "description": "Product category for organizing products",
+      "features": {
+        "softDelete": true,
+        "auditable": true,
+        "cacheable": true,
+        "hasValidator": true,
+        "hasRepository": true,
+        "hasController": true
+      },
+      "properties": [
+        {
+          "name": "Id",
+          "type": "Guid",
+          "isPrimaryKey": true,
+          "isGenerated": true
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "isRequired": true,
+          "isUnique": true,
+          "maxLength": 100
+        },
+        {
+          "name": "Description",
+          "type": "string",
+          "maxLength": 500
+        },
+        {
+          "name": "ParentId",
+          "type": "Guid?",
+          "isForeignKey": true,
+          "references": "Category",
+          "nullable": true
+        },
+        {
+          "name": "DisplayOrder",
+          "type": "int",
+          "defaultValue": 0
+        },
+        {
+          "name": "IsActive",
+          "type": "bool",
+          "defaultValue": true
+        },
+        {
+          "name": "ImageUrl",
+          "type": "Url",
+          "isValueObject": true,
+          "nullable": true
+        }
+      ],
+      "relationships": [
+        {
+          "type": "manyToOne",
+          "target": "Category",
+          "navigationProperty": "Parent",
+          "foreignKey": "ParentId",
+          "required": false
+        },
+        {
+          "type": "oneToMany",
+          "target": "Category",
+          "navigationProperty": "Children",
+          "foreignKey": "ParentId",
+          "cascade": "restrict"
+        },
+        {
+          "type": "oneToMany",
+          "target": "Product",
+          "navigationProperty": "Products",
+          "foreignKey": "CategoryId",
+          "cascade": "restrict"
+        }
+      ],
+      "methods": [
+        {
+          "name": "Create",
+          "static": true,
+          "returns": "Result<Category>",
+          "parameters": [
+            {"name": "name", "type": "string"},
+            {"name": "parentId", "type": "Guid?"}
+          ],
+          "businessRules": ["CategoryNameMustBeUnique", "ParentCategoryMustExist"],
+          "domainEvents": ["CategoryCreatedEvent"]
+        },
+        {
+          "name": "MoveToParent",
+          "returns": "Result",
+          "parameters": [{"name": "newParentId", "type": "Guid?"}],
+          "businessRules": ["CannotBeOwnParent", "CircularReferenceNotAllowed"],
+          "domainEvents": ["CategoryMovedEvent"]
+        }
+      ],
+      "businessRules": [
+        {
+          "name": "CategoryNameMustBeUniqueRule",
+          "type": "uniqueness",
+          "field": "Name",
+          "scope": "parent",
+          "errorMessage": "Category name must be unique within the same parent"
+        },
+        {
+          "name": "CircularReferenceRule",
+          "type": "custom",
+          "errorMessage": "Category cannot create circular reference"
+        }
+      ]
+    },
+    {
+      "name": "Brand",
+      "type": "entity",
+      "domain": "Catalog",
+      "features": {
+        "softDelete": true,
+        "auditable": true,
+        "cacheable": true,
+        "hasRepository": true,
+        "hasController": true
+      },
+      "properties": [
+        {
+          "name": "Id",
+          "type": "Guid",
+          "isPrimaryKey": true,
+          "isGenerated": true
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "isRequired": true,
+          "isUnique": true,
+          "maxLength": 100
+        },
+        {
+          "name": "Description",
+          "type": "string",
+          "maxLength": 500
+        },
+        {
+          "name": "LogoUrl",
+          "type": "Url",
+          "isValueObject": true
+        },
+        {
+          "name": "WebsiteUrl",
+          "type": "Url",
+          "isValueObject": true,
+          "nullable": true
+        },
+        {
+          "name": "IsActive",
+          "type": "bool",
+          "defaultValue": true
+        }
+      ],
+      "relationships": [
+        {
+          "type": "oneToMany",
+          "target": "Product",
+          "navigationProperty": "Products",
+          "foreignKey": "BrandId",
+          "cascade": "restrict"
+        }
+      ]
+    },
+    {
+      "name": "ProductImage",
+      "type": "entity",
+      "domain": "Catalog",
+      "properties": [
+        {
+          "name": "Id",
+          "type": "Guid",
+          "isPrimaryKey": true,
+          "isGenerated": true
+        },
+        {
+          "name": "ProductId",
+          "type": "Guid",
+          "isForeignKey": true,
+          "references": "Product"
+        },
+        {
+          "name": "Url",
+          "type": "Url",
+          "isValueObject": true,
+          "isRequired": true
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "maxLength": 200
+        },
+        {
+          "name": "AltText",
+          "type": "string",
+          "maxLength": 500
+        },
+        {
+          "name": "DisplayOrder",
+          "type": "int",
+          "defaultValue": 0
+        },
+        {
+          "name": "IsPrimary",
+          "type": "bool",
+          "defaultValue": false
+        }
+      ]
+    },
+    {
+      "name": "ProductAttribute",
+      "type": "entity",
+      "domain": "Catalog",
+      "properties": [
+        {
+          "name": "Id",
+          "type": "Guid",
+          "isPrimaryKey": true,
+          "isGenerated": true
+        },
+        {
+          "name": "ProductId",
+          "type": "Guid",
+          "isForeignKey": true,
+          "references": "Product"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "isRequired": true,
+          "maxLength": 100
+        },
+        {
+          "name": "Value",
+          "type": "string",
+          "isRequired": true,
+          "maxLength": 500
+        },
+        {
+          "name": "DisplayOrder",
+          "type": "int",
+          "defaultValue": 0
+        }
+      ]
+    },
+    {
+      "name": "Review",
+      "type": "aggregateRoot",
+      "domain": "Reviews",
+      "features": {
+        "softDelete": true,
+        "auditable": true,
+        "hasValidator": true,
+        "hasRepository": true,
+        "hasController": true
+      },
+      "properties": [
+        {
+          "name": "Id",
+          "type": "Guid",
+          "isPrimaryKey": true,
+          "isGenerated": true
+        },
+        {
+          "name": "ProductId",
+          "type": "Guid",
+          "isForeignKey": true,
+          "references": "Product"
+        },
+        {
+          "name": "CustomerId",
+          "type": "Guid",
+          "isRequired": true
+        },
+        {
+          "name": "Rating",
+          "type": "int",
+          "isRequired": true,
+          "validations": [
+            {"rule": "range", "min": 1, "max": 5}
+          ]
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "maxLength": 200
+        },
+        {
+          "name": "Comment",
+          "type": "string",
+          "maxLength": 2000
+        },
+        {
+          "name": "IsVerifiedPurchase",
+          "type": "bool",
+          "defaultValue": false
+        },
+        {
+          "name": "Status",
+          "type": "ReviewStatus",
+          "isEnum": true,
+          "defaultValue": "Pending"
+        }
+      ],
+      "methods": [
+        {
+          "name": "Create",
+          "static": true,
+          "returns": "Result<Review>",
+          "parameters": [
+            {"name": "productId", "type": "Guid"},
+            {"name": "customerId", "type": "Guid"},
+            {"name": "rating", "type": "int"},
+            {"name": "comment", "type": "string"}
+          ],
+          "businessRules": ["CustomerCanReviewOncePerProduct", "RatingMustBeValid"],
+          "domainEvents": ["ReviewCreatedEvent"]
+        },
+        {
+          "name": "Approve",
+          "returns": "Result",
+          "businessRules": ["OnlyPendingReviewsCanBeApproved"],
+          "domainEvents": ["ReviewApprovedEvent"]
+        },
+        {
+          "name": "Reject",
+          "returns": "Result",
+          "parameters": [{"name": "reason", "type": "string"}],
+          "businessRules": ["OnlyPendingReviewsCanBeRejected"],
+          "domainEvents": ["ReviewRejectedEvent"]
+        }
+      ]
+    }
+  ],
+  "valueObjects": [
+    {
+      "name": "Money",
+      "properties": [
+        {"name": "Amount", "type": "decimal"},
+        {"name": "Currency", "type": "Currency"}
+      ],
+      "methods": [
+        {
+          "name": "Create",
+          "static": true,
+          "returns": "Result<Money>",
+          "parameters": [
+            {"name": "amount", "type": "decimal"},
+            {"name": "currency", "type": "Currency"}
+          ]
+        }
+      ]
+    }
+  ],
+  "enums": [
+    {
+      "name": "ProductStatus",
+      "values": [
+        {"name": "Draft", "value": 1},
+        {"name": "Active", "value": 2},
+        {"name": "Inactive", "value": 3},
+        {"name": "Discontinued", "value": 4}
+      ]
+    },
+    {
+      "name": "ReviewStatus",
+      "values": [
+        {"name": "Pending", "value": 1},
+        {"name": "Approved", "value": 2},
+        {"name": "Rejected", "value": 3}
+      ]
+    },
+    {
+      "name": "Currency",
+      "values": [
+        {"name": "USD", "value": "USD", "symbol": "$"},
+        {"name": "EUR", "value": "EUR", "symbol": "€"}
+      ]
+    }
+  ],
+  "domainEvents": [
+    {
+      "name": "ProductCreatedEvent",
+      "properties": [
+        {"name": "ProductId", "type": "Guid"},
+        {"name": "Sku", "type": "string"},
+        {"name": "Name", "type": "string"}
+      ]
+    },
+    {
+      "name": "ProductPriceUpdatedEvent",
+      "properties": [
+        {"name": "ProductId", "type": "Guid"},
+        {"name": "OldPrice", "type": "Money"},
+        {"name": "NewPrice", "type": "Money"}
+      ]
+    },
+    {
+      "name": "ProductStockUpdatedEvent",
+      "properties": [
+        {"name": "ProductId", "type": "Guid"},
+        {"name": "OldStock", "type": "int"},
+        {"name": "NewStock", "type": "int"}
+      ]
+    },
+    {
+      "name": "ProductPublishedEvent",
+      "properties": [
+        {"name": "ProductId", "type": "Guid"},
+        {"name": "PublishedAt", "type": "DateTime"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+{
+  "stack": "dotnet",
+  "version": "8.0",
+  "description": ".NET 8.0 with Clean Architecture, DDD, and CQRS",
+  "frameworks": {
+    "domain": {
+      "name": "Clean Architecture Domain Layer",
+      "packages": []
+    },
+    "application": {
+      "name": "MediatR",
+      "version": "12.0.0",
+      "packages": [
+        "MediatR",
+        "MediatR.Extensions.Microsoft.DependencyInjection"
+      ]
+    },
+    "infrastructure": {
+      "name": "Entity Framework Core",
+      "version": "8.0.0",
+      "packages": [
+        "Microsoft.EntityFrameworkCore",
+        "Microsoft.EntityFrameworkCore.SqlServer",
+        "Microsoft.EntityFrameworkCore.Tools",
+        "Microsoft.EntityFrameworkCore.Design"
+      ]
+    },
+    "api": {
+      "name": "ASP.NET Core",
+      "version": "8.0",
+      "packages": [
+        "Microsoft.AspNetCore.Mvc.Versioning",
+        "Microsoft.AspNetCore.Mvc.Versioning.ApiExplorer",
+        "Swashbuckle.AspNetCore"
+      ]
+    },
+    "testing": {
+      "name": "xUnit",
+      "version": "2.6.0",
+      "packages": [
+        "xunit",
+        "xunit.runner.visualstudio",
+        "Microsoft.NET.Test.Sdk",
+        "Moq",
+        "FluentAssertions",
+        "Microsoft.AspNetCore.Mvc.Testing"
+      ]
+    }
+  },
+  "packages": {
+    "validation": {
+      "name": "FluentValidation",
+      "version": "11.8.0",
+      "packages": [
+        "FluentValidation",
+        "FluentValidation.DependencyInjectionExtensions"
+      ]
+    },
+    "logging": {
+      "name": "Serilog",
+      "version": "3.1.0",
+      "packages": [
+        "Serilog",
+        "Serilog.AspNetCore",
+        "Serilog.Sinks.Console",
+        "Serilog.Sinks.File",
+        "Serilog.Enrichers.Environment",
+        "Serilog.Enrichers.Thread"
+      ]
+    },
+    "caching": {
+      "name": "Redis",
+      "version": "2.7.0",
+      "packages": [
+        "StackExchange.Redis",
+        "Microsoft.Extensions.Caching.StackExchangeRedis"
+      ]
+    },
+    "messaging": {
+      "name": "MassTransit",
+      "version": "8.1.0",
+      "packages": [
+        "MassTransit",
+        "MassTransit.RabbitMQ",
+        "MassTransit.EntityFrameworkCore"
+      ]
+    },
+    "security": {
+      "name": "JWT Bearer",
+      "version": "8.0.0",
+      "packages": [
+        "Microsoft.AspNetCore.Authentication.JwtBearer",
+        "Microsoft.AspNetCore.Authorization",
+        "System.IdentityModel.Tokens.Jwt"
+      ]
+    },
+    "mapping": {
+      "name": "AutoMapper",
+      "version": "12.0.0",
+      "packages": [
+        "AutoMapper",
+        "AutoMapper.Extensions.Microsoft.DependencyInjection"
+      ]
+    },
+    "monitoring": {
+      "name": "Health Checks",
+      "version": "8.0.0",
+      "packages": [
+        "AspNetCore.HealthChecks.SqlServer",
+        "AspNetCore.HealthChecks.Redis",
+        "AspNetCore.HealthChecks.UI",
+        "AspNetCore.HealthChecks.UI.Client"
+      ]
+    }
+  },
+  "projectStructure": {
+    "solutionName": "{ProjectName}.sln",
+    "projects": [
+      {
+        "name": "{ProjectName}.Domain",
+        "type": "classlib",
+        "path": "src/Domain",
+        "dependencies": []
+      },
+      {
+        "name": "{ProjectName}.Application",
+        "type": "classlib",
+        "path": "src/Application",
+        "dependencies": ["Domain"]
+      },
+      {
+        "name": "{ProjectName}.Infrastructure",
+        "type": "classlib",
+        "path": "src/Infrastructure",
+        "dependencies": ["Application"]
+      },
+      {
+        "name": "{ProjectName}.Api",
+        "type": "webapi",
+        "path": "src/Api",
+        "dependencies": ["Application", "Infrastructure"]
+      },
+      {
+        "name": "{ProjectName}.Tests.Unit",
+        "type": "xunit",
+        "path": "tests/UnitTests",
+        "dependencies": ["Domain", "Application"]
+      },
+      {
+        "name": "{ProjectName}.Tests.Integration",
+        "type": "xunit",
+        "path": "tests/IntegrationTests",
+        "dependencies": ["Api", "Infrastructure"]
+      }
+    ]
+  },
+  "codeGeneration": {
+    "templates": {
+      "entity": "templates/dotnet/domain/Entity.cs.liquid",
+      "aggregateRoot": "templates/dotnet/domain/AggregateRoot.cs.liquid",
+      "valueObject": "templates/dotnet/domain/ValueObject.cs.liquid",
+      "domainEvent": "templates/dotnet/domain/DomainEvent.cs.liquid",
+      "specification": "templates/dotnet/domain/Specification.cs.liquid",
+      "repository": "templates/dotnet/domain/Repository.cs.liquid",
+      "command": "templates/dotnet/application/Command.cs.liquid",
+      "query": "templates/dotnet/application/Query.cs.liquid",
+      "commandHandler": "templates/dotnet/application/CommandHandler.cs.liquid",
+      "queryHandler": "templates/dotnet/application/QueryHandler.cs.liquid",
+      "validator": "templates/dotnet/application/Validator.cs.liquid",
+      "dto": "templates/dotnet/application/Dto.cs.liquid",
+      "mapper": "templates/dotnet/application/MappingProfile.cs.liquid",
+      "dbContext": "templates/dotnet/infrastructure/DbContext.cs.liquid",
+      "entityConfiguration": "templates/dotnet/infrastructure/EntityConfiguration.cs.liquid",
+      "repositoryImplementation": "templates/dotnet/infrastructure/Repository.cs.liquid",
+      "controller": "templates/dotnet/api/Controller.cs.liquid",
+      "unitTest": "templates/dotnet/tests/UnitTest.cs.liquid",
+      "integrationTest": "templates/dotnet/tests/IntegrationTest.cs.liquid"
+    }
+  },
+  "conventions": {
+    "fileNaming": {
+      "entity": "{Name}.cs",
+      "valueObject": "{Name}.cs",
+      "repository": "I{Name}Repository.cs",
+      "repositoryImpl": "{Name}Repository.cs",
+      "command": "{Name}Command.cs",
+      "query": "{Name}Query.cs",
+      "handler": "{Name}Handler.cs",
+      "validator": "{Name}Validator.cs",
+      "controller": "{Name}Controller.cs",
+      "test": "{Name}Tests.cs"
+    },
+    "namespaces": {
+      "domain": "{ProjectName}.Domain.{Module}",
+      "application": "{ProjectName}.Application.{Module}",
+      "infrastructure": "{ProjectName}.Infrastructure.{Module}",
+      "api": "{ProjectName}.Api.Controllers"
+    }
+  }
+}

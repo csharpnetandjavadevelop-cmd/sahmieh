@@ -1,0 +1,1831 @@
+{
+  "$schema": "https://crud-dsl.org/schemas/v2.0.0/schema.json",
+  "version": "2.0.0",
+  "metadata": {
+    "project": "${projectName}",
+    "description": "${projectDescription}",
+    "author": "${author}",
+    "timestamp": "${timestamp}",
+    "license": "${license}",
+    "tags": ["${tags}"],
+    "documentation": "${documentationUrl}"
+  },
+  "stack": {
+    "technology": "${technology}",
+    "version": "${version}",
+    "frameworks": {
+      "domain": "${domainFramework}",
+      "application": "${applicationFramework}",
+      "infrastructure": "${infrastructureFramework}",
+      "api": "${apiFramework}",
+      "testing": "${testingFramework}"
+    },
+    "packages": {
+      "orm": "${ormPackage}",
+      "validation": "${validationPackage}",
+      "logging": "${loggingPackage}",
+      "caching": "${cachingPackage}",
+      "messaging": "${messagingPackage}",
+      "security": "${securityPackage}"
+    }
+  },
+  "architecture": {
+    "pattern": "${architecturePattern}",
+    "style": "${architectureStyle}",
+    "layers": {
+      "domain": {
+        "enabled": true,
+        "namespace": "${namespace}.Domain",
+        "features": ["aggregates", "entities", "valueObjects", "domainEvents", "specifications", "repositories"]
+      },
+      "application": {
+        "enabled": true,
+        "namespace": "${namespace}.Application",
+        "features": ["commands", "queries", "handlers", "validators", "mappers", "services"]
+      },
+      "infrastructure": {
+        "enabled": true,
+        "namespace": "${namespace}.Infrastructure",
+        "features": ["persistence", "messaging", "caching", "logging", "security", "external"]
+      },
+      "presentation": {
+        "enabled": true,
+        "namespace": "${namespace}.Api",
+        "features": ["controllers", "middleware", "filters", "formatters", "documentation"]
+      },
+      "crossCutting": {
+        "enabled": true,
+        "namespace": "${namespace}.CrossCutting",
+        "features": ["exceptions", "constants", "extensions", "utilities", "contracts"]
+      }
+    },
+    "patterns": {
+      "cqrs": {
+        "enabled": true,
+        "separateModels": true,
+        "separateDatabases": false,
+        "eventSourcing": false
+      },
+      "eventDriven": {
+        "enabled": true,
+        "eventStore": false,
+        "eventBus": "inmemory",
+        "outbox": false,
+        "saga": false
+      },
+      "repository": {
+        "pattern": "generic",
+        "unitOfWork": true,
+        "specification": true
+      },
+      "caching": {
+        "strategy": "distributed",
+        "provider": "redis",
+        "levels": ["L1", "L2"],
+        "invalidation": "event-based"
+      }
+    }
+  },
+  "configuration": {
+    "namespaceRoot": "${namespace}",
+    "outputPath": "./src",
+    "conventions": {
+      "naming": {
+        "entity": "PascalCase",
+        "property": "PascalCase",
+        "method": "PascalCase",
+        "parameter": "camelCase",
+        "constant": "UPPER_SNAKE_CASE",
+        "interface": "I{name}",
+        "abstract": "Abstract{name}",
+        "enum": "PascalCase"
+      },
+      "plural": {
+        "table": true,
+        "collection": true,
+        "endpoint": true
+      },
+      "casing": {
+        "route": "kebab-case",
+        "json": "camelCase",
+        "database": "snake_case"
+      },
+      "suffixes": {
+        "command": "Command",
+        "query": "Query",
+        "handler": "Handler",
+        "validator": "Validator",
+        "repository": "Repository",
+        "service": "Service",
+        "controller": "Controller",
+        "dto": "Dto",
+        "model": "Model",
+        "aggregate": "Aggregate"
+      }
+    },
+    "defaults": {
+      "database": {
+        "idType": "guid",
+        "idGeneration": "database",
+        "timestamps": true,
+        "softDelete": true,
+        "optimisticConcurrency": true,
+        "multiTenancy": false
+      },
+      "api": {
+        "versioning": "url",
+        "format": "json",
+        "pagination": true,
+        "sorting": true,
+        "filtering": true,
+        "validation": true,
+        "documentation": "swagger"
+      },
+      "security": {
+        "authentication": "jwt",
+        "authorization": "role-based",
+        "encryption": true,
+        "audit": true
+      },
+      "features": {
+        "generateValidator": true,
+        "generateRepository": true,
+        "generateService": true,
+        "generateController": true,
+        "generateTests": true,
+        "generateDocumentation": true
+      }
+    },
+    "environments": {
+      "development": {
+        "database": {
+          "provider": "sqlite",
+          "connectionString": "Data Source=dev.db"
+        },
+        "logging": {
+          "level": "debug",
+          "console": true,
+          "file": true
+        },
+        "caching": {
+          "enabled": false
+        }
+      },
+      "staging": {
+        "database": {
+          "provider": "postgresql",
+          "connectionString": "${STAGING_DB_CONNECTION}"
+        },
+        "logging": {
+          "level": "info",
+          "console": false,
+          "file": true
+        },
+        "caching": {
+          "enabled": true,
+          "ttl": 300
+        }
+      },
+      "production": {
+        "database": {
+          "provider": "postgresql",
+          "connectionString": "${PROD_DB_CONNECTION}"
+        },
+        "logging": {
+          "level": "warning",
+          "console": false,
+          "file": true,
+          "external": "sentry"
+        },
+        "caching": {
+          "enabled": true,
+          "ttl": 3600
+        }
+      }
+    }
+  },
+  "sharedKernel": {
+    "valueObjects": [
+      {
+        "name": "Email",
+        "type": "valueObject",
+        "baseType": "string",
+        "immutable": true,
+        "validations": [
+          {"rule": "required"},
+          {"rule": "email"},
+          {"rule": "maxLength", "value": 255}
+        ],
+        "methods": [
+          {
+            "name": "Create",
+            "static": true,
+            "returns": "Result<Email>",
+            "parameters": [{"name": "value", "type": "string"}]
+          },
+          {
+            "name": "GetDomain",
+            "returns": "string"
+          },
+          {
+            "name": "GetLocalPart",
+            "returns": "string"
+          }
+        ],
+        "equalityMembers": ["Value"]
+      },
+      {
+        "name": "Money",
+        "type": "valueObject",
+        "immutable": true,
+        "properties": [
+          {"name": "Amount", "type": "decimal"},
+          {"name": "Currency", "type": "Currency"}
+        ],
+        "validations": [
+          {"rule": "range", "min": 0, "max": 999999999}
+        ],
+        "methods": [
+          {
+            "name": "Create",
+            "static": true,
+            "returns": "Result<Money>",
+            "parameters": [
+              {"name": "amount", "type": "decimal"},
+              {"name": "currency", "type": "Currency"}
+            ]
+          },
+          {
+            "name": "Add",
+            "returns": "Money",
+            "parameters": [{"name": "other", "type": "Money"}]
+          },
+          {
+            "name": "Subtract",
+            "returns": "Money",
+            "parameters": [{"name": "other", "type": "Money"}]
+          },
+          {
+            "name": "Multiply",
+            "returns": "Money",
+            "parameters": [{"name": "factor", "type": "decimal"}]
+          }
+        ],
+        "equalityMembers": ["Amount", "Currency"]
+      },
+      {
+        "name": "PhoneNumber",
+        "type": "valueObject",
+        "baseType": "string",
+        "immutable": true,
+        "validations": [
+          {"rule": "required"},
+          {"rule": "phoneNumber"}
+        ],
+        "methods": [
+          {
+            "name": "Create",
+            "static": true,
+            "returns": "Result<PhoneNumber>",
+            "parameters": [{"name": "value", "type": "string"}]
+          },
+          {
+            "name": "GetCountryCode",
+            "returns": "string"
+          },
+          {
+            "name": "GetNationalNumber",
+            "returns": "string"
+          },
+          {
+            "name": "Format",
+            "returns": "string",
+            "parameters": [{"name": "format", "type": "PhoneNumberFormat"}]
+          }
+        ]
+      },
+      {
+        "name": "Address",
+        "type": "valueObject",
+        "immutable": true,
+        "properties": [
+          {"name": "Street", "type": "string", "maxLength": 200},
+          {"name": "City", "type": "string", "maxLength": 100},
+          {"name": "State", "type": "string", "maxLength": 100},
+          {"name": "Country", "type": "string", "maxLength": 100},
+          {"name": "PostalCode", "type": "string", "maxLength": 20}
+        ],
+        "validations": [
+          {"rule": "required", "fields": ["Street", "City", "Country"]}
+        ],
+        "methods": [
+          {
+            "name": "Create",
+            "static": true,
+            "returns": "Result<Address>"
+          },
+          {
+            "name": "GetFullAddress",
+            "returns": "string"
+          }
+        ]
+      },
+      {
+        "name": "DateRange",
+        "type": "valueObject",
+        "immutable": true,
+        "properties": [
+          {"name": "StartDate", "type": "DateTime"},
+          {"name": "EndDate", "type": "DateTime"}
+        ],
+        "validations": [
+          {"rule": "dateRange"}
+        ],
+        "methods": [
+          {
+            "name": "Create",
+            "static": true,
+            "returns": "Result<DateRange>",
+            "parameters": [
+              {"name": "startDate", "type": "DateTime"},
+              {"name": "endDate", "type": "DateTime"}
+            ]
+          },
+          {
+            "name": "Contains",
+            "returns": "bool",
+            "parameters": [{"name": "date", "type": "DateTime"}]
+          },
+          {
+            "name": "Overlaps",
+            "returns": "bool",
+            "parameters": [{"name": "other", "type": "DateRange"}]
+          },
+          {
+            "name": "GetDuration",
+            "returns": "TimeSpan"
+          }
+        ]
+      },
+      {
+        "name": "Percentage",
+        "type": "valueObject",
+        "baseType": "decimal",
+        "immutable": true,
+        "validations": [
+          {"rule": "range", "min": 0, "max": 100}
+        ],
+        "methods": [
+          {
+            "name": "Create",
+            "static": true,
+            "returns": "Result<Percentage>",
+            "parameters": [{"name": "value", "type": "decimal"}]
+          },
+          {
+            "name": "Of",
+            "returns": "decimal",
+            "parameters": [{"name": "value", "type": "decimal"}]
+          }
+        ]
+      },
+      {
+        "name": "Url",
+        "type": "valueObject",
+        "baseType": "string",
+        "immutable": true,
+        "validations": [
+          {"rule": "required"},
+          {"rule": "url"}
+        ],
+        "methods": [
+          {
+            "name": "Create",
+            "static": true,
+            "returns": "Result<Url>",
+            "parameters": [{"name": "value", "type": "string"}]
+          },
+          {
+            "name": "GetDomain",
+            "returns": "string"
+          },
+          {
+            "name": "GetPath",
+            "returns": "string"
+          },
+          {
+            "name": "GetQueryString",
+            "returns": "string"
+          }
+        ]
+      }
+    ],
+    "enums": [
+      {
+        "name": "EntityStatus",
+        "type": "enumeration",
+        "values": [
+          {"name": "Active", "value": 1},
+          {"name": "Inactive", "value": 2},
+          {"name": "Pending", "value": 3},
+          {"name": "Archived", "value": 4},
+          {"name": "Deleted", "value": 5}
+        ]
+      },
+      {
+        "name": "Currency",
+        "type": "enumeration",
+        "values": [
+          {"name": "USD", "value": "USD", "symbol": "$"},
+          {"name": "EUR", "value": "EUR", "symbol": "€"},
+          {"name": "GBP", "value": "GBP", "symbol": "£"},
+          {"name": "JPY", "value": "JPY", "symbol": "¥"}
+        ]
+      },
+      {
+        "name": "PhoneNumberFormat",
+        "type": "enumeration",
+        "values": [
+          {"name": "International", "value": 1},
+          {"name": "National", "value": 2},
+          {"name": "E164", "value": 3}
+        ]
+      }
+    ],
+    "specifications": [
+      {
+        "name": "ActiveEntitySpecification",
+        "type": "specification",
+        "generic": true,
+        "expression": "entity => entity.Status == EntityStatus.Active && !entity.IsDeleted"
+      },
+      {
+        "name": "CreatedBetweenSpecification",
+        "type": "specification",
+        "generic": true,
+        "parameters": [
+          {"name": "startDate", "type": "DateTime"},
+          {"name": "endDate", "type": "DateTime"}
+        ],
+        "expression": "entity => entity.CreatedAt >= startDate && entity.CreatedAt <= endDate"
+      }
+    ],
+    "domainServices": [
+      {
+        "name": "IDomainEventDispatcher",
+        "type": "interface",
+        "methods": [
+          {
+            "name": "Dispatch",
+            "returns": "Task",
+            "parameters": [{"name": "domainEvent", "type": "IDomainEvent"}]
+          }
+        ]
+      },
+      {
+        "name": "IUniquenesschecker",
+        "type": "interface",
+        "generic": true,
+        "methods": [
+          {
+            "name": "IsUnique",
+            "returns": "Task<bool>",
+            "parameters": [
+              {"name": "value", "type": "object"},
+              {"name": "excludeId", "type": "object", "nullable": true}
+            ]
+          }
+        ]
+      }
+    ],
+    "baseClasses": [
+      {
+        "name": "Entity",
+        "type": "abstract",
+        "generic": true,
+        "properties": [
+          {"name": "Id", "type": "TId", "access": "public"},
+          {"name": "CreatedAt", "type": "DateTime", "access": "public"},
+          {"name": "CreatedBy", "type": "string", "access": "public"},
+          {"name": "UpdatedAt", "type": "DateTime?", "access": "public"},
+          {"name": "UpdatedBy", "type": "string", "access": "public"},
+          {"name": "Version", "type": "int", "access": "public"},
+          {"name": "DomainEvents", "type": "List<IDomainEvent>", "access": "private"}
+        ],
+        "methods": [
+          {
+            "name": "AddDomainEvent",
+            "access": "protected",
+            "parameters": [{"name": "domainEvent", "type": "IDomainEvent"}]
+          },
+          {
+            "name": "RemoveDomainEvent",
+            "access": "protected",
+            "parameters": [{"name": "domainEvent", "type": "IDomainEvent"}]
+          },
+          {
+            "name": "ClearDomainEvents",
+            "access": "public"
+          }
+        ]
+      },
+      {
+        "name": "AggregateRoot",
+        "type": "abstract",
+        "generic": true,
+        "inherits": "Entity<TId>",
+        "properties": [
+          {"name": "IsDeleted", "type": "bool", "access": "public"},
+          {"name": "DeletedAt", "type": "DateTime?", "access": "public"},
+          {"name": "DeletedBy", "type": "string", "access": "public"}
+        ],
+        "methods": [
+          {
+            "name": "Delete",
+            "access": "public",
+            "virtual": true,
+            "parameters": [{"name": "deletedBy", "type": "string"}]
+          },
+          {
+            "name": "Restore",
+            "access": "public",
+            "virtual": true
+          }
+        ]
+      },
+      {
+        "name": "ValueObject",
+        "type": "abstract",
+        "methods": [
+          {
+            "name": "GetEqualityComponents",
+            "access": "protected",
+            "abstract": true,
+            "returns": "IEnumerable<object>"
+          },
+          {
+            "name": "Equals",
+            "access": "public",
+            "override": true,
+            "parameters": [{"name": "obj", "type": "object"}]
+          },
+          {
+            "name": "GetHashCode",
+            "access": "public",
+            "override": true
+          }
+        ]
+      },
+      {
+        "name": "DomainEvent",
+        "type": "abstract",
+        "implements": ["IDomainEvent"],
+        "properties": [
+          {"name": "OccurredOn", "type": "DateTime", "access": "public"},
+          {"name": "EventId", "type": "Guid", "access": "public"},
+          {"name": "AggregateId", "type": "object", "access": "public"},
+          {"name": "EventVersion", "type": "int", "access": "public"}
+        ]
+      }
+    ],
+    "interfaces": [
+      {
+        "name": "IDomainEvent",
+        "type": "interface",
+        "properties": [
+          {"name": "OccurredOn", "type": "DateTime"},
+          {"name": "EventId", "type": "Guid"}
+        ]
+      },
+      {
+        "name": "IRepository",
+        "type": "interface",
+        "generic": true,
+        "typeParameters": ["TEntity", "TId"],
+        "constraints": "where TEntity : AggregateRoot<TId>",
+        "methods": [
+          {
+            "name": "GetByIdAsync",
+            "returns": "Task<TEntity>",
+            "parameters": [{"name": "id", "type": "TId"}]
+          },
+          {
+            "name": "GetAllAsync",
+            "returns": "Task<IEnumerable<TEntity>>"
+          },
+          {
+            "name": "AddAsync",
+            "returns": "Task",
+            "parameters": [{"name": "entity", "type": "TEntity"}]
+          },
+          {
+            "name": "UpdateAsync",
+            "returns": "Task",
+            "parameters": [{"name": "entity", "type": "TEntity"}]
+          },
+          {
+            "name": "DeleteAsync",
+            "returns": "Task",
+            "parameters": [{"name": "entity", "type": "TEntity"}]
+          }
+        ]
+      },
+      {
+        "name": "IUnitOfWork",
+        "type": "interface",
+        "methods": [
+          {
+            "name": "SaveChangesAsync",
+            "returns": "Task<int>",
+            "parameters": [{"name": "cancellationToken", "type": "CancellationToken", "default": "default"}]
+          },
+          {
+            "name": "BeginTransactionAsync",
+            "returns": "Task<IDbContextTransaction>"
+          },
+          {
+            "name": "CommitAsync",
+            "returns": "Task"
+          },
+          {
+            "name": "RollbackAsync",
+            "returns": "Task"
+          }
+        ]
+      },
+      {
+        "name": "ISpecification",
+        "type": "interface",
+        "generic": true,
+        "typeParameters": ["T"],
+        "methods": [
+          {
+            "name": "IsSatisfiedBy",
+            "returns": "bool",
+            "parameters": [{"name": "entity", "type": "T"}]
+          },
+          {
+            "name": "ToExpression",
+            "returns": "Expression<Func<T, bool>>"
+          }
+        ]
+      }
+    ],
+    "exceptions": [
+      {
+        "name": "DomainException",
+        "type": "exception",
+        "base": "Exception",
+        "properties": [
+          {"name": "Code", "type": "string"},
+          {"name": "Details", "type": "object"}
+        ]
+      },
+      {
+        "name": "BusinessRuleValidationException",
+        "type": "exception",
+        "base": "DomainException",
+        "properties": [
+          {"name": "BrokenRule", "type": "IBusinessRule"},
+          {"name": "Details", "type": "string"}
+        ]
+      },
+      {
+        "name": "EntityNotFoundException",
+        "type": "exception",
+        "base": "DomainException",
+        "properties": [
+          {"name": "EntityType", "type": "Type"},
+          {"name": "EntityId", "type": "object"}
+        ]
+      },
+      {
+        "name": "ConcurrencyException",
+        "type": "exception",
+        "base": "DomainException",
+        "properties": [
+          {"name": "EntityType", "type": "Type"},
+          {"name": "EntityId", "type": "object"},
+          {"name": "ExpectedVersion", "type": "int"},
+          {"name": "ActualVersion", "type": "int"}
+        ]
+      }
+    ],
+    "businessRules": [
+      {
+        "name": "UniqueFieldRule",
+        "type": "businessRule",
+        "generic": true,
+        "parameters": [
+          {"name": "fieldName", "type": "string"},
+          {"name": "value", "type": "object"},
+          {"name": "checker", "type": "IUniquenessChecker"}
+        ],
+        "errorMessage": "The {fieldName} must be unique"
+      },
+      {
+        "name": "RequiredFieldRule",
+        "type": "businessRule",
+        "parameters": [
+          {"name": "fieldName", "type": "string"},
+          {"name": "value", "type": "object"}
+        ],
+        "errorMessage": "The {fieldName} is required"
+      },
+      {
+        "name": "RangeRule",
+        "type": "businessRule",
+        "generic": true,
+        "typeParameters": ["T"],
+        "constraints": "where T : IComparable<T>",
+        "parameters": [
+          {"name": "fieldName", "type": "string"},
+          {"name": "value", "type": "T"},
+          {"name": "min", "type": "T"},
+          {"name": "max", "type": "T"}
+        ],
+        "errorMessage": "The {fieldName} must be between {min} and {max}"
+      }
+    ]
+  },
+  "domainEvents": [
+    {
+      "name": "EntityCreatedEvent",
+      "type": "domainEvent",
+      "generic": true,
+      "properties": [
+        {"name": "EntityId", "type": "TId"},
+        {"name": "EntityType", "type": "string"},
+        {"name": "CreatedBy", "type": "string"},
+        {"name": "CreatedAt", "type": "DateTime"}
+      ]
+    },
+    {
+      "name": "EntityUpdatedEvent",
+      "type": "domainEvent",
+      "generic": true,
+      "properties": [
+        {"name": "EntityId", "type": "TId"},
+        {"name": "EntityType", "type": "string"},
+        {"name": "UpdatedBy", "type": "string"},
+        {"name": "UpdatedAt", "type": "DateTime"},
+        {"name": "Changes", "type": "Dictionary<string, object>"}
+      ]
+    },
+    {
+      "name": "EntityDeletedEvent",
+      "type": "domainEvent",
+      "generic": true,
+      "properties": [
+        {"name": "EntityId", "type": "TId"},
+        {"name": "EntityType", "type": "string"},
+        {"name": "DeletedBy", "type": "string"},
+        {"name": "DeletedAt", "type": "DateTime"}
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "name": "${EntityName}",
+      "type": "aggregateRoot",
+      "domain": "${DomainName}",
+      "description": "${EntityDescription}",
+      "features": {
+        "softDelete": true,
+        "auditable": true,
+        "versioning": true,
+        "cacheable": true,
+        "searchable": true,
+        "exportable": true,
+        "importable": true,
+        "hasValidator": true,
+        "hasRepository": true,
+        "hasSpecifications": true,
+        "hasFactory": true,
+        "hasBuilder": true,
+        "hasDomainService": false,
+        "hasApplicationService": true,
+        "hasCommandHandlers": true,
+        "hasQueryHandlers": true,
+        "hasEventHandlers": true,
+        "hasController": true,
+        "hasGraphQL": false,
+        "hasGrpc": false,
+        "hasTests": true
+      },
+      "properties": [
+        {
+          "name": "Id",
+          "type": "${IdType}",
+          "isPrimaryKey": true,
+          "isGenerated": true,
+          "generationStrategy": "identity"
+        },
+        {
+          "name": "${PropertyName}",
+          "type": "${PropertyType}",
+          "isRequired": true,
+          "isUnique": false,
+          "isIndexed": false,
+          "isValueObject": false,
+          "maxLength": 255,
+          "minLength": 0,
+          "defaultValue": null,
+          "computed": null,
+          "formula": null,
+          "conditions": {
+            "required": true,
+            "unique": false,
+            "indexed": false,
+            "encrypted": false,
+            "masked": false
+          },
+          "validations": [
+            {"rule": "required"},
+            {"rule": "maxLength", "value": 255}
+          ],
+          "mapping": {
+            "column": "${column_name}",
+            "type": "varchar(255)",
+            "nullable": false
+          }
+        }
+      ],
+      "relationships": [
+        {
+          "type": "oneToMany",
+          "target": "${TargetEntity}",
+          "navigationProperty": "${NavigationProperty}",
+          "foreignKey": "${ForeignKey}",
+          "inverseForeignKey": "${InverseForeignKey}",
+          "inverseNavigationProperty": "${InverseNavigationProperty}",
+          "cascade": "restrict",
+          "lazy": true,
+          "required": false,
+          "indexed": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "IX_${EntityName}_${PropertyName}",
+          "columns": ["${PropertyName}"],
+          "isUnique": false,
+          "isClustered": false,
+          "includes": []
+        }
+      ],
+      "methods": [
+        {
+          "name": "Create",
+          "static": true,
+          "returns": "Result<${EntityName}>",
+          "parameters": ["${EntityName}CreateDto"],
+          "access": "public",
+          "description": "Factory method to create a new ${EntityName}",
+          "businessRules": [
+            "UniqueFieldRule",
+            "RequiredFieldRule"
+          ],
+          "domainEvents": ["${EntityName}CreatedEvent"]
+        },
+        {
+          "name": "Update",
+          "returns": "Result",
+          "parameters": ["${EntityName}UpdateDto"],
+          "access": "public",
+          "description": "Update the ${EntityName}",
+          "businessRules": [
+            "RequiredFieldRule"
+          ],
+          "domainEvents": ["${EntityName}UpdatedEvent"]
+        },
+        {
+          "name": "Delete",
+          "returns": "Result",
+          "parameters": [{"name": "deletedBy", "type": "string"}],
+          "access": "public",
+          "description": "Soft delete the ${EntityName}",
+          "businessRules": [],
+          "domainEvents": ["${EntityName}DeletedEvent"]
+        }
+      ],
+      "businessRules": [
+        {
+          "name": "${EntityName}MustBeUniqueRule",
+          "type": "uniqueness",
+          "field": "${UniqueField}",
+          "scope": "global",
+          "errorMessage": "${EntityName} with this ${UniqueField} already exists"
+        }
+      ],
+      "specifications": [
+        {
+          "name": "Active${EntityName}Specification",
+          "expression": "x => x.Status == EntityStatus.Active && !x.IsDeleted"
+        },
+        {
+          "name": "${EntityName}ByNameSpecification",
+          "parameters": [{"name": "name", "type": "string"}],
+          "expression": "x => x.Name.Contains(name)"
+        }
+      ],
+      "invariants": [
+        {
+          "name": "${PropertyName}MustNotBeEmpty",
+          "expression": "!string.IsNullOrWhiteSpace(${PropertyName})",
+          "errorMessage": "${PropertyName} cannot be empty"
+        }
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "name": "Create${EntityName}Command",
+      "entity": "${EntityName}",
+      "type": "create",
+      "description": "Command to create a new ${EntityName}",
+      "properties": [
+        {
+          "name": "${PropertyName}",
+          "type": "${PropertyType}",
+          "source": "request",
+          "required": true,
+          "validation": {
+            "rules": ["required", "maxLength"],
+            "maxLength": 255
+          }
+        }
+      ],
+      "returns": {
+        "type": "Result<${IdType}>",
+        "description": "The ID of the created ${EntityName}"
+      },
+      "authorization": {
+        "roles": ["Admin", "Manager"],
+        "policies": ["CanCreate${EntityName}"],
+        "claims": []
+      },
+      "validation": {
+        "validator": "Create${EntityName}CommandValidator",
+        "async": true
+      },
+      "caching": {
+        "invalidates": ["${EntityName}List", "${EntityName}Count"]
+      },
+      "events": {
+        "raises": ["${EntityName}CreatedEvent"],
+        "handles": []
+      }
+    },
+    {
+      "name": "Update${EntityName}Command",
+      "entity": "${EntityName}",
+      "type": "update",
+      "description": "Command to update an existing ${EntityName}",
+      "properties": [
+        {
+          "name": "Id",
+          "type": "${IdType}",
+          "source": "route",
+          "required": true
+        },
+        {
+          "name": "${PropertyName}",
+          "type": "${PropertyType}",
+          "source": "request",
+          "required": false
+        }
+      ],
+      "returns": {
+        "type": "Result",
+        "description": "Success or failure result"
+      },
+      "authorization": {
+        "roles": ["Admin", "Manager"],
+        "policies": ["CanUpdate${EntityName}"],
+        "claims": []
+      },
+      "validation": {
+        "validator": "Update${EntityName}CommandValidator",
+        "async": true
+      },
+      "caching": {
+        "invalidates": ["${EntityName}:{Id}", "${EntityName}List"]
+      },
+      "events": {
+        "raises": ["${EntityName}UpdatedEvent"],
+        "handles": []
+      }
+    },
+    {
+      "name": "Delete${EntityName}Command",
+      "entity": "${EntityName}",
+      "type": "delete",
+      "description": "Command to delete a ${EntityName}",
+      "properties": [
+        {
+          "name": "Id",
+          "type": "${IdType}",
+          "source": "route",
+          "required": true
+        }
+      ],
+      "returns": {
+        "type": "Result",
+        "description": "Success or failure result"
+      },
+      "authorization": {
+        "roles": ["Admin"],
+        "policies": ["CanDelete${EntityName}"],
+        "claims": []
+      },
+      "caching": {
+        "invalidates": ["${EntityName}:{Id}", "${EntityName}List", "${EntityName}Count"]
+      },
+      "events": {
+        "raises": ["${EntityName}DeletedEvent"],
+        "handles": []
+      }
+    }
+  ],
+  "queries": [
+    {
+      "name": "Get${EntityName}ByIdQuery",
+      "entity": "${EntityName}",
+      "type": "single",
+      "description": "Query to get a single ${EntityName} by ID",
+      "parameters": [
+        {
+          "name": "Id",
+          "type": "${IdType}",
+          "source": "route",
+          "required": true
+        }
+      ],
+      "returns": {
+        "type": "Result<${EntityName}Dto>",
+        "description": "The requested ${EntityName}"
+      },
+      "authorization": {
+        "roles": ["Admin", "Manager", "User"],
+        "policies": ["CanView${EntityName}"],
+        "claims": []
+      },
+      "caching": {
+        "enabled": true,
+        "key": "${EntityName}:{Id}",
+        "duration": 3600,
+        "sliding": true
+      },
+      "includes": ["${NavigationProperty}"],
+      "projection": {
+        "type": "auto",
+        "fields": []
+      }
+    },
+    {
+      "name": "Get${EntityName}ListQuery",
+      "entity": "${EntityName}",
+      "type": "list",
+      "description": "Query to get a paginated list of ${EntityName}",
+      "parameters": [
+        {
+          "name": "PageNumber",
+          "type": "int",
+          "source": "query",
+          "default": 1,
+          "validation": {"min": 1}
+        },
+        {
+          "name": "PageSize",
+          "type": "int",
+          "source": "query",
+          "default": 10,
+          "validation": {"min": 1, "max": 100}
+        },
+        {
+          "name": "SortBy",
+          "type": "string",
+          "source": "query",
+          "default": "CreatedAt"
+        },
+        {
+          "name": "SortDirection",
+          "type": "SortDirection",
+          "source": "query",
+          "default": "Ascending"
+        },
+        {
+          "name": "SearchTerm",
+          "type": "string",
+          "source": "query",
+          "required": false
+        },
+        {
+          "name": "Filter",
+          "type": "Dictionary<string, object>",
+          "source": "query",
+          "required": false
+        }
+      ],
+      "returns": {
+        "type": "Result<PagedList<${EntityName}ListDto>>",
+        "description": "Paginated list of ${EntityName}"
+      },
+      "authorization": {
+        "roles": ["Admin", "Manager", "User"],
+        "policies": ["CanView${EntityName}List"],
+        "claims": []
+      },
+      "caching": {
+        "enabled": true,
+        "key": "${EntityName}List:{PageNumber}:{PageSize}:{SortBy}:{SortDirection}",
+        "duration": 300,
+        "sliding": false
+      },
+      "filtering": {
+        "enabled": true,
+        "searchableFields": ["Name", "Description"],
+        "filterableFields": ["Status", "CreatedAt", "UpdatedAt"]
+      },
+      "sorting": {
+        "enabled": true,
+        "sortableFields": ["Id", "Name", "CreatedAt", "UpdatedAt"]
+      },
+      "pagination": {
+        "enabled": true,
+        "maxPageSize": 100,
+        "defaultPageSize": 10
+      },
+      "includes": [],
+      "projection": {
+        "type": "manual",
+        "fields": ["Id", "Name", "Status", "CreatedAt"]
+      }
+    }
+  ],
+  "handlers": [
+    {
+      "name": "Create${EntityName}CommandHandler",
+      "type": "command",
+      "handles": "Create${EntityName}Command",
+      "entity": "${EntityName}",
+      "baseClass": "ICommandHandler<Create${EntityName}Command, Result<${IdType}>>",
+      "dependencies": [
+        {
+          "name": "repository",
+          "type": "I${EntityName}Repository",
+          "injection": "constructor"
+        },
+        {
+          "name": "unitOfWork",
+          "type": "IUnitOfWork",
+          "injection": "constructor"
+        },
+        {
+          "name": "mapper",
+          "type": "IMapper",
+          "injection": "constructor"
+        },
+        {
+          "name": "logger",
+          "type": "ILogger<Create${EntityName}CommandHandler>",
+          "injection": "constructor"
+        },
+        {
+          "name": "cache",
+          "type": "ICacheService",
+          "injection": "constructor"
+        },
+        {
+          "name": "eventBus",
+          "type": "IEventBus",
+          "injection": "constructor"
+        }
+      ],
+      "pipeline": [
+        "LoggingBehavior",
+        "ValidationBehavior",
+        "TransactionBehavior",
+        "CachingBehavior",
+        "PerformanceBehavior"
+      ],
+      "steps": [
+        {
+          "action": "validate",
+          "description": "Validate the command"
+        },
+        {
+          "action": "checkDuplicate",
+          "description": "Check for duplicate ${EntityName}"
+        },
+        {
+          "action": "createEntity",
+          "description": "Create the ${EntityName} entity"
+        },
+        {
+          "action": "saveToRepository",
+          "description": "Save to repository"
+        },
+        {
+          "action": "commitTransaction",
+          "description": "Commit the transaction"
+        },
+        {
+          "action": "publishEvents",
+          "description": "Publish domain events"
+        },
+        {
+          "action": "invalidateCache",
+          "description": "Invalidate related cache entries"
+        },
+        {
+          "action": "returnResult",
+          "description": "Return the result"
+        }
+      ]
+    },
+    {
+      "name": "Get${EntityName}ByIdQueryHandler",
+      "type": "query",
+      "handles": "Get${EntityName}ByIdQuery",
+      "entity": "${EntityName}",
+      "baseClass": "IQueryHandler<Get${EntityName}ByIdQuery, Result<${EntityName}Dto>>",
+      "dependencies": [
+        {
+          "name": "repository",
+          "type": "I${EntityName}Repository",
+          "injection": "constructor"
+        },
+        {
+          "name": "mapper",
+          "type": "IMapper",
+          "injection": "constructor"
+        },
+        {
+          "name": "cache",
+          "type": "ICacheService",
+          "injection": "constructor"
+        }
+      ],
+      "pipeline": [
+        "LoggingBehavior",
+        "CachingBehavior",
+        "PerformanceBehavior"
+      ],
+      "steps": [
+        {
+          "action": "checkCache",
+          "description": "Check if result exists in cache"
+        },
+        {
+          "action": "queryRepository",
+          "description": "Query the repository"
+        },
+        {
+          "action": "mapToDto",
+          "description": "Map entity to DTO"
+        },
+        {
+          "action": "cacheResult",
+          "description": "Cache the result"
+        },
+        {
+          "action": "returnResult",
+          "description": "Return the result"
+        }
+      ]
+    }
+  ],
+  "repositories": [
+    {
+      "name": "${EntityName}Repository",
+      "interface": "I${EntityName}Repository",
+      "entity": "${EntityName}",
+      "baseInterface": "IRepository<${EntityName}, ${IdType}>",
+      "implementation": "${EntityName}Repository",
+      "baseClass": "Repository<${EntityName}, ${IdType}>",
+      "dbContext": "ApplicationDbContext",
+      "methods": [
+        {
+          "name": "GetByNameAsync",
+          "returns": "Task<${EntityName}>",
+          "parameters": [
+            {"name": "name", "type": "string"},
+            {"name": "cancellationToken", "type": "CancellationToken", "default": "default"}
+          ],
+          "description": "Get ${EntityName} by name"
+        },
+        {
+          "name": "GetActiveAsync",
+          "returns": "Task<IEnumerable<${EntityName}>>",
+          "parameters": [
+            {"name": "cancellationToken", "type": "CancellationToken", "default": "default"}
+          ],
+          "description": "Get all active ${EntityName}"
+        },
+        {
+          "name": "GetPagedAsync",
+          "returns": "Task<PagedList<${EntityName}>>",
+          "parameters": [
+            {"name": "pageNumber", "type": "int"},
+            {"name": "pageSize", "type": "int"},
+            {"name": "cancellationToken", "type": "CancellationToken", "default": "default"}
+          ],
+          "description": "Get paged ${EntityName}"
+        },
+        {
+          "name": "ExistsAsync",
+          "returns": "Task<bool>",
+          "parameters": [
+            {"name": "id", "type": "${IdType}"},
+            {"name": "cancellationToken", "type": "CancellationToken", "default": "default"}
+          ],
+          "description": "Check if ${EntityName} exists"
+        }
+      ],
+      "includes": ["${NavigationProperty}"],
+      "queryOptimizations": {
+        "asNoTracking": true,
+        "splitQuery": true,
+        "compiled": false
+      }
+    }
+  ],
+  "controllers": [
+    {
+      "name": "${EntityName}Controller",
+      "entity": "${EntityName}",
+      "route": "api/v{version:apiVersion}/${entityName}",
+      "baseClass": "BaseApiController",
+      "versioning": {
+        "enabled": true,
+        "defaultVersion": "1.0",
+        "supportedVersions": ["1.0", "2.0"]
+      },
+      "documentation": {
+        "enabled": true,
+        "tags": ["${EntityName}"],
+        "description": "Endpoints for managing ${EntityName}"
+      },
+      "security": {
+        "authentication": "Bearer",
+        "authorization": "Policy"
+      },
+      "rateLimit": {
+        "enabled": true,
+        "limit": 100,
+        "period": "1m"
+      },
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "{id}",
+          "name": "Get${EntityName}ById",
+          "handler": "Get${EntityName}ByIdQueryHandler",
+          "description": "Get a ${EntityName} by ID",
+          "parameters": [
+            {
+              "name": "id",
+              "type": "${IdType}",
+              "source": "route",
+              "required": true,
+              "description": "The ${EntityName} ID"
+            }
+          ],
+          "responses": [
+            {
+              "status": 200,
+              "type": "${EntityName}Dto",
+              "description": "Success"
+            },
+            {
+              "status": 404,
+              "type": "ProblemDetails",
+              "description": "Not found"
+            }
+          ],
+          "authorization": {
+            "roles": ["Admin", "User"],
+            "policies": ["CanView${EntityName}"]
+          },
+          "caching": {
+            "enabled": true,
+            "duration": 300
+          }
+        },
+        {
+          "method": "GET",
+          "path": "",
+          "name": "Get${EntityName}List",
+          "handler": "Get${EntityName}ListQueryHandler",
+          "description": "Get a paginated list of ${EntityName}",
+          "parameters": [
+            {
+              "name": "pageNumber",
+              "type": "int",
+              "source": "query",
+              "default": 1
+            },
+            {
+              "name": "pageSize",
+              "type": "int",
+              "source": "query",
+              "default": 10
+            }
+          ],
+          "responses": [
+            {
+              "status": 200,
+              "type": "PagedList<${EntityName}ListDto>",
+              "description": "Success"
+            }
+          ],
+          "authorization": {
+            "roles": ["Admin", "User"],
+            "policies": ["CanView${EntityName}List"]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "",
+          "name": "Create${EntityName}",
+          "handler": "Create${EntityName}CommandHandler",
+          "description": "Create a new ${EntityName}",
+          "parameters": [
+            {
+              "name": "command",
+              "type": "Create${EntityName}Command",
+              "source": "body",
+              "required": true
+            }
+          ],
+          "responses": [
+            {
+              "status": 201,
+              "type": "${IdType}",
+              "description": "Created",
+              "headers": {
+                "Location": "/api/v1/${entityName}/{id}"
+              }
+            },
+            {
+              "status": 400,
+              "type": "ValidationProblemDetails",
+              "description": "Validation error"
+            }
+          ],
+          "authorization": {
+            "roles": ["Admin"],
+            "policies": ["CanCreate${EntityName}"]
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "{id}",
+          "name": "Update${EntityName}",
+          "handler": "Update${EntityName}CommandHandler",
+          "description": "Update an existing ${EntityName}",
+          "parameters": [
+            {
+              "name": "id",
+              "type": "${IdType}",
+              "source": "route",
+              "required": true
+            },
+            {
+              "name": "command",
+              "type": "Update${EntityName}Command",
+              "source": "body",
+              "required": true
+            }
+          ],
+          "responses": [
+            {
+              "status": 204,
+              "description": "No content"
+            },
+            {
+              "status": 404,
+              "type": "ProblemDetails",
+              "description": "Not found"
+            }
+          ],
+          "authorization": {
+            "roles": ["Admin"],
+            "policies": ["CanUpdate${EntityName}"]
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "{id}",
+          "name": "Delete${EntityName}",
+          "handler": "Delete${EntityName}CommandHandler",
+          "description": "Delete a ${EntityName}",
+          "parameters": [
+            {
+              "name": "id",
+              "type": "${IdType}",
+              "source": "route",
+              "required": true
+            }
+          ],
+          "responses": [
+            {
+              "status": 204,
+              "description": "No content"
+            },
+            {
+              "status": 404,
+              "type": "ProblemDetails",
+              "description": "Not found"
+            }
+          ],
+          "authorization": {
+            "roles": ["Admin"],
+            "policies": ["CanDelete${EntityName}"]
+          }
+        }
+      ]
+    }
+  ],
+  "validators": [
+    {
+      "name": "Create${EntityName}CommandValidator",
+      "validates": "Create${EntityName}Command",
+      "type": "fluent",
+      "rules": [
+        {
+          "field": "${PropertyName}",
+          "validations": [
+            {
+              "rule": "NotEmpty",
+              "message": "${PropertyName} is required"
+            },
+            {
+              "rule": "MaximumLength",
+              "value": 255,
+              "message": "${PropertyName} must not exceed 255 characters"
+            }
+          ]
+        }
+      ],
+      "customRules": [
+        {
+          "name": "MustBeUnique",
+          "async": true,
+          "implementation": "CheckUniqueness"
+        }
+      ]
+    }
+  ],
+  "mappings": [
+    {
+      "name": "${EntityName}MappingProfile",
+      "type": "automapper",
+      "mappings": [
+        {
+          "source": "${EntityName}",
+          "destination": "${EntityName}Dto",
+          "customMappings": []
+        },
+        {
+          "source": "Create${EntityName}Command",
+          "destination": "${EntityName}",
+          "customMappings": [
+            {
+              "sourceProperty": "CustomProperty",
+              "destinationProperty": "MappedProperty",
+              "expression": "src => src.CustomProperty.ToUpper()"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "${EntityName}UnitTests",
+      "type": "unit",
+      "target": "${EntityName}",
+      "framework": "xunit",
+      "categories": ["Domain", "Entity"],
+      "tests": [
+        {
+          "name": "Create_Should_Return_Success_When_Valid",
+          "type": "fact",
+          "arrange": "Create valid parameters",
+          "act": "Call Create method",
+          "assert": "Result is successful"
+        },
+        {
+          "name": "Create_Should_Return_Error_When_Invalid",
+          "type": "theory",
+          "data": "Invalid parameters",
+          "arrange": "Create invalid parameters",
+          "act": "Call Create method",
+          "assert": "Result contains expected error"
+        }
+      ]
+    },
+    {
+      "name": "${EntityName}IntegrationTests",
+      "type": "integration",
+      "target": "${EntityName}Controller",
+      "framework": "xunit",
+      "categories": ["Api", "Integration"],
+      "fixtures": ["WebApplicationFactory", "DatabaseFixture"],
+      "tests": [
+        {
+          "name": "Get_Should_Return_Ok_When_Entity_Exists",
+          "endpoint": "GET /api/v1/${entityName}/{id}",
+          "arrange": "Create entity in database",
+          "act": "Send GET request",
+          "assert": "Response is 200 OK with entity"
+        }
+      ]
+    }
+  ],
+  "migrations": [
+    {
+      "version": "1.0.0",
+      "name": "Initial${EntityName}",
+      "type": "ef-core",
+      "up": {
+        "createTable": {
+          "name": "${EntityName}s",
+          "columns": [
+            {
+              "name": "Id",
+              "type": "${IdType}",
+              "nullable": false,
+              "primaryKey": true
+            }
+          ]
+        }
+      },
+      "down": {
+        "dropTable": "${EntityName}s"
+      }
+    }
+  ],
+  "security": {
+    "authentication": {
+      "type": "jwt",
+      "issuer": "${JWT_ISSUER}",
+      "audience": "${JWT_AUDIENCE}",
+      "secretKey": "${JWT_SECRET}",
+      "expiration": 3600,
+      "refreshToken": {
+        "enabled": true,
+        "expiration": 86400
+      }
+    },
+    "authorization": {
+      "type": "role-based",
+      "roles": [
+        {
+          "name": "Admin",
+          "description": "Administrator role",
+          "permissions": ["*"]
+        },
+        {
+          "name": "Manager",
+          "description": "Manager role",
+          "permissions": ["Read", "Write", "Update"]
+        },
+        {
+          "name": "User",
+          "description": "Regular user role",
+          "permissions": ["Read"]
+        }
+      ],
+      "policies": [
+        {
+          "name": "CanManage${EntityName}",
+          "requirements": ["Admin", "Manager"],
+          "claims": []
+        }
+      ]
+    },
+    "encryption": {
+      "enabled": true,
+      "algorithm": "AES256",
+      "fields": ["sensitive_field"]
+    },
+    "audit": {
+      "enabled": true,
+      "events": ["Create", "Update", "Delete", "Read"],
+      "storage": "database"
+    }
+  },
+  "caching": {
+    "provider": "redis",
+    "connectionString": "${REDIS_CONNECTION}",
+    "defaultExpiration": 3600,
+    "strategies": [
+      {
+        "name": "EntityCache",
+        "pattern": "${EntityName}:*",
+        "expiration": 3600,
+        "sliding": true
+      },
+      {
+        "name": "ListCache",
+        "pattern": "${EntityName}List:*",
+        "expiration": 300,
+        "sliding": false
+      }
+    ],
+    "invalidation": {
+      "strategy": "event-based",
+      "events": ["Created", "Updated", "Deleted"]
+    }
+  },
+  "logging": {
+    "provider": "serilog",
+    "minimumLevel": "Information",
+    "sinks": [
+      {
+        "type": "console",
+        "format": "json"
+      },
+      {
+        "type": "file",
+        "path": "logs/app.log",
+        "rollingInterval": "day"
+      }
+    ],
+    "enrichers": ["ThreadId", "MachineName", "EnvironmentName"],
+    "properties": {
+      "Application": "${ApplicationName}",
+      "Environment": "${Environment}"
+    }
+  },
+  "monitoring": {
+    "healthChecks": {
+      "enabled": true,
+      "endpoint": "/health",
+      "checks": ["database", "redis", "custom"]
+    },
+    "metrics": {
+      "enabled": true,
+      "provider": "prometheus",
+      "endpoint": "/metrics"
+    },
+    "tracing": {
+      "enabled": false,
+      "provider": "jaeger",
+      "endpoint": "${JAEGER_ENDPOINT}"
+    }
+  },
+  "deployment": {
+    "environments": ["development", "staging", "production"],
+    "containerization": {
+      "enabled": true,
+      "registry": "${DOCKER_REGISTRY}",
+      "image": "${IMAGE_NAME}:${VERSION}"
+    },
+    "database": {
+      "migrations": {
+        "automatic": false,
+        "strategy": "forward-only"
+      }
+    },
+    "configuration": {
+      "source": "environment",
+      "reload": true
+    }
+  },
+  "documentation": {
+    "api": {
+      "enabled": true,
+      "type": "swagger",
+      "endpoint": "/swagger",
+      "versions": ["v1", "v2"],
+      "authentication": true
+    },
+    "code": {
+      "enabled": true,
+      "format": "xml",
+      "includePrivate": false
+    }
+  },
+  "generation": {
+    "templates": {
+      "engine": "scriban",
+      "customPath": "./templates",
+      "override": true
+    },
+    "output": {
+      "clean": false,
+      "format": true,
+      "organize": true
+    },
+    "validation": {
+      "schema": true,
+      "compilation": true,
+      "tests": false
+    }
+  }
+}
